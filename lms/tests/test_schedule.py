@@ -136,6 +136,22 @@ class Schedule(unittest.TestCase):
         with self.app.app_context():
             self.assertEqual([w["topic"] for w in query("SELECT topic FROM group_weeks ORDER BY week_no")], ["고체1", "고체2", ""])
 
+    def test_off_week_refused_when_plan_would_fall_off(self):
+        """마지막 주까지 진도가 차 있으면 휴강을 넣지 않는다. 진도와 교재가 그대로 남아야 한다."""
+        for k, t in enumerate(("고체1", "고체2", "고체3")):
+            self.ta.post(f"/t/schedule/weeks/{self.w[k]}", data={"action": "save", "starts": (self.first + timedelta(days=7 * k)).isoformat(),
+                                                               "ends": (self.first + timedelta(days=7 * k + 6)).isoformat(), "topic": t,
+                                                               "handout_id": [str(self.h["SQ-고체1"])]})
+        # 주차가 셋인 그룹: 1주차를 쉬면 3주차 진도가 갈 곳이 없다
+        page = self.ta.post(f"/t/schedule/weeks/{self.w[0]}", data={"action": "off"}, follow_redirects=True).data.decode()
+        self.assertIn("휴강을 넣지 않았어요", page)
+        with self.app.app_context():
+            wk = query("SELECT * FROM group_weeks ORDER BY week_no")
+            hs = query("SELECT COUNT(*) AS n FROM week_handouts", one=True)["n"]
+        self.assertEqual([w["topic"] for w in wk], ["고체1", "고체2", "고체3"])
+        self.assertEqual([w["off"] for w in wk], [0, 0, 0])
+        self.assertEqual(hs, 3)
+
     def test_sys_attendance_fills_cells(self):
         """조교 시스템 출결(시트) → 같은 날 그 반 수업 칸. 손으로 고친 칸은 그대로."""
         day = self.first.isoformat()

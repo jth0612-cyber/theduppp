@@ -146,7 +146,8 @@ def daily_plan():
 def daily():
     p = daily_plan()
     return render_template("student/games/mc.html", game="daily", title="취약 단원 복습", parent="sci", topics=None,
-                           intro=f"TOPIC {p['topic']} {p['title']}에서 {DAILY_N}문제. {p['why']}이에요.")
+                           intro=f"TOPIC {p['topic']} {p['title']}에서 {DAILY_N}문제. {p['why']}이에요.",
+                           autostart=request.args.get("go") == "1")      # 홈 카드에서 오면 시작 화면을 건너뛴다
 
 
 @bp.route("/daily/start", methods=["POST"])

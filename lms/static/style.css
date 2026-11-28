@@ -2962,3 +2962,5 @@ li.weak line.pb-fg { stroke: var(--danger); }
 td.nowrap { white-space: nowrap; }
 /* 단어 퀴즈: 문제 형식이 바뀌어도 단어 크기는 그대로 */
 #mc-game[data-game^="vocab"] .mc-question .mc-main { font-size: 24px; letter-spacing: 0; }
+
+.report-grade .basis { margin-top: 4px; font-size: 11.5px; }

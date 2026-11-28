@@ -175,12 +175,12 @@ function pushLabel() {
   var all = document.querySelectorAll("[data-push]");
   if (!all.length) return;
   if (!pushSupported()) {
-    all.forEach(function (b) { b.textContent = "알림: 홈 화면에 추가 후 사용"; });
+    all.forEach(function (b) { b.textContent = "알림은 홈 화면에 추가한 뒤 켤 수 있어요"; });
     return;
   }
   navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
     all.forEach(function (b) {
-      b.textContent = sub ? "알림: 켜짐" : (Notification.permission === "denied" ? "알림: 차단됨" : "알림 켜기");
+      b.textContent = sub ? "알림 켜짐" : (Notification.permission === "denied" ? "알림 차단됨" : "알림 켜기");
       b.setAttribute("aria-pressed", sub ? "true" : "false");
     });
   });
@@ -191,7 +191,7 @@ document.addEventListener("click", function (e) {
   if (!b) return;
   if (!pushSupported()) {                      // 아이폰 사파리는 홈 화면에 추가한 앱에서만 알림이 된다
     b.textContent = /iPhone|iPad|iPod/.test(navigator.userAgent)
-      ? "공유 버튼 → 홈 화면에 추가 → 앱에서 알림 켜기" : "이 브라우저는 알림을 지원하지 않음";
+      ? "공유 버튼에서 '홈 화면에 추가'를 한 뒤, 추가된 앱에서 켜 주세요" : "이 브라우저에서는 알림을 켤 수 없어요";
     return;
   }
   navigator.serviceWorker.ready.then(function (reg) {
@@ -214,7 +214,7 @@ document.addEventListener("click", function (e) {
       });
     });
   }).then(pushLabel, function (err) {         // 실패 이유를 버튼에 남긴다 (조용히 아무 일도 없던 것처럼 보이지 않게)
-    b.textContent = err && err.message === "denied" ? "알림: 차단됨 / 브라우저 설정에서 허용" : "알림을 켜지 못함 / 다시 누르기";
+    b.textContent = err && err.message === "denied" ? "알림이 차단돼 있어요. 브라우저 설정에서 허용해 주세요" : "알림을 켜지 못했어요. 다시 눌러 주세요";
   });
 });
 

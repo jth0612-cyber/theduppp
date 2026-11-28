@@ -111,7 +111,7 @@ class Care(unittest.TestCase):
     def test_home_first_card_continues_last_study(self):
         """홈 첫 카드: 하던 학습이 없으면 오늘의 20단어, 있으면 그 학습으로. 웹 홈과 앱 홈이 같다."""
         for u in ("/s/", "/s/?view=app"):                                # 오늘 복습을 안 했으면 취약 단원 복습이 첫 카드
-            self.assertIn('class="ah-go" href="/s/games/daily"', self.c1.get(u).data.decode())
+            self.assertIn('class="ah-go" href="/s/games/daily?go=1"', self.c1.get(u).data.decode())
         with self.app.app_context():                                     # 오늘 복습을 끝낸 뒤의 첫 카드를 본다
             me = query("SELECT id FROM users WHERE username = '270001'", one=True)["id"]
             execute("""INSERT INTO game_rounds (user_id, game, topic, payload, answer, score, total, started_at, finished_at)
@@ -198,7 +198,7 @@ class Care(unittest.TestCase):
         """홈 첫 카드는 오늘 안 풀었으면 취약 단원 복습 5문제. 한 판 끝내면 이어서 학습하기로 바뀐다."""
         self._exam()                                                    # 산과 염기 문항을 틀렸다
         home = self.c1.get("/s/").data.decode()
-        self.assertIn("취약 단원 복습 5문제", home); self.assertIn('href="/s/games/daily"', home)
+        self.assertIn("취약 단원 복습 5문제", home); self.assertIn('href="/s/games/daily?go=1"', home)
         r = self.c1.post("/s/games/daily/start", json={}).get_json()
         self.assertEqual(len(r["questions"]), 5)
         self.assertEqual(self.c1.post(f"/s/games/daily/{r['round_id']}/submit", json={"answers": [0] * 5}).status_code, 200)

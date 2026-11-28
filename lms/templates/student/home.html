@@ -12,7 +12,7 @@
 {# 첫 카드: 마지막으로 하던 학습을 이어서. 없으면 오늘의 20단어 (앱 홈과 같다) #}
 {% set dp = daily_plan() %}{% set ls = last_study() %}
 {% if not dp.done %}
-<a class="ah-go" href="{{ url_for('games.daily') }}">
+<a class="ah-go" href="{{ url_for('games.daily', go=1) }}">
   <span class="ah-go-main"><b>취약 단원 복습 5문제</b><span>TOPIC {{ dp.topic }} {{ dp.title }}<span class="sep" aria-hidden="true"></span>{{ dp.why }}</span></span>
   <span class="ah-go-btn">시작</span>
 </a>

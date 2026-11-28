@@ -437,6 +437,7 @@
     });
     if (m("resume")) m("resume").addEventListener("click", function () { startRound({ resume: 1 }); });
     m("again").addEventListener("click", function () { show(mc, "start"); });
+    if (mc.hasAttribute("data-autostart")) (m("resume") || m("begin")).click();     // 홈 카드에서 바로 온 경우
   }
 
   // ---------- 스피드 O/X: 60초 동안 많이 맞히기 ----------

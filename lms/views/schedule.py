@@ -361,6 +361,10 @@ def _shift(w, push):
         plans, targets = [plan(w)] + [plan(r) for r in after], after
     else:
         plans, targets = [plan(r) for r in after], [w] + after
+    lost = [p for p in plans[len(targets):] if p[0] or p[1] or p[2] or p[3]]
+    if lost:            # 밀려날 자리가 없는 주차가 있으면 저장하지 않는다 (진도와 교재가 지워지지 않게)
+        flash(f"뒤 주차가 {len(lost)}개 모자라서 휴강을 넣지 않았어요. 그룹 관리에서 주차를 {len(lost)}개 더한 뒤 다시 눌러 주세요.", "error")
+        return
     db.execute("UPDATE group_weeks SET off = ? WHERE id = ?", (1 if push else 0, w["id"]))
     for r in [w] + after:
         db.execute("UPDATE group_weeks SET topic = '', review_round = NULL, mock_round = NULL WHERE id = ?", (r["id"],))
@@ -369,9 +373,6 @@ def _shift(w, push):
         db.execute("UPDATE group_weeks SET topic = ?, review_round = ?, mock_round = ? WHERE id = ?", (topic, rr, mr, r["id"]))
         for h in hs:
             db.execute("INSERT OR IGNORE INTO week_handouts (week_id, handout_id) VALUES (?, ?)", (r["id"], h))
-    lost = [p for p in plans[len(targets):] if p[0] or p[3]]
-    if lost:
-        flash(f"마지막 {len(lost)}주 진도가 넘쳐 지워졌어요. 주차를 더 만든 뒤 휴강을 다시 넣어 주세요.", "error")
 
 
 # ---------------------------------------------------------------- 수업 칸: 교재 넣기·빼기, 명단·출석
