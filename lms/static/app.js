@@ -87,23 +87,6 @@ function postForm(form) {
     headers: { "X-Requested-With": "fetch" } }).then(function (r) { if (!r.ok) throw r; return r.json(); });
 }
 
-// ---------- 오답 노트: 이유·복습 체크는 바로 저장 ----------
-document.addEventListener("change", function (e) {
-  var form = e.target.closest("form[data-autosave]");
-  if (!form) return;                                  // 메모는 칸을 벗어날 때(change) 저장
-  postForm(form).then(function () {
-    var li = form.closest("li");
-    var rv = form.querySelector('input[name="reviewed"]');
-    if (li && rv) li.classList.toggle("is-done", rv.checked);
-    flashSaved(form);
-  }).catch(function () {});
-});
-function flashSaved(form) {
-  var li = form.closest("li"); if (!li) return;          // 바로 저장되므로 저장 버튼 대신 줄이 잠깐 밝아진다
-  li.classList.remove("is-saved"); void li.offsetWidth; li.classList.add("is-saved");
-}
-document.querySelectorAll("form[data-autosave] .w-save").forEach(function (b) { b.hidden = true; });
-
 // ---------- 개념 카드: 뒤집기, 표시 후 다음 카드 ----------
 document.addEventListener("click", function (e) {
   var flip = e.target.closest("[data-flip]");

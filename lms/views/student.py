@@ -79,8 +79,8 @@ def app_home(me):
     focus = progress.daily(uid, 1)[0]["focus"]
     code = sysdata.code_of_student(sid)
     tasks_left = sum(1 for t in sysdata.tasks(code) if t["submit"] not in ("O", "o", "제출", "완료", "1"))
-    # 복습할 오답: 틀린 문항 중 '다시 풀어서 맞힘'을 안 한 것 (오답 노트의 '복습 전만'과 같은 수)
-    done = {(r["mock_id"], r["item_no"]) for r in query("SELECT mock_id, item_no FROM wrong_notes WHERE user_id = ? AND reviewed_at IS NOT NULL", (uid,))}
+    # 체크할 오답: 틀린 문항 중 이유를 아직 고르지 않은 것 (오답 모음의 '남은 회차만'과 같은 기준)
+    done = {(r["mock_id"], r["item_no"]) for r in query("SELECT mock_id, item_no FROM wrong_notes WHERE user_id = ? AND reasons != ''", (uid,))}
     wrong_open = 0
     for e in query("""SELECT e.mock_id, e.answers, m.answer_key FROM mock_entries e JOIN mocks m ON m.id = e.mock_id
                       WHERE e.user_id = ? AND e.mode = 'answers' AND e.score IS NOT NULL AND m.open = 1""", (uid,)):

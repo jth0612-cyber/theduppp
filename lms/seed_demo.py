@@ -839,7 +839,9 @@ for w in range(1, WEEKS + 1):
                 for i, k in enumerate(key):
                     if k not in ("*", "-") and i < len(picks) and picks[i] in "12345" and picks[i] != k and rng.random() < 0.7:
                         tp = wrong_why(kind, i + 1, int(picks[i]))[0] if rng.random() < 0.6 else rng.choice(["개념 부족", "조건 독해", "계산 실수", "찍음"])
-                        S.post(f"/s/wrong/{mid}/{i + 1}", data={"reason": tp, "memo": "", "reviewed": "" if last_week else "1"})
+                        if not last_week:              # 지난주 것은 아직 체크하지 않은 채로 둔다
+                            S.post(f"/s/wrong/{mid}", data={f"r{i + 1}": {"자료 해석": "data", "조건 독해": "cond", "계산 실수": "calc",
+                                                                         "시간 부족": "time", "찍음": "time"}.get(tp, "concept")})
         if name in ("대치 재종 2반", "대구 토요일 B반") or rng.random() < 0.3:         # 퀴즈
             st_ = S.post("/s/games/quiz/start", json={"topic": f"{min(34, w * 2):02d}"}).get_json(silent=True) or {}
             if st_.get("round_id"):

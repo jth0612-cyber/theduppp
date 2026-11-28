@@ -77,20 +77,40 @@ class StudyTest(unittest.TestCase):
         s = self.student(0)
         ans = ("2" if KEY25[0] != "2" else "3") + KEY25[1:24] + ("2" if KEY25[24] != "2" else "3")
         import io as _io                                                  # 강사가 OMR 결과(CSV)를 올린다
-        csv = "학생코드,답안\nS000,%s\n" % ans
+        csv = "학생코드,답안\nS000,%s\nS001,%s\n" % (ans, KEY25)                # S001 은 다 맞았다
         self.t.post(f"/t/mocks/{mid}/omr", data={"file": (_io.BytesIO(csv.encode()), "omr.csv")}, content_type="multipart/form-data")
         page = s.get("/s/wrong").data.decode()
+        self.assertNotIn(KEY25, page)
+        self.assertNotIn("계산을 실수했어요", page)                    # 목록에는 회차와 점수만
+        self.assertIn(f'href="/s/wrong/{mid}"', page)
+        page = s.get(f"/s/wrong/{mid}").data.decode()                 # 회차를 누르면 오답 체크
+        self.assertIn("계산을 실수했어요", page)
         self.assertIn("1번", page)
         self.assertIn("25번", page)
-        self.assertNotIn(KEY25, page)
-        s.post(f"/s/wrong/{mid}/1", data={"reason": "계산 실수", "memo": "부호", "reviewed": "1"})
+        self.assertEqual(page.count('name="unsure"'), 25)
+        self.assertEqual(page.count('name="unsure" value="1" disabled'), 1)   # 틀린 문항은 번호판에서 못 고른다
+        # 이유는 여러 개. 대표 유형은 고른 것 중 목록에서 앞선 것. 맞힌 문항만 '확신 없음', '찍어서 맞힘'에 남는다
+        s.post(f"/s/wrong/{mid}", data={"r1": ["calc", "cond", "없는것"], "r2": "calc", "lucky": "1", "unsure": ["1", "3", "4"], "guess": ["5", "25", "99"]})
         n = self.q("SELECT * FROM wrong_notes WHERE item_no = 1", one=True)
-        self.assertEqual((n["reason"], n["memo"]), ("계산 실수", "부호"))
-        self.assertIsNotNone(n["reviewed_at"])
-        self.assertNotIn("w-%d-1\"" % mid, s.get("/s/wrong?view=open").data.decode())
-        self.assertEqual(s.post(f"/s/wrong/{mid}/2", data={"reason": "계산 실수"}).status_code, 404)  # 맞힌 문항
-        self.assertEqual(self.student(1).post(f"/s/wrong/{mid}/1", data={}).status_code, 404)        # 남의 답안
-        self.assertIn("계산 실수", self.t.get("/t/students/1/report").data.decode())
+        self.assertEqual((n["reason"], n["reasons"]), ("조건 독해", "cond,calc"))
+        self.assertIsNone(self.q("SELECT 1 FROM wrong_notes WHERE item_no = 2", one=True))             # 맞힌 문항에는 이유가 안 붙는다
+        c = self.q("SELECT * FROM wrong_checks", one=True)
+        self.assertEqual((c["unsure"], c["guess"]), ("3,4", "5"))
+        s.post(f"/s/wrong/{mid}", data={"r25": "time", "lucky": "0"})                                  # X: 번호를 비운다
+        c = self.q("SELECT * FROM wrong_checks", one=True)
+        self.assertEqual((c["unsure"], c["guess"]), ("", ""))
+        self.assertEqual(self.q("SELECT reasons FROM wrong_notes WHERE item_no = 1", one=True)["reasons"], "cond,calc")   # 안 보낸 문항은 그대로
+        self.assertIn("체크 끝", s.get("/s/wrong").data.decode())
+        self.assertNotIn(f'href="/s/wrong/{mid}"', s.get("/s/wrong?view=open").data.decode())
+        s1 = self.student(1)                                                                           # 다 맞은 학생: 맞힌 문항 물음부터
+        self.assertIn("다 맞음", s1.get("/s/wrong").data.decode())
+        page = s1.get(f"/s/wrong/{mid}").data.decode()
+        self.assertNotIn('data-step="reason"', page)
+        self.assertIn('data-step="ask"', page)
+        s1.post(f"/s/wrong/{mid}", data={"lucky": "1", "guess": "7"})
+        self.assertEqual(self.q("SELECT guess FROM wrong_checks ORDER BY rowid DESC", one=True)["guess"], "7")
+        self.assertEqual(s1.get(f"/s/wrong/{mid + 99}").status_code, 404)                              # 없는 회차
+        self.assertIn("조건 독해", self.t.get("/t/students/1/report").data.decode())      # 리포트에는 대표 유형
 
     # 3
     def test_timetable_and_dday(self):

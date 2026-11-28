@@ -407,7 +407,18 @@ CREATE TABLE IF NOT EXISTS wrong_notes (
     reason      TEXT NOT NULL DEFAULT '',
     memo        TEXT NOT NULL DEFAULT '',
     reviewed_at TEXT,
+    reasons     TEXT NOT NULL DEFAULT '',
     PRIMARY KEY (user_id, mock_id, item_no)
+);
+
+-- 회차별 오답 체크의 마지막 물음: 맞혔지만 확신이 없던 문항, 찍어서 맞힌 문항 (번호를 쉼표로)
+CREATE TABLE IF NOT EXISTS wrong_checks (
+    user_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    mock_id  INTEGER NOT NULL REFERENCES mocks(id) ON DELETE CASCADE,
+    unsure   TEXT NOT NULL DEFAULT '',
+    guess    TEXT NOT NULL DEFAULT '',
+    done_at  TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+    PRIMARY KEY (user_id, mock_id)
 );
 
 -- 개념 카드 묶음과 카드, 학생별 표시(known/unsure)
@@ -907,6 +918,12 @@ def init_db(path):
     if conn.execute("SELECT 1 FROM settings WHERE key = 'mig_reason_cond'").fetchone() is None:
         conn.execute("UPDATE wrong_notes SET reason = '조건 독해' WHERE reason = '조건 놓침'")
         conn.execute("INSERT INTO settings (key, value) VALUES ('mig_reason_cond', '1')")
+    # 틀린 이유를 여러 개 고르게 되면서 (2026-11-29): 예전에 하나씩 고른 이유를 새 칸(reasons)으로 옮긴다 (한 번만)
+    _add_column(conn, "wrong_notes", "reasons", "TEXT NOT NULL DEFAULT ''")
+    if conn.execute("SELECT 1 FROM settings WHERE key = 'mig_reasons_multi'").fetchone() is None:
+        for old, new in (("개념 부족", "concept"), ("자료 해석", "data"), ("조건 독해", "cond"), ("계산 실수", "calc"), ("시간 부족", "time"), ("찍음", "time")):
+            conn.execute("UPDATE wrong_notes SET reasons = ? WHERE reason = ? AND reasons = ''", (new, old))
+        conn.execute("INSERT INTO settings (key, value) VALUES ('mig_reasons_multi', '1')")
     if conn.execute("SELECT 1 FROM settings WHERE key = 'mig_mds_dangwa'").fetchone() is None:
         conn.execute("UPDATE classes SET track = '단과' WHERE name LIKE '%MDS%'")
         conn.execute("INSERT INTO settings (key, value) VALUES ('mig_mds_dangwa', '1')")

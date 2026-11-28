@@ -15,7 +15,18 @@ from security import (IMAGE_EXTS, audit, delete_file, login_required, save_uploa
 
 bp = Blueprint("study", __name__)
 
-WRONG_REASONS = ["개념 부족", "자료 해석", "조건 독해", "계산 실수", "시간 부족", "찍음"]   # 분석·첨삭과 같은 이름
+# 학생이 고르는 틀린 이유 (여러 개 고른다): 키, 화면 문장, 모아 볼 때의 짧은 이름, 분석과 첨삭이 쓰는 유형(exams.ERR_TYPES).
+# 고른 것 중 이 순서로 맨 앞 것의 유형이 대표로 wrong_notes.reason 에 들어가 분석(exams._reason_sources)이 그대로 읽는다.
+WRONG_REASONS = [
+    ("approach", "문제 접근 방법을 아예 떠올리지 못했어요.", "접근 못 함", "개념 부족"),
+    ("concept", "개념 자체를 몰랐거나 잘못 알고 있었어요.", "개념 모름", "개념 부족"),
+    ("apply", "개념은 아는데 이 문제에 연결하지 못했어요.", "개념 적용", "개념 부족"),
+    ("cond", "발문이나 단서 조건을 잘못 읽거나 놓쳤어요.", "조건 독해", "조건 독해"),
+    ("data", "주어진 자료(표, 그림, 그래프)를 잘못 읽거나 놓쳤어요.", "자료 해석", "자료 해석"),
+    ("calc", "계산을 실수했어요.", "계산 실수", "계산 실수"),
+    ("choice", "선지의 내용을 잘못 읽었어요.", "선지 오독", "조건 독해"),
+    ("time", "시간이 부족해서 찍었어요.", "시간 부족", "시간 부족"),
+]
 TASK_EXTS = IMAGE_EXTS | {"pdf"}
 WEEKDAYS = "월화수목금토일"
 UNITS = ["과학의 기초", "물질과 규칙성", "시스템과 상호작용", "변화와 다양성", "환경과 에너지", "과학과 미래사회"]
@@ -96,7 +107,7 @@ def today_classes(user_id):
 # 2. 오답 노트 (시험 분석에서 틀린 문항 자동 정리)
 # =====================================================================
 
-def wrong_list(user_id, only_open=False):
+def wrong_list(user_id):
     from views.books import _stats
     import exams
     u = query("SELECT student_id FROM users WHERE id = ?", (user_id,), one=True)
@@ -108,12 +119,11 @@ def wrong_list(user_id, only_open=False):
                        WHERE e.user_id = ? AND e.mode = 'answers' AND e.score IS NOT NULL AND m.open = 1
                        ORDER BY e.updated_at DESC""", (user_id,))
     notes = {(n["mock_id"], n["item_no"]): n for n in query("SELECT * FROM wrong_notes WHERE user_id = ?", (user_id,))}
+    asked = {r["mock_id"] for r in query("SELECT mock_id FROM wrong_checks WHERE user_id = ?", (user_id,))}
     groups = []
     for e in entries:
         key, points = json.loads(e["answer_key"]), json.loads(e["points"])
         wrong = analysis.wrong_items(e["answers"], key)
-        if not wrong:
-            continue
         stats = _stats({**dict(e), "id": e["mid"]})
         rates = {it["no"]: it["wrong_pct"] for it in stats["items"]}      # 그 회차를 본 전체 학생 기준
         # 반 오답률을 앞에 둔다 (운영자 결정 2026-11-27). 반 응시자가 적으면 exams 의 기준대로 보여 주지 않는다.
@@ -125,37 +135,31 @@ def wrong_list(user_id, only_open=False):
         items = []
         for no in wrong:
             n = notes.get((e["mid"], no))
-            reviewed = bool(n and n["reviewed_at"])
-            if only_open and reviewed:
-                continue
             items.append({"no": no, "mine": e["answers"][no - 1], "points": points[no - 1],
                           "answer": key[no - 1], "unit": info.get(no, {}).get("unit", ""),
-                          "rate": rates.get(no), "rate_cls": round(cls_rates[no - 1]) if cls_rates else None, "reason": n["reason"] if n else "",
-                          "memo": n["memo"] if n else "", "reviewed": reviewed})
+                          "rate": rates.get(no), "rate_cls": round(cls_rates[no - 1]) if cls_rates else None,
+                          "reasons": [k for k in (n["reasons"] if n else "").split(",") if k]})
         groups.append({"mock_id": e["mid"], "kind": e["kind"], "title": f"{e['book_title']} {e['round_no']}회", "score": e["score"],
-                       "full": e["full_score"], "rows": items, "total": len(wrong),
-                       "done": sum(1 for no in wrong if (e["mid"], no) in notes and notes[(e["mid"], no)]["reviewed_at"])})
+                       "full": e["full_score"], "rows": items, "total": len(wrong), "n_items": e["n_items"],
+                       "done": sum(1 for it in items if it["reasons"]),            # 이유를 고른 문항 수
+                       "asked": e["mid"] in asked})                                # 맞힌 문항 물음까지 답했는가
     return groups
 
 
 @bp.route("/s/wrong")
 @student_required
 def wrong_notes():
+    """회차와 점수만 보여 준다. 회차를 누르면 그 회차의 오답 체크(wrong_check)로 간다."""
     only_open = request.args.get("view") == "open"
-    groups = wrong_list(g.user["id"], only_open)
+    groups = wrong_list(g.user["id"])
     kind = analysis.kind_arg(request.args.get("kind"), groups[0]["kind"] if groups else "복습 테스트")   # 탭: 복습 테스트 / 모의고사
     kind_counts = {k: sum(1 for gr in groups if gr["kind"] == k) for k in analysis.KIND_KEYS.values()}
     groups = [gr for gr in groups if gr["kind"] == kind]
+    picked = [k for gr in groups for it in gr["rows"] for k in it["reasons"]]
+    reason_counts = [{"reason": short, "n": picked.count(k)} for k, _, short, _ in WRONG_REASONS if k in picked]
+    reason_counts.sort(key=lambda r: -r["n"])
     if only_open:
-        groups = [gr for gr in groups if gr["rows"]]                # '복습 전만'에 다 끝낸 회차는 남기지 않는다
-    # 한 번에 한 회차만 펼친다 (고르지 않았으면 가장 최근). 나머지 회차는 제목 줄로만 보여 주고 누르면 그 회차가 열린다.
-    pick = request.args.get("mock", type=int)
-    if not any(gr["mock_id"] == pick for gr in groups):
-        pick = groups[0]["mock_id"] if groups else None
-    rounds = [gr for gr in groups if gr["mock_id"] != pick]
-    groups = [gr for gr in groups if gr["mock_id"] == pick]
-    reasons = query("""SELECT w.reason, COUNT(*) AS n FROM wrong_notes w JOIN mocks m ON m.id = w.mock_id JOIN books b ON b.id = m.book_id
-                       WHERE w.user_id = ? AND w.reason != '' AND b.kind = ? GROUP BY w.reason ORDER BY n DESC""", (g.user["id"], kind))
+        groups = [gr for gr in groups if gr["done"] < gr["total"] or not gr["asked"]]
     import sysdata
     code = sysdata.code_of_student(g.user["student_id"])
     sys_groups = sysdata.wrong_notes(code)
@@ -163,32 +167,49 @@ def wrong_notes():
         sys_groups = [dict(gr, items=[i for i in gr["items"] if i["redo"] != "맞힘"]) for gr in sys_groups]
         sys_groups = [gr for gr in sys_groups if gr["items"]]
     return render_template("study/wrong.html", kind=kind, kind_key=next(k for k, v in analysis.KIND_KEYS.items() if v == kind),
-                           kind_counts=kind_counts, rounds=rounds, pick=pick, groups=groups, reasons=WRONG_REASONS, reason_counts=reasons,
+                           kind_counts=kind_counts, groups=groups, reason_counts=reason_counts, n_picked=len(picked),
                            only_open=only_open, fmt=analysis._fmt, code=code, sys_groups=sys_groups,
                            sys_types=sysdata.type_counts(sysdata.wrong_notes(code)), sfmt=sysdata.fmt)
 
 
-@bp.route("/s/wrong/<int:mid>/<int:no>", methods=["POST"])
+def _nos(raw):
+    return [int(x) for x in raw.split(",") if x]
+
+
+@bp.route("/s/wrong/<int:mid>", methods=["GET", "POST"])
 @student_required
-def wrong_update(mid, no):
-    e = query("""SELECT e.answers, m.answer_key FROM mock_entries e JOIN mocks m ON m.id = e.mock_id
-                 WHERE e.mock_id = ? AND e.user_id = ?""", (mid, g.user["id"]), one=True)
-    if e is None or no not in analysis.wrong_items(e["answers"], json.loads(e["answer_key"])):
+def wrong_check(mid):
+    """한 회차의 오답 체크: 틀린 문항을 앞 번호부터 하나씩 보여 주고 이유를 여러 개 고른다.
+    끝나면 맞힌 문항 가운데 확신이 없었거나 찍어서 맞힌 것을 번호판에서 고른다."""
+    uid = g.user["id"]
+    gr = next((x for x in wrong_list(uid) if x["mock_id"] == mid), None)
+    if gr is None:
         abort(404)
-    reason = request.form.get("reason", "")
-    reason = reason if reason in WRONG_REASONS else ""
-    memo = request.form.get("memo", "").strip()[:300]
-    reviewed = request.form.get("reviewed") == "1"
-    execute("""INSERT INTO wrong_notes (user_id, mock_id, item_no, reason, memo, reviewed_at)
-               VALUES (?, ?, ?, ?, ?, CASE WHEN ? THEN datetime('now', 'localtime') END)
-               ON CONFLICT(user_id, mock_id, item_no) DO UPDATE SET reason = excluded.reason, memo = excluded.memo,
-               reviewed_at = excluded.reviewed_at""", (g.user["id"], mid, no, reason, memo, 1 if reviewed else 0))
-    if request.headers.get("X-Requested-With") == "fetch":
-        return jsonify(ok=True)
-    flash(f"{no}번을 저장했어요.", "ok")
-    k = query("SELECT b.kind FROM mocks m JOIN books b ON b.id = m.book_id WHERE m.id = ?", (mid,), one=True)
-    kind = "mock" if k and k["kind"] == "모의고사" else "review"
-    return redirect(url_for("study.wrong_notes", view=request.args.get("view"), mock=request.args.get("mock"), kind=kind) + f"#w-{mid}-{no}")
+    wrong = {it["no"] for it in gr["rows"]}
+    if request.method == "POST":
+        keys = [k for k, *_ in WRONG_REASONS]
+        type_of = {k: t for k, _, _, t in WRONG_REASONS}
+        for no in sorted(wrong):
+            got = set(request.form.getlist(f"r{no}"))
+            picked = [k for k in keys if k in got]
+            if picked:                                       # 고르지 않은 문항은 전에 고른 것을 그대로 둔다
+                execute("""INSERT INTO wrong_notes (user_id, mock_id, item_no, reason, reasons) VALUES (?, ?, ?, ?, ?)
+                           ON CONFLICT(user_id, mock_id, item_no) DO UPDATE SET reason = excluded.reason, reasons = excluded.reasons""",
+                        (uid, mid, no, type_of[picked[0]], ",".join(picked)))
+        lucky = request.form.get("lucky")
+        if lucky in ("0", "1"):
+            def right(name):                                 # 맞힌 문항 번호만 받는다
+                ns = {int(x) for x in request.form.getlist(name) if x.isdigit()} if lucky == "1" else set()
+                return ",".join(str(n) for n in sorted(ns) if 1 <= n <= gr["n_items"] and n not in wrong)
+            execute("""INSERT INTO wrong_checks (user_id, mock_id, unsure, guess) VALUES (?, ?, ?, ?)
+                       ON CONFLICT(user_id, mock_id) DO UPDATE SET unsure = excluded.unsure, guess = excluded.guess,
+                       done_at = datetime('now', 'localtime')""", (uid, mid, right("unsure"), right("guess")))
+        flash(f"{gr['title']} 오답 체크를 저장했어요.", "ok")
+        return redirect(url_for("study.wrong_notes", kind="mock" if gr["kind"] == "모의고사" else "review"))
+    chk = query("SELECT * FROM wrong_checks WHERE user_id = ? AND mock_id = ?", (uid, mid), one=True)
+    unsure, guess = (_nos(chk["unsure"]), _nos(chk["guess"])) if chk else ([], [])
+    return render_template("study/wrong_check.html", gr=gr, wrong=wrong, reasons=WRONG_REASONS, fmt=analysis._fmt,
+                           lucky=None if chk is None else bool(unsure or guess), unsure=unsure, guess=guess)
 
 
 def _classes():

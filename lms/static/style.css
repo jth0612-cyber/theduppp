@@ -593,13 +593,8 @@ body.pub, body.no-shell { background: #f2f3f2; }
 /* 오답 노트 */
 .reason-bar { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 12px 0 18px; font-size: 13.5px; color: var(--muted); }
 .reason-bar b { color: var(--ink); font-weight: 600; }
-.wrong-list { list-style: none; margin: 0; padding: 0; }
-.wrong-list > li { border-top: 1px solid var(--rule); padding: 12px 0; }
-.wrong-list > li.is-done { opacity: .62; }
-.wrong-list > li.is-done .w-no { text-decoration: line-through; }
 .w-head { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; margin-bottom: 8px; }
 .w-no { font-family: var(--font-display); font-weight: 600; font-size: 18px; color: var(--danger); }
-.w-reasons { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .chip { position: relative; margin: 0; font-weight: 400; }
 .chip input { position: absolute; opacity: 0; }
 .chip span { display: inline-block; padding: 4px 11px; border: 1px solid var(--edge); border-radius: 8px; font-size: 12.5px; color: var(--muted); cursor: pointer; background: var(--sheet); }
@@ -2617,10 +2612,7 @@ form label:has(> input[type=checkbox], > input[type=radio]):not(td *) { display:
 /* 사이 구분: 가운뎃점(·) 대신 교재 홍보물처럼 얇은 세로 줄 (templates 의 <span class="sep">) */
 .sep { display: inline-block; width: 1px; height: .85em; margin: 0 .55em; vertical-align: -.08em; background: currentColor; opacity: .28; }
 
-/* 오답 노트: 바로 저장되면 그 줄이 잠깐 밝아진다 (저장 버튼 없음) */
-.wrong-list li.is-saved { animation: saved-glow 900ms ease; }
 @keyframes saved-glow { 0% { background: var(--accent-soft); } 100% { background: transparent; } }
-.wrong-list .w-no { font-weight: 800; color: var(--danger); text-decoration: none; }
 
 /* 예전 소나무 초록이 박혀 있던 곳을 새 배색(파랑·빨강)으로 (2026-11-26) */
 .im { border-radius: 12px; }
@@ -2676,8 +2668,6 @@ form label:has(> input[type=checkbox], > input[type=radio]):not(td *) { display:
 .p-field button, .tk-go { background: var(--accent); color: var(--on-accent); }
 .tt-slot.is-now::before, .tt-day h2 small { background: var(--accent); color: var(--on-accent); }
 .todo.is-on { border-color: transparent; }
-.wrong-form input[name=memo] { width: 100%; min-height: 44px; padding: 10px 12px; border: 1.5px solid transparent; border-radius: 12px; background: var(--raised); }
-.wrong-form input[name=memo]:focus { background: var(--sheet); border-color: var(--accent); }
 
 /* 설명 버튼 (원 안 물음표) */
 .help-btn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0 0 0 4px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--faint); vertical-align: middle; cursor: pointer; transition: color 150ms ease, background-color 150ms ease; }
