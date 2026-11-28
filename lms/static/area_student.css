@@ -165,3 +165,8 @@ form.wc label.wc-opt { display: block; min-height: 0; font-size: 15px; color: va
 /* 이전, 다음은 하단 탭 바로 위에 붙어 있어 선택지가 길어도 내리지 않고 누른다 */
 .wc-nav { position: sticky; bottom: 0; z-index: 2; padding: 10px 0; background: var(--frame); }
 @media (max-width: 760px) { .wc-nav { bottom: calc(64px + env(safe-area-inset-bottom)); } }
+
+/* 방해 금지 버튼 (안드로이드 앱에서만 보인다: app_native.js) */
+.ed-acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+[data-dnd][hidden] { display: none; }
+[data-dnd][aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); }

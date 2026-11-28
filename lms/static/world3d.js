@@ -1149,6 +1149,7 @@ function startFocus() {
   audio.sfx("bowl"); audio.duck(true);
   whisper(P.focusText ? P.focusText(planMin) : planMin + "분, 지금부터 고요히");
   render(); tickTimer(); post(root.dataset.beat, { action: "start", plan: planMin }).then(onBeat).catch(() => {}); sync(true);
+  if (window.THDnd) window.THDnd.set(true);          // 안드로이드 앱: 집중하는 동안 방해 금지 (app_native.js)
 }
 let finishing = false;
 function finishFocus(complete) {
@@ -1156,7 +1157,7 @@ function finishFocus(complete) {
   const minutes = Math.floor((Date.now() - focusStart) / 60000);
   post(root.dataset.done, { minutes: complete ? planMin : minutes }).then((d) => {
     state = "sitting"; me.focus = false; audio.duck(false); audio.sfx("bowl");
-    seatCam(false); render();
+    seatCam(false); render(); if (window.THDnd) window.THDnd.set(false);
     const stone = d.cairns && d.cairns.length && P.cairns ? ` 돌탑 ${d.cairns[0].n}단` : "";
     if (stone) P.cairns(d.cairns);
     const m = d.minutes >= 5 ? `${d.minutes}분 기록했어요. 오늘 모두 ${d.today}분.${stone}` : `5분이 안 돼서 기록하지 않았어요. 오늘 ${d.today}분`;
@@ -1380,6 +1381,7 @@ $("[data-enter-btn]").addEventListener("click", () => {
     const s = SEATS[was] && !occupiedSeats().has(was) ? was : nearestFreeSeat();
     if (s !== null) { sitAt(s); state = "focus"; me.focus = true; planMin = parseInt(root.dataset.plan, 10) || 40;
       focusStart = Date.now() - (parseInt(root.dataset.elapsed, 10) || 0) * 60000; seatCam(true); render(); camCut(); }   // 멀리서 날아오지 않고 바로 자리 화면으로
+    if (window.THDnd) window.THDnd.set(state === "focus");
   }
 });
 
