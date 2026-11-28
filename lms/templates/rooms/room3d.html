@@ -4,7 +4,7 @@
 {% block title %}{{ info[0] }} | 소도시 명상{% endblock %}
 {% block body_class %}in-room3d{% endblock %}
 {% block content %}
-<div class="w3" id="w3" data-room="{{ key }}"
+<div class="w3" id="w3" data-room="{{ key }}"{% if cairns %} data-cairns='{{ cairns|tojson }}'{% endif %}
      data-beat="{{ url_for('rooms.beat', place=key) }}" data-done="{{ url_for('rooms.done', place=key) }}"
      data-flat="{{ url_for('rooms.room', place=key, flat=1) }}" data-audio="{{ url_for('static', filename='audio/') }}"
      data-three="{{ url_for('static', filename='vendor/three.module.min.js') }}"

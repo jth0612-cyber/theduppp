@@ -44,6 +44,26 @@ class RoomsTest(unittest.TestCase):
         self.assertNotIn("닉0 (나)", b.get("/s/rooms/kissa").data.decode())
         self.assertIn("학생0", self.t.get("/t/rooms").data.decode())
 
+    def test_cairn_grows_per_focus_in_sento(self):
+        a, b = self.student(0), self.student(1)
+        self.assertIn("data-cairns", a.get("/s/rooms/sento").data.decode())
+        self.assertNotIn("data-cairns", a.get("/s/rooms/kissa").data.decode())      # 돌탑 마당은 노천탕에만
+        for n in (1, 2):
+            a.post("/s/rooms/sento/beat", data={"action": "start", "plan": "15"})
+            with self.app.app_context():
+                execute("UPDATE room_presence SET focus_since = datetime('now', 'localtime', '-20 minutes')")
+            r = a.post("/s/rooms/sento/done", data={"minutes": "15"}).get_json()
+            self.assertEqual((r["cairns"][0]["me"], r["cairns"][0]["n"]), (True, n))    # 집중을 끝낼 때마다 돌 하나
+        a.post("/s/rooms/sento/beat", data={"action": "start", "plan": "15"})
+        self.assertEqual(a.post("/s/rooms/sento/done", data={"minutes": "3"}).get_json()["cairns"], [])   # 5분이 안 되면 그대로
+        page = b.get("/s/rooms/sento").data.decode()                                 # 친구 화면: 내 것 0단, 옆에 친구 돌탑
+        self.assertIn('"n": 0', page)
+        self.assertIn('"n": 2', page)
+        self.assertIn("닉0", page)
+        with self.app.app_context():                                                # 지난주에 쌓은 돌은 세지 않는다
+            execute("UPDATE focus_logs SET ended_at = datetime('now', 'localtime', '-8 days')")
+        self.assertNotIn('"n": 2', b.get("/s/rooms/sento").data.decode())
+
     def test_3d_positions(self):
         a, b = self.student(0), self.student(1)
         page = a.get("/s/rooms/kissa").data.decode()

@@ -13,7 +13,7 @@ bp = Blueprint("rooms", __name__)
 
 # key: (이름, 지역 느낌 한 줄, 남기는 글 이름, 남기는 글 안내, 소리)
 PLACES = {
-    "sento": ("노천탕", "탕 자리 8개, 화롯가 오두막 3채, 화롯가 칠판", "휴게소 칠판", "몸 녹이고 나가며 한 줄 남기기", "water"),
+    "sento": ("노천탕", "탕 자리 8개, 화롯가 오두막 3채, 화롯가 칠판, 돌탑 마당", "휴게소 칠판", "몸 녹이고 나가며 한 줄 남기기", "water"),
     "eki": ("바닷가 역", "승강장 의자, 3분마다 지나가는 열차, 역 노트", "역 노트", "기차를 기다리며 노트에 한 줄", "waves"),
     "kissa": ("골목 찻집", "창가와 바 자리, 다다미방, 늘 비 오는 저녁", "냅킨 메모", "냅킨에 적어 두고 가기", "rain"),
 }
@@ -131,6 +131,23 @@ def _ranking(place, since, ids=None, limit=10):
     return [dict(r, rank=i + 1) for i, r in enumerate(rows)]
 
 
+CAIRN_PLACE = "sento"       # 돌탑 마당이 있는 곳
+CAIRN_SPOTS = 6             # 마당에 세우는 돌탑 수: 내 것 하나와 이번 주에 많이 쌓은 순으로
+
+
+def _cairns(place, uid):
+    """돌탑: 이 장소에서 이번 주에 기록된 집중 한 번마다 돌 하나. 월요일에 새로 쌓는다. 내 것이 맨 앞."""
+    if place != CAIRN_PLACE:
+        return []
+    rows = query("""SELECT u.id, u.nickname, COUNT(*) AS n, MAX(f.ended_at) AS last
+                    FROM focus_logs f JOIN users u ON u.id = f.user_id
+                    WHERE f.place = ? AND f.ended_at >= ? AND u.role = 'student' AND u.disabled = 0
+                    GROUP BY u.id ORDER BY n DESC, last""", (place, _since("week")))
+    mine = next((r["n"] for r in rows if r["id"] == uid), 0)
+    others = [{"name": r["nickname"] or "", "n": r["n"]} for r in rows if r["id"] != uid][:CAIRN_SPOTS - 1]
+    return [{"name": "", "n": mine, "me": True}] + others
+
+
 def _my_rank(place, since, uid):
     mine = query("SELECT COALESCE(SUM(minutes), 0) AS m FROM focus_logs WHERE place = ? AND ended_at >= ? AND user_id = ?",
                  (place, since, uid), one=True)["m"]
@@ -206,7 +223,7 @@ def room(place):
                            rank=_ranking(place, _since("week"), limit=5), my_rank=_my_rank(place, _since("week"), g.user["id"]),
                            today=_my_today(g.user["id"]), plans=PLAN_CHOICES, plan_default=PLAN_DEFAULT,
                            enter_text=ENTER_TEXT.get(place, "들어가기"),
-                           board_on=place in BOARDS)
+                           board_on=place in BOARDS, cairns=_cairns(place, g.user["id"]))
 
 
 @bp.route("/s/rooms/rank")
@@ -277,7 +294,7 @@ def done(place):
             "WHERE user_id = ?", (uid,))
     if minutes >= 5:
         execute("INSERT INTO focus_logs (user_id, place, minutes) VALUES (?, ?, ?)", (uid, place, minutes))
-    return jsonify(ok=True, minutes=minutes, today=_my_today(uid))
+    return jsonify(ok=True, minutes=minutes, today=_my_today(uid), cairns=_cairns(place, uid) if minutes >= 5 else [])
 
 
 HEARTH_PER_HUT = 4

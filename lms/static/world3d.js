@@ -254,6 +254,7 @@ function bamboo(x, z) {
 const trees = { broad: broadTree, pine: pineTree, cedar: cedarTree, bush, grass };
 const K = { THREE, scene, camera, TIME, PAL, mat, box, cyl, roof, textTexture, rand, srand, cedar, bamboo, trees, reduceMotion, isTouch };
 const P = PLACE.build(K);
+if (P.cairns && root.dataset.cairns) P.cairns(JSON.parse(root.dataset.cairns));
 flora.finish();
 // 카메라가 벽·기둥·천장 속으로 들어가지 않게, 장소의 큰 물체를 '가림막'으로 모아 둔다 (작은 소품·잎·투명한 것은 뺀다)
 const occluders = [];
@@ -1156,7 +1157,9 @@ function finishFocus(complete) {
   post(root.dataset.done, { minutes: complete ? planMin : minutes }).then((d) => {
     state = "sitting"; me.focus = false; audio.duck(false); audio.sfx("bowl");
     seatCam(false); render();
-    const m = d.minutes >= 5 ? `${d.minutes}분 기록했어요. 오늘 모두 ${d.today}분` : `5분이 안 돼서 기록하지 않았어요. 오늘 ${d.today}분`;
+    const stone = d.cairns && d.cairns.length && P.cairns ? ` 돌탑 ${d.cairns[0].n}단` : "";
+    if (stone) P.cairns(d.cairns);
+    const m = d.minutes >= 5 ? `${d.minutes}분 기록했어요. 오늘 모두 ${d.today}분.${stone}` : `5분이 안 돼서 기록하지 않았어요. 오늘 ${d.today}분`;
     whisper(m, 5000); msgEl.textContent = m;
     sync(true);
   }).catch(() => { finishRetry = Date.now() + 5000; whisper(complete ? "연결이 불안정해요. 기록을 다시 보내는 중이에요." : "연결이 불안정해요. 잠시 뒤 다시 눌러 주세요."); }).finally(() => { finishing = false; });
