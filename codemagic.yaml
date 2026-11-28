@@ -32,6 +32,20 @@ workflows:
           fi
       - name: Capacitor iOS 동기화
         script: cd app && npx cap sync ios
+      - name: 개인정보 매니페스트를 앱에 넣기
+        script: |
+          # app/ios/App/App/PrivacyInfo.xcprivacy 를 App 타깃의 리소스로 등록한다 (이미 있으면 그대로 둔다)
+          cd app/ios/App
+          ruby -e '
+            require "xcodeproj"
+            proj = Xcodeproj::Project.open("App.xcodeproj")
+            target = proj.targets.find { |t| t.name == "App" }
+            group = proj.main_group["App"]
+            unless group.files.any? { |f| f.path == "PrivacyInfo.xcprivacy" }
+              target.resources_build_phase.add_file_reference(group.new_file("PrivacyInfo.xcprivacy"))
+              proj.save
+            end'
+          grep -c "PrivacyInfo.xcprivacy" App.xcodeproj/project.pbxproj
       - name: 서명 프로파일 적용
         script: xcode-project use-profiles --project app/ios/App/App.xcodeproj
       - name: 빌드 번호 (App Store Connect 최신 번호 + 1)

@@ -54,7 +54,7 @@ cd android; .\gradlew.bat bundleRelease      # 플레이 스토어용: android\a
 기준: 오픈소스 점검표 `mjmirza/app-store-compliance`(심사 반려 유형 124가지)의 체크리스트와 Capacitor 문서. 그 저장소의 스크립트를 설치해 돌린 것은 아니고, 항목을 읽어 이 앱에 해당하는 것을 손으로 확인했다.
 
 갖춘 것
-- 안드로이드 대상 SDK 36 (`android/variables.gradle`). 권한은 인터넷과 알림뿐.
+- 안드로이드 대상 SDK 36 (`android/variables.gradle`). 권한은 인터넷, 알림, 방해 금지 접근(집중하는 동안 방해 금지: `DndPlugin.java`. 학생이 설정에서 따로 허용해야 쓰인다. 스토어 설명에 용도를 한 줄 적는다).
 - 개인정보처리방침과 이용약관이 앱 안에서 열린다 (사이트 맨 아래, 가입 화면).
 - 아이폰: 카메라와 사진 보관함 사용 이유(`NSCameraUsageDescription`, `NSPhotoLibraryUsageDescription`), 암호화 신고 값(`ITSAppUsesNonExemptEncryption` = false)을 `ios/App/App/Info.plist`에 넣음. 사진을 올리는 화면에서 이유 문구가 없으면 앱이 꺼진다.
 - 안드로이드 `allowBackup`을 껐다 (로그인 정보가 기기 백업에 들어가지 않게).
@@ -65,7 +65,7 @@ cd android; .\gradlew.bat bundleRelease      # 플레이 스토어용: android\a
 - 질답 게시판 신고와 차단(애플 1.2): 남의 글에 신고와 '이 학생 글 안 보기'. 신고한 학생에게는 바로 안 보이고, 조교와 선생님이 질문 목록의 신고 표시를 보고 숨기거나 문제 없음으로 닫는다. 약관에 금지 내용과 24시간 안 확인을 적음.
 
 아직 없어서 반려될 수 있는 것
-- 아이폰 개인정보 매니페스트(`PrivacyInfo.xcprivacy`): 앱 것이 없다. Xcode 프로젝트에 파일을 넣어야 해서 맥이나 Codemagic 빌드 단계에서 추가한다.
+- 아이폰 개인정보 매니페스트: `ios/App/App/PrivacyInfo.xcprivacy`를 만들었고(2026-11-29) Codemagic 빌드 단계가 프로젝트에 넣는다. 아직 Codemagic에서 한 번도 돌려 보지 않았다. 첫 빌드 로그에서 "개인정보 매니페스트를 앱에 넣기" 단계가 1 이상을 찍는지 본다. App Store Connect 의 개인정보 라벨을 이 파일과 같게 적는다.
 - 웹을 감싼 앱(애플 4.2): 웹사이트를 그대로 띄우기만 하면 반려 사유다. 푸시 알림과 오프라인 화면이 있다는 점, 로그인 뒤 기능을 심사 메모에 적는다.
 
 제출할 때 챙길 것
