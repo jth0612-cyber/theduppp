@@ -27,6 +27,7 @@
       <div><dt>틀린 문항</dt><dd>{{ k.last.n_wrong }}<small>/{{ k.last.n }}문항</small></dd></div>
       <div><dt>100점 환산</dt><dd>{{ k.last.rate }}<small>점</small></dd></div>
     </dl>
+    {% if k.last.unsure or k.last.guess %}<p class="small muted">{% if k.last.unsure %}확신 없이 맞힘 {{ k.last.unsure|join(', ') }}번{% endif %}{% if k.last.unsure and k.last.guess %}<span class="sep" aria-hidden="true"></span>{% endif %}{% if k.last.guess %}찍어서 맞힘 {{ k.last.guess|join(', ') }}번{% endif %}</p>{% endif %}
   </section>
   {% else %}<section class="pr-card"><p>아직 올라온 {{ kind }} 결과가 없어요.</p></section>{% endif %}
 

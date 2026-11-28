@@ -96,7 +96,10 @@ class StudyTest(unittest.TestCase):
         self.assertIsNone(self.q("SELECT 1 FROM wrong_notes WHERE item_no = 2", one=True))             # 맞힌 문항에는 이유가 안 붙는다
         c = self.q("SELECT * FROM wrong_checks", one=True)
         self.assertEqual((c["unsure"], c["guess"]), ("3,4", "5"))
+        for page in (self.t.get("/t/students/1/report").data.decode(), s.get(f"/s/analysis?mock={mid}").data.decode()):
+            self.assertIn("확신 없이 맞힘", page); self.assertIn("3, 4번", page); self.assertIn("찍어서 맞힘", page)
         s.post(f"/s/wrong/{mid}", data={"r25": "time", "lucky": "0"})                                  # X: 번호를 비운다
+        self.assertNotIn("확신 없이 맞힘", self.t.get("/t/students/1/report").data.decode())
         c = self.q("SELECT * FROM wrong_checks", one=True)
         self.assertEqual((c["unsure"], c["guess"]), ("", ""))
         self.assertEqual(self.q("SELECT reasons FROM wrong_notes WHERE item_no = 1", one=True)["reasons"], "cond,calc")   # 안 보낸 문항은 그대로

@@ -503,6 +503,9 @@ def student_report(mid, student_id, cs=None):
     all_enough = cs["all"]["n"] >= SET["min_n"]
     wrong = analysis.wrong_items(r["answers"], m["key"])
     mine_why, ta_why = _reason_sources(mid, student_id) if wrong else ({}, {})
+    chk = query("""SELECT w.unsure, w.guess FROM wrong_checks w JOIN users u ON u.id = w.user_id
+                   WHERE u.student_id = ? AND w.mock_id = ?""", (student_id, mid), one=True)
+    nos = lambda raw: [int(x) for x in raw.split(",") if x and int(x) not in wrong]   # 채점이 바뀌어 틀린 문항이 된 번호는 뺀다
     items = []
     for no in wrong:
         i = no - 1
@@ -523,7 +526,9 @@ def student_report(mid, student_id, cs=None):
             a["analysis"] = f"{no}번은 {a['type']}{josa(a['type'], '으로', '로')} 분류한 문항입니다."
         items.append(a)
     return {"mock": m, "r": r, "cls": r["cls"], "st": st, "all": cs["all"], "enough": enough, "all_enough": all_enough,
-            "wrong": wrong, "wrongs": items, "full": m["full_score"], "has_choice": cs["has_choice"]}
+            "wrong": wrong, "wrongs": items, "full": m["full_score"], "has_choice": cs["has_choice"],
+            # 학생이 오답 체크(study.wrong_check)에서 고른 것: 맞혔지만 확신이 없던 문항, 찍어서 맞힌 문항
+            "unsure": nos(chk["unsure"]) if chk else [], "guess": nos(chk["guess"]) if chk else []}
 
 
 # ---------------------------------------------------------------- 학부모 문자 (인계 8장)

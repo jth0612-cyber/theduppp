@@ -924,6 +924,7 @@ def init_db(path):
         for old, new in (("개념 부족", "concept"), ("자료 해석", "data"), ("조건 독해", "cond"), ("계산 실수", "calc"), ("시간 부족", "time"), ("찍음", "time")):
             conn.execute("UPDATE wrong_notes SET reasons = ? WHERE reason = ? AND reasons = ''", (new, old))
         conn.execute("INSERT INTO settings (key, value) VALUES ('mig_reasons_multi', '1')")
+    conn.execute("UPDATE wrong_notes SET reason = '시간 부족' WHERE reason = '찍음'")   # '찍음'은 이제 '시간이 부족해서 찍었어요' 하나다
     if conn.execute("SELECT 1 FROM settings WHERE key = 'mig_mds_dangwa'").fetchone() is None:
         conn.execute("UPDATE classes SET track = '단과' WHERE name LIKE '%MDS%'")
         conn.execute("INSERT INTO settings (key, value) VALUES ('mig_mds_dangwa', '1')")

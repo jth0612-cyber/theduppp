@@ -431,7 +431,7 @@ def build_report(student_id):
         st = _stats(m)
         score = h["r"]["score"]
         mocks.append({"title": f"{m['book_title']} {m['round_no']}회", "score": score, "full": m["full_score"],
-                      "grade": analysis.grade_for(score, st["cuts"]), "n": st["n"], "wrong": h["wrong"], "kind": m["kind"],
+                      "grade": analysis.grade_for(score, st["cuts"]), "n": st["n"], "wrong": h["wrong"], "kind": m["kind"], "unsure": h["unsure"], "guess": h["guess"],
                       "rate": round(100 * score / m["full_score"]) if m["full_score"] else None, "date": m["exam_date"] or "",
                       "avg": h["st"]["avg"]})
     reasons = [{"reason": t, "n": n} for t, n in Counter(   # 대표 이유: 학생 선택 > 조교 첨삭 > 자동 분석 (exams.pick_reason)
