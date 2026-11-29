@@ -627,6 +627,20 @@ CREATE TABLE IF NOT EXISTS cairns (
     fell_at     TEXT,
     PRIMARY KEY (user_id, place)
 );
+-- 과제 OMR 사진: 학생이 찍어 올린 것. 과제는 조교 시스템 표에 있어 번호가 없으므로 날짜|교재|범위를 열쇠로 쓴다
+CREATE TABLE IF NOT EXISTS task_photos (
+    id          INTEGER PRIMARY KEY,
+    student_id  INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+    tkey        TEXT NOT NULL,
+    day         TEXT NOT NULL DEFAULT '',
+    book        TEXT NOT NULL DEFAULT '',
+    range       TEXT NOT NULL DEFAULT '',
+    file_id     INTEGER NOT NULL REFERENCES files(id) ON DELETE CASCADE,
+    created_at  TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+    checked_by  INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    checked_at  TEXT,
+    UNIQUE (student_id, tkey)
+);
 -- 학생이 접속한 날 (연속 접속 일수용). 하루에 한 줄
 CREATE TABLE IF NOT EXISTS visit_days (
     user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

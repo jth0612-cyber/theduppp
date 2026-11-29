@@ -286,3 +286,16 @@ td.dist::before { word-spacing: normal; }
   main table td.al-center.al-center.al-center.al-center { text-align: center !important; }
   main table td.al-left.al-left.al-left.al-left { text-align: left !important; }
 }
+
+/* 과제 OMR 사진 제출: 과제 줄 아래에 사진, 상태, 버튼을 한 줄로 */
+.task-omr { display: flex; align-items: center; gap: 10px; padding: 0 0 14px; position: relative; }
+.task-omr .btn { margin-left: auto; min-height: 44px; display: inline-flex; align-items: center; }
+.task-thumb img, .tp-thumb img { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); display: block; }
+.tp-thumb img { width: 72px; height: 72px; }
+
+/* 2026-11-30 운영자 답: 홈 아이콘은 아래 메뉴와 겹치는 셋을 지워 여섯 개(확인용 그림대로 네 칸 그대로) */
+/* 판서 사진 두 장은 폰에서도 나란히. 누르면 크게 열린다 */
+.lesson-list .q-photos:has(> a:nth-child(2)) { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.lesson-list .q-photos:has(> a:nth-child(2)) .question-img { width: 100%; max-height: none; }
+/* 미제출 줄은 버튼 하나로: 줄 끝 화살표를 지운다 */
+.todo-rows .list-rows > li > a::after { content: none; }

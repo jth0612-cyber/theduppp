@@ -495,7 +495,7 @@ document.addEventListener("click", function (e) {
 // 고르면 바로 이동하는 폼(data-autosubmit): 보기·이동 버튼은 숨긴다 (토스 글: 하나만 고르는 화면은 확인 버튼 없이)
 document.querySelectorAll("form[data-autosubmit]").forEach(function (f) {
   f.querySelectorAll(".js-hide").forEach(function (b) { b.hidden = true; });
-  f.addEventListener("change", function (e) { if (e.target.tagName === "SELECT") f.submit(); });
+  f.addEventListener("change", function (e) { if (e.target.tagName === "SELECT" || e.target.type === "file") f.submit(); });
 });
 
 // 설명 버튼(원 안 물음표): 설명은 화면에 늘어놓지 않고 누르면 아래에서 올라온다 (_macros.html help)

@@ -2,11 +2,21 @@
 {% block title %}과제 | 정태혁 통합과학 lab{% endblock %}
 {% block content %}
 {# 안 제출한 과제를 위에 모으고 제출한 과제는 그 아래에 둔다 (홈의 '남은 과제' 숫자와 첫 화면의 줄 수가 맞게) #}
-{% macro row(r, ok) %}
+{% macro row(r, ok, n=0) %}
   <li><div class="lr-row">
     <span class="lr-main"><b class="lr-title">{{ r.book }}</b><span class="lr-sub">{{ r.day|d }}까지{% if r.range %}<span class="sep" aria-hidden="true"></span>{{ r.range }}{% endif %}</span></span>
     <span class="lr-end">{% if ok %}{% if r.right is not none and r.total %}<b>{{ r.right|int }}<small>/{{ r.total|int }}점</small></b>{% else %}<span class="badge answered">제출</span>{% endif %}{% elif r.day and r.day < today %}<span class="badge danger">기한 지남</span>{% else %}<span class="badge gray">미제출</span>{% endif %}</span>
-  </div></li>
+  </div>
+  {% if not ok %}{% set p = r.photo %}
+  <form method="post" action="{{ url_for('link.s_task_photo') }}" enctype="multipart/form-data" class="task-omr" data-autosubmit>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="key" value="{{ r.key }}">
+    {% if p %}<a class="task-thumb" href="{{ url_for('student.file', fid=p.file_id, inline=1) }}" target="_blank" rel="noopener"><img src="{{ url_for('student.file', fid=p.file_id, inline=1) }}" alt="제출한 OMR 사진"></a>
+    <span class="badge {{ 'answered' if p.checked_at else 'open' }}">{{ '확인 완료' if p.checked_at else '확인 대기' }}</span>{% endif %}
+    {% if not p or not p.checked_at %}<input type="file" id="omr-{{ n }}" name="image" accept=".png,.jpg,.jpeg,image/png,image/jpeg" required class="drop-input">
+    <label for="omr-{{ n }}" class="btn{{ '' if p else ' primary' }}">{{ '다시 제출' if p else 'OMR 사진 제출' }}</label>
+    <button class="btn primary js-hide">제출</button>{% endif %}
+  </form>{% endif %}
+  </li>
 {% endmacro %}
 {% set ns = namespace(todo=[], done=[]) %}
 {% for r in rows %}{% if r.submit in ('O', 'o', '제출', '완료', '1') %}{% set ns.done = ns.done + [r] %}{% else %}{% set ns.todo = ns.todo + [r] %}{% endif %}{% endfor %}
@@ -16,7 +26,7 @@
 {% else %}
 <section class="card todo-rows" aria-labelledby="h-todo">
   <h2 id="h-todo">미제출 과제 <b class="{{ 'txt-danger' if left }}">{{ left }}개</b></h2>
-  {% if ns.todo %}<ul class="list-rows lr-subwrap">{% for r in ns.todo %}{{ row(r, false) }}{% endfor %}</ul>
+  {% if ns.todo %}<ul class="list-rows lr-subwrap">{% for r in ns.todo %}{{ row(r, false, loop.index) }}{% endfor %}</ul>
   {% else %}<p class="muted">모두 제출했어요.</p>{% endif %}
 </section>
 {% if ns.done %}

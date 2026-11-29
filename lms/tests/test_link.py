@@ -155,6 +155,36 @@ class LinkTest(unittest.TestCase):
         self.assertNotIn("javascript:", page)
         self.assertEqual(page.count("준비 중"), 4)
 
+    def test_task_omr_photo(self):
+        """과제 OMR 사진: 내 과제에만 올리고, 다시 올리면 바뀌고, 조교가 확인하면 끝난다."""
+        t = self.tables()
+        t["🌐앱_과제"] = [["학생코드", "날짜", "교재", "범위", "제출", "맞은수", "문항수"], ["K7QM-3XPA", "2026-12-02", "모의고사 1회", "전 범위", "", "", ""]]
+        self.push(t)
+        s = self.signup("K7QM-3XPA")
+        self.assertIn("OMR 사진 제출", s.get("/s/tasks").data.decode())
+        from PIL import Image
+        buf = io.BytesIO(); Image.new("RGB", (1, 1), "white").save(buf, "PNG"); png = buf.getvalue()
+        up = lambda key: s.post("/s/tasks/photo", data={"key": key, "image": (io.BytesIO(png), "omr.png")}, content_type="multipart/form-data")
+        self.assertEqual(up("2026-12-02|없는 과제|x").status_code, 404)
+        key = "2026-12-02|모의고사 1회|전 범위"
+        self.assertEqual(up(key).status_code, 302); self.assertEqual(up(key).status_code, 302)      # 다시 올리면 한 줄 그대로
+        with self.app.app_context():
+            rows = query("SELECT * FROM task_photos")
+            self.assertEqual(len(rows), 1); pid, fid = rows[0]["id"], rows[0]["file_id"]
+        page = s.get("/s/tasks").data.decode()
+        self.assertIn("확인 대기", page); self.assertIn("다시 제출", page)
+        self.assertEqual(s.get(f"/s/file/{fid}").status_code, 200)
+        other = self.signup("ABCD-EFGH", no="young02")
+        self.assertEqual(other.get(f"/s/file/{fid}").status_code, 404)                                # 남의 사진은 못 본다
+        self.assertEqual(other.post(f"/t/task-photos/{pid}/check").status_code, 403)
+        self.assertIn("모의고사 1회", self.t.get("/t/task-photos").data.decode())
+        self.assertEqual(self.t.post(f"/t/task-photos/{pid}/check").status_code, 302)
+        page = s.get("/s/tasks").data.decode()
+        self.assertIn("확인 완료", page); self.assertNotIn("다시 제출", page)
+        self.assertEqual(up(key).status_code, 302)
+        with self.app.app_context():
+            self.assertEqual(query("SELECT file_id FROM task_photos", one=True)["file_id"], fid)    # 확인 뒤에는 안 바뀐다
+
     def test_table_names(self):
         import sysdata
         self.assertEqual(sysdata.table_key("🌐앱_성적"), "성적")

@@ -12,7 +12,7 @@ from flask import Blueprint, abort, flash, g, jsonify, redirect, render_template
 
 import sysdata
 from db import execute, normalize_student_code, query
-from security import audit, staff_required, student_required
+from security import IMAGE_EXTS, audit, delete_file, save_upload, staff_required, student_required
 
 api = Blueprint("link_api", __name__)
 bp = Blueprint("link", __name__)
@@ -159,7 +159,81 @@ def s_tasks():
     code = sysdata.code_of_student(g.user["student_id"])
     rows = sysdata.tasks(code)
     left = [r for r in rows if r["submit"] not in ("O", "o", "제출", "완료", "1")]
+    photos = {r["tkey"]: r for r in query("SELECT * FROM task_photos WHERE student_id = ?", (g.user["student_id"],))}
+    for r in rows:
+        r["key"] = _task_key(r)
+        r["photo"] = photos.get(r["key"])
     return render_template("student/tasks.html", code=code, rows=rows, left=len(left), today=date.today().isoformat())   # 기한이 지난 '안 냄'만 빨강
+
+
+# ---------- 과제 OMR 사진 제출: 수업에 와서 내도 되고 찍어서 올려도 된다 (2026-11-30 운영자 결정) ----------
+def _task_key(r):
+    return "|".join((str(r["day"] or ""), str(r["book"]), str(r["range"])))
+
+
+@bp.app_context_processor
+def _task_counts():
+    u = g.get("user")
+    if u is None or u["role"] not in ("teacher", "assistant"):
+        return {}
+    return {"task_wait": query("SELECT COUNT(*) AS n FROM task_photos WHERE checked_at IS NULL", one=True)["n"]}
+
+
+@bp.route("/s/tasks/photo", methods=["POST"])
+@student_required
+def s_task_photo():
+    """내 과제에만 올린다. 확인 전에는 다시 올리면 사진이 바뀐다."""
+    sid = g.user["student_id"]
+    key = request.form.get("key", "")
+    task = next((r for r in sysdata.tasks(sysdata.code_of_student(sid)) if _task_key(r) == key), None)
+    if task is None:
+        abort(404)
+    back = url_for("link.s_tasks")
+    old = query("SELECT * FROM task_photos WHERE student_id = ? AND tkey = ?", (sid, key), one=True)
+    if old and old["checked_at"]:
+        flash("확인이 끝난 과제예요.", "error")
+        return redirect(back)
+    f = request.files.get("image")
+    try:
+        if f is None:
+            raise ValueError("파일을 선택해 주세요.")
+        fid = save_upload(f, IMAGE_EXTS)
+    except ValueError as e:
+        flash(str(e), "error")
+        return redirect(back)
+    if old:
+        execute("UPDATE task_photos SET file_id = ?, created_at = datetime('now', 'localtime') WHERE id = ?", (fid, old["id"]))
+        delete_file(old["file_id"])
+    else:
+        execute("INSERT INTO task_photos (student_id, tkey, day, book, range, file_id) VALUES (?, ?, ?, ?, ?, ?)",
+                (sid, key, str(task["day"] or ""), str(task["book"]), str(task["range"]), fid))
+    audit("task_photo", key[:80])
+    flash("OMR 사진을 제출했어요.", "ok")
+    return redirect(back)
+
+
+@bp.route("/t/task-photos")
+@staff_required
+def t_task_photos():
+    done = request.args.get("status") == "done"
+    rows = query(f"""SELECT p.*, st.name, st.student_no, c.name AS cls FROM task_photos p
+                     JOIN students st ON st.id = p.student_id JOIN classes c ON c.id = st.class_id
+                     WHERE p.checked_at IS {'NOT NULL' if done else 'NULL'}
+                     ORDER BY {'p.checked_at DESC' if done else 'p.created_at ASC'} LIMIT 300""")
+    n = query("SELECT SUM(checked_at IS NULL) AS w, SUM(checked_at IS NOT NULL) AS d FROM task_photos", one=True)
+    return render_template("teacher/task_photos.html", rows=rows, done=done, n_wait=n["w"] or 0, n_done=n["d"] or 0)
+
+
+@bp.route("/t/task-photos/<int:pid>/check", methods=["POST"])
+@staff_required
+def t_task_photo_check(pid):
+    if not query("SELECT 1 FROM task_photos WHERE id = ?", (pid,), one=True):
+        abort(404)
+    execute("UPDATE task_photos SET checked_at = datetime('now', 'localtime'), checked_by = ? WHERE id = ? AND checked_at IS NULL",
+            (g.user["id"], pid))
+    audit("task_photo_check", f"photo:{pid}")
+    flash("확인했어요.", "ok")
+    return redirect(url_for("link.t_task_photos"))
 
 
 @bp.route("/s/attendance")
