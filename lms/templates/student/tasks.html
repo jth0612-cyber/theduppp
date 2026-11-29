@@ -5,21 +5,21 @@
 {% macro row(r, ok, n=0) %}
   <li><div class="lr-row">
     <span class="lr-main"><b class="lr-title">{{ r.book }}</b><span class="lr-sub">{{ r.day|d }}까지{% if r.range %}<span class="sep" aria-hidden="true"></span>{{ r.range }}{% endif %}</span></span>
-    <span class="lr-end">{% if ok %}{% if r.right is not none and r.total %}<b>{{ r.right|int }}<small>/{{ r.total|int }}점</small></b>{% else %}<span class="badge answered">제출</span>{% endif %}{% elif r.day and r.day < today %}<span class="badge danger">기한 지남</span>{% else %}<span class="badge gray">미제출</span>{% endif %}</span>
+    <span class="lr-end">{% if ok %}{% if r.right is not none and r.total %}<b>{{ r.right|int }}<small>/{{ r.total|int }}점</small></b>{% else %}<span class="badge answered">제출</span>{% endif %}{% elif r.photo and r.photo.rejected_at %}<span class="badge danger">다시 제출 요청</span>{% elif r.photo %}<span class="badge {{ 'answered' if r.photo.checked_at else 'open' }}">{{ '확인 완료' if r.photo.checked_at else '확인 대기' }}</span>{% elif r.day and r.day < today %}<span class="badge danger">기한 지남</span>{% else %}<span class="badge gray">미제출</span>{% endif %}</span>
   </div>
   {% if not ok %}{% set p = r.photo %}
   <form method="post" action="{{ url_for('link.s_task_photo') }}" enctype="multipart/form-data" class="task-omr" data-autosubmit>
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="key" value="{{ r.key }}">
     {% if p %}<a class="task-thumb" href="{{ url_for('student.file', fid=p.file_id, inline=1) }}" target="_blank" rel="noopener"><img src="{{ url_for('student.file', fid=p.file_id, inline=1) }}" alt="제출한 OMR 사진"></a>
-    <span class="badge {{ 'answered' if p.checked_at else 'open' }}">{{ '확인 완료' if p.checked_at else '확인 대기' }}</span>{% endif %}
+    <span class="small muted">{{ p.created_at|dt }} 제출</span>{% endif %}
     {% if not p or not p.checked_at %}<input type="file" id="omr-{{ n }}" name="image" accept=".png,.jpg,.jpeg,image/png,image/jpeg" required class="drop-input">
-    <label for="omr-{{ n }}" class="btn{{ '' if p else ' primary' }}">{{ '다시 제출' if p else 'OMR 사진 제출' }}</label>
+    <label for="omr-{{ n }}" class="btn{{ '' if p and not p.rejected_at else ' primary' }}">{{ '다시 제출' if p else 'OMR 사진 제출' }}</label>
     <button class="btn primary js-hide">제출</button>{% endif %}
   </form>{% endif %}
   </li>
 {% endmacro %}
-{% set ns = namespace(todo=[], done=[]) %}
-{% for r in rows %}{% if r.submit in ('O', 'o', '제출', '완료', '1') %}{% set ns.done = ns.done + [r] %}{% else %}{% set ns.todo = ns.todo + [r] %}{% endif %}{% endfor %}
+{% set ns = namespace(todo=[], wait=[], done=[]) %}
+{% for r in rows %}{% if r.submit in ('O', 'o', '제출', '완료', '1') %}{% set ns.done = ns.done + [r] %}{% elif r.photo and not r.photo.rejected_at %}{% set ns.wait = ns.wait + [r] %}{% else %}{% set ns.todo = ns.todo + [r] %}{% endif %}{% endfor %}
 <header class="ed-head"><h1>과제</h1></header>
 {% if not code %}{% include "sys/_link_box.html" %}
 {% elif not rows %}<section class="quiet-box"><p>아직 과제 기록이 없어요.</p></section>
@@ -29,6 +29,12 @@
   {% if ns.todo %}<ul class="list-rows lr-subwrap">{% for r in ns.todo %}{{ row(r, false, loop.index) }}{% endfor %}</ul>
   {% else %}<p class="muted">모두 제출했어요.</p>{% endif %}
 </section>
+{% if ns.wait %}
+<section class="card todo-rows" aria-labelledby="h-wait">
+  <h2 id="h-wait">확인 대기 {{ ns.wait|length }}개</h2>
+  <ul class="list-rows lr-subwrap">{% for r in ns.wait %}{{ row(r, false, 100 + loop.index) }}{% endfor %}</ul>
+</section>
+{% endif %}
 {% if ns.done %}
 <section class="card" aria-labelledby="h-done">
   <h2 id="h-done">제출한 과제 {{ ns.done|length }}개</h2>

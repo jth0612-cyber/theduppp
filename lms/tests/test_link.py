@@ -178,6 +178,12 @@ class LinkTest(unittest.TestCase):
         self.assertEqual(other.get(f"/s/file/{fid}").status_code, 404)                                # 남의 사진은 못 본다
         self.assertEqual(other.post(f"/t/task-photos/{pid}/check").status_code, 403)
         self.assertIn("모의고사 1회", self.t.get("/t/task-photos").data.decode())
+        self.t.post(f"/t/task-photos/{pid}/check", data={"again": "1"})                           # 읽을 수 없는 사진: 다시 제출 요청
+        page = s.get("/s/tasks").data.decode()
+        self.assertIn("다시 제출 요청", page); self.assertIn("미제출 과제 <b class=\"txt-danger\">1개", page)
+        self.assertEqual(up(key).status_code, 302)                                                  # 다시 올리면 확인 대기로 돌아온다
+        with self.app.app_context():
+            fid = query("SELECT file_id FROM task_photos WHERE rejected_at IS NULL", one=True)["file_id"]
         self.assertEqual(self.t.post(f"/t/task-photos/{pid}/check").status_code, 302)
         page = s.get("/s/tasks").data.decode()
         self.assertIn("확인 완료", page); self.assertNotIn("다시 제출", page)

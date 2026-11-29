@@ -2,6 +2,7 @@
 {# 회차 통계: 등급 기준표, 점수대 분포, 문항 지도, 선지 비율. 그림은 SVG 속성·CSS 클래스만 써서 CSP(style-src 'self')를 지킨다. #}
 {% set staff_view = g.user and g.user.role != 'student' %}{# 학생에게는 석차를 짐작할 백분위·점수대 분포를 보이지 않는다 #}
 <div class="stats-grid{{ '' if staff_view else ' is-one' }}">
+  {% if not staff_view %}<details class="fold-sec cuts-fold"><summary>등급 기준표 <span class="small muted">응시 {{ stats.n }}명 기준</span></summary>{% endif %}
   <section class="panel" aria-labelledby="h-cuts">
     <div class="sec-head"><h2 id="h-cuts">등급 기준표{% call help('등급 기준표') %}<p>수능 9등급 누적 비율(4, 11, 23, 40, 60, 77, 89, 96%)을 이 회차에 적용한 추정이에요. 표준점수는 평균 50, 표준편차 10 기준이에요.</p>{% endcall %}</h2><span>응시 {{ stats.n }}명 기준</span></div>
     {% if stats.cuts %}
@@ -20,6 +21,7 @@
     <p class="muted">지금 {{ stats.n }}명 응시. {{ min_for_cuts }}명부터 등급 기준표가 나와요.</p>
     {% endif %}
   </section>
+  {% if not staff_view %}</details>{% endif %}
 
   {% if staff_view %}
   <section class="panel" aria-labelledby="h-dist">

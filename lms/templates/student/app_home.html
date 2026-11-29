@@ -8,7 +8,7 @@
 <header class="ah-head">
   <div>
     <h1>{{ me.name }} 학생</h1>
-    <p class="ah-sub">{{ me.class_name }}{% if g.user.nickname %}<span class="sep" aria-hidden="true"></span>{{ g.user.nickname }}{% endif %}</p>
+    <p class="ah-sub">{{ me.class_name }}</p>
   </div>
   {% if a.dday %}<p class="ah-dday"><span>{{ a.dday.label }}</span><b>{% if a.dday.left > 0 %}D-{{ a.dday.left }}{% elif a.dday.left == 0 %}D-DAY{% else %}D+{{ -a.dday.left }}{% endif %}</b></p>{% endif %}
 </header>

@@ -639,6 +639,7 @@ CREATE TABLE IF NOT EXISTS task_photos (
     created_at  TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
     checked_by  INTEGER REFERENCES users(id) ON DELETE SET NULL,
     checked_at  TEXT,
+    rejected_at TEXT,
     UNIQUE (student_id, tkey)
 );
 -- 학생이 접속한 날 (연속 접속 일수용). 하루에 한 줄
@@ -865,6 +866,7 @@ def init_db(path):
     _add_column(conn, "books", "kind", "TEXT NOT NULL DEFAULT '모의고사'")   # 모의고사 / 복습 테스트
     _add_column(conn, "game_rounds", "active_sec", "INTEGER NOT NULL DEFAULT 0")
     # 기존 DB 이전: 새로 생긴 열 추가
+    _add_column(conn, "task_photos", "rejected_at", "TEXT")       # 사진을 읽을 수 없어 다시 제출을 요청한 때
     _add_column(conn, "users", "nickname", "TEXT")
     _add_column(conn, "users", "display_name", "TEXT NOT NULL DEFAULT ''")
     _add_column(conn, "users", "disabled", "INTEGER NOT NULL DEFAULT 0")

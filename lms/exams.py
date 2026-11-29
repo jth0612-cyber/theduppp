@@ -383,7 +383,7 @@ def choice_dist(st, i, k):
         parts.append(f"{CIRC[c - 1]}{pct1(100 * cnt / n)}%")
     none = st["none"][i]
     if none:
-        parts.append(f"기록없음 {pct1(100 * none / n)}%")
+        parts.append(f"기록 없음 {pct1(100 * none / n)}%")
     return " ".join(parts)
 
 

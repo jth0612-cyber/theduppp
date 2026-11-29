@@ -161,22 +161,18 @@ def s_tasks():
     left = [r for r in rows if r["submit"] not in ("O", "o", "제출", "완료", "1")]
     photos = {r["tkey"]: r for r in query("SELECT * FROM task_photos WHERE student_id = ?", (g.user["student_id"],))}
     for r in rows:
-        r["key"] = _task_key(r)
         r["photo"] = photos.get(r["key"])
+    left = [r for r in left if not r["photo"] or r["photo"]["rejected_at"]]   # 사진을 낸 과제는 확인 대기로 센다 (다시 제출 요청을 받은 것은 미제출)
     return render_template("student/tasks.html", code=code, rows=rows, left=len(left), today=date.today().isoformat())   # 기한이 지난 '안 냄'만 빨강
 
 
 # ---------- 과제 OMR 사진 제출: 수업에 와서 내도 되고 찍어서 올려도 된다 (2026-11-30 운영자 결정) ----------
-def _task_key(r):
-    return "|".join((str(r["day"] or ""), str(r["book"]), str(r["range"])))
-
-
 @bp.app_context_processor
 def _task_counts():
     u = g.get("user")
     if u is None or u["role"] not in ("teacher", "assistant"):
         return {}
-    return {"task_wait": query("SELECT COUNT(*) AS n FROM task_photos WHERE checked_at IS NULL", one=True)["n"]}
+    return {"task_wait": query("SELECT COUNT(*) AS n FROM task_photos WHERE checked_at IS NULL AND rejected_at IS NULL", one=True)["n"]}
 
 
 @bp.route("/s/tasks/photo", methods=["POST"])
@@ -185,7 +181,7 @@ def s_task_photo():
     """내 과제에만 올린다. 확인 전에는 다시 올리면 사진이 바뀐다."""
     sid = g.user["student_id"]
     key = request.form.get("key", "")
-    task = next((r for r in sysdata.tasks(sysdata.code_of_student(sid)) if _task_key(r) == key), None)
+    task = next((r for r in sysdata.tasks(sysdata.code_of_student(sid)) if r["key"] == key), None)
     if task is None:
         abort(404)
     back = url_for("link.s_tasks")
@@ -202,7 +198,7 @@ def s_task_photo():
         flash(str(e), "error")
         return redirect(back)
     if old:
-        execute("UPDATE task_photos SET file_id = ?, created_at = datetime('now', 'localtime') WHERE id = ?", (fid, old["id"]))
+        execute("UPDATE task_photos SET file_id = ?, created_at = datetime('now', 'localtime'), rejected_at = NULL WHERE id = ?", (fid, old["id"]))
         delete_file(old["file_id"])
     else:
         execute("INSERT INTO task_photos (student_id, tkey, day, book, range, file_id) VALUES (?, ?, ?, ?, ?, ?)",
@@ -218,9 +214,9 @@ def t_task_photos():
     done = request.args.get("status") == "done"
     rows = query(f"""SELECT p.*, st.name, st.student_no, c.name AS cls FROM task_photos p
                      JOIN students st ON st.id = p.student_id JOIN classes c ON c.id = st.class_id
-                     WHERE p.checked_at IS {'NOT NULL' if done else 'NULL'}
+                     WHERE p.checked_at IS {'NOT NULL' if done else 'NULL AND p.rejected_at IS NULL'}
                      ORDER BY {'p.checked_at DESC' if done else 'p.created_at ASC'} LIMIT 300""")
-    n = query("SELECT SUM(checked_at IS NULL) AS w, SUM(checked_at IS NOT NULL) AS d FROM task_photos", one=True)
+    n = query("SELECT SUM(checked_at IS NULL AND rejected_at IS NULL) AS w, SUM(checked_at IS NOT NULL) AS d FROM task_photos", one=True)
     return render_template("teacher/task_photos.html", rows=rows, done=done, n_wait=n["w"] or 0, n_done=n["d"] or 0)
 
 
@@ -229,10 +225,16 @@ def t_task_photos():
 def t_task_photo_check(pid):
     if not query("SELECT 1 FROM task_photos WHERE id = ?", (pid,), one=True):
         abort(404)
+    if request.form.get("again"):                           # 사진을 읽을 수 없을 때: 학생의 과제 줄에 "다시 제출 요청"이 뜬다
+        execute("UPDATE task_photos SET rejected_at = datetime('now', 'localtime'), checked_at = NULL, checked_by = ? WHERE id = ? AND checked_at IS NULL",
+                (g.user["id"], pid))
+        audit("task_photo_again", f"photo:{pid}")
+        flash("다시 제출을 요청했어요.", "ok")
+        return redirect(url_for("link.t_task_photos"))
     execute("UPDATE task_photos SET checked_at = datetime('now', 'localtime'), checked_by = ? WHERE id = ? AND checked_at IS NULL",
             (g.user["id"], pid))
     audit("task_photo_check", f"photo:{pid}")
-    flash("확인했어요.", "ok")
+    flash("확인 완료로 바꿨어요.", "ok")
     return redirect(url_for("link.t_task_photos"))
 
 

@@ -302,6 +302,8 @@ def learn_type(code):
 def tasks(code):
     out = [{"day": _day(r.get("날짜")), "book": r.get("교재", ""), "range": r.get("범위", ""), "submit": str(r.get("제출", "")).strip(),
             "right": num(r.get("맞은수")), "total": num(r.get("문항수"))} for r in rows(code, "과제")]
+    for r in out:                                           # 과제는 번호가 없어 날짜|교재|범위가 열쇠다 (OMR 사진 제출이 쓴다)
+        r["key"] = "|".join((str(r["day"] or ""), str(r["book"]), str(r["range"])))
     return sorted(out, key=lambda x: x["day"], reverse=True)
 
 

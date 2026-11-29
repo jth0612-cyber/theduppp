@@ -69,10 +69,7 @@
 </section>
 
 <section class="my-sec" id="progress" aria-labelledby="h-prog">
-  <div class="sec-head"><h2 id="h-prog">학습 진도{% call help('학습 진도') %}<p>통과 Quiz는 마지막에 맞힌 비율, 영단어는 1000단어 중 외운 비율</p>{% endcall %}</h2>
-    <form method="post" action="{{ url_for('study.s_my_reset') }}" data-confirm="통과 Quiz 34개 TOPIC 진도를 모두 초기화할까요? 수능 영단어와 공부 시간 기록은 그대로 남아요.">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="topic" value="all">
-      <button class="btn small">통과 Quiz 진도 초기화</button></form></div>
+  <div class="sec-head"><h2 id="h-prog">학습 진도{% call help('학습 진도') %}<p>통과 Quiz는 마지막에 맞힌 비율, 영단어는 1000단어 중 외운 비율</p>{% endcall %}</h2></div>
   <div class="card"><ul class="list-rows prog-rows">
     <li><a href="{{ url_for('games.hub') }}"><span class="lr-main"><b class="lr-title">수능 영단어</b><svg class="pbar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="pb-bg" width="100" height="8" rx="4"></rect>{% if m.vocab.pct %}<line class="pb-fg" x1="2" y1="4" x2="{{ [m.vocab.pct, 4]|max }}" y2="4"></line>{% endif %}</svg></span><span class="lr-end"><b>{{ m.vocab.pct }}<small>%</small></b></span></a></li>
     {% set started = m.topics|selectattr('pct')|list %}{% set rest = m.topics|rejectattr('pct')|list %}
@@ -87,6 +84,9 @@
     {% endfor %}
   </ul></details>{% endif %}
   </div>
+  <div class="reset-row"><form method="post" action="{{ url_for('study.s_my_reset') }}" data-confirm="통과 Quiz 34개 TOPIC 진도를 모두 초기화할까요? 수능 영단어와 공부 시간 기록은 그대로 남아요.">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="topic" value="all">
+      <button class="btn small quiet">통과 Quiz 진도 초기화</button></form></div>
 </section>
 {% if m.sum.running is not none %}<script src="{{ url_for('static', filename='mytimer.js') }}" defer></script>{% endif %}
 {% endblock %}

@@ -79,7 +79,8 @@ def app_home(me):
     nxt = next((s for s in today if s["starts"] > hm), None)
     focus = progress.daily(uid, 1)[0]["total"]              # 오늘 공부 시간: 명상, 직접 측정, 퀴즈, 영단어를 모두 더한 분
     code = sysdata.code_of_student(sid)
-    tasks_left = sum(1 for t in sysdata.tasks(code) if t["submit"] not in ("O", "o", "제출", "완료", "1"))
+    sent = {r["tkey"] for r in query("SELECT tkey FROM task_photos WHERE student_id = ? AND rejected_at IS NULL", (g.user["student_id"],))}   # OMR 사진을 낸 과제는 남은 과제가 아니다
+    tasks_left = sum(1 for t in sysdata.tasks(code) if t["submit"] not in ("O", "o", "제출", "완료", "1") and t["key"] not in sent)
     # 이번 주 오답: 종류마다 가장 최근 회차에서, 틀린 문항 중 이유를 아직 고르지 않은 것. 지난 회차는 세지 않는다
     done = {(r["mock_id"], r["item_no"]) for r in query("SELECT mock_id, item_no FROM wrong_notes WHERE user_id = ? AND reasons != ''", (uid,))}
     latest = {}
@@ -228,7 +229,7 @@ def scores():
 
 # ---------- Q&A 게시판 ----------
 
-QUESTIONS_PER_PAGE = 30
+QUESTIONS_PER_PAGE = 10
 # 학습질문은 공개, 행정문의는 작성자 본인만 (선생님은 강사 화면에서 모두 봄)
 REPORT_REASONS = ("욕설이나 비방", "광고나 도배", "개인정보 노출", "수업과 무관한 글", "기타")
 

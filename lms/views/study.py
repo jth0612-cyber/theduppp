@@ -168,6 +168,7 @@ def wrong_notes():
         if gr["kind"] not in latest or gr["round"] > latest[gr["kind"]]["round"]:
             latest[gr["kind"]] = gr
     recent, past = [], []
+    n_open = sum(1 for gr in groups if gr["state"] != "done")
     if only_open:
         left = sorted((gr for gr in groups if gr["state"] != "done"), key=lambda gr: (gr["kind"] != "복습 테스트", -gr["round"]))
         recent = [gr for gr in left if latest[gr["kind"]] is gr]
@@ -186,7 +187,7 @@ def wrong_notes():
         sys_groups = [gr for gr in sys_groups if gr["items"]]
     return render_template("study/wrong.html", kind=kind, kind_key=next(k for k, v in analysis.KIND_KEYS.items() if v == kind),
                            kind_counts=kind_counts, groups=groups, recent=recent, past=past, reason_counts=reason_counts, n_picked=len(picked),
-                           only_open=only_open, fmt=analysis._fmt, code=code, sys_groups=sys_groups,
+                           only_open=only_open, n_open=n_open, fmt=analysis._fmt, code=code, sys_groups=sys_groups,
                            sys_types=sysdata.type_counts(sysdata.wrong_notes(code)), sfmt=sysdata.fmt)
 
 
