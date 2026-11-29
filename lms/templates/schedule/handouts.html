@@ -11,7 +11,7 @@
   <h2>추가</h2>
   <form method="post" class="row">{{ csrf() }}
     <div class="field shrink"><label for="hk">구분</label><select id="hk" name="kind">{% for k in kinds %}<option>{{ k }}</option>{% endfor %}</select></div>
-    <div class="field wide"><label for="ht">교재 이름</label><textarea id="ht" name="title" rows="2" placeholder="여러 권은 쉼표나 줄바꿈으로 나눠요 (예: SQ-고체1, SQ-고체2)"></textarea></div>
+    <div class="field wide"><label for="ht">교재 이름</label><textarea id="ht" name="title" rows="2" placeholder="여러 권은 쉼표나 줄바꿈으로 구분해요 (예: SQ-고체1, SQ-고체2)"></textarea></div>
     <div class="field shrink"><button class="btn primary">추가</button></div>
   </form>
 </section>
@@ -22,7 +22,7 @@
     <tr><th>구분</th><th>교재</th><th>배정한 주차</th><th></th></tr>
     {% for h in rows %}
     <tr><td>{{ h.kind }}</td><td>{{ h.title }}</td><td class="num">{{ h.n_week }}</td>
-      <td class="num"><form method="post" class="inline-form">{{ csrf() }}<input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ h.id }}"><button class="btn small danger" data-confirm="이 교재를 삭제하면 주차 배정과 배부 기록에서도 빠져요. 삭제할까요?">삭제</button></form></td></tr>
+      <td class="num"><form method="post" class="inline-form">{{ csrf() }}<input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ h.id }}"><button class="btn small danger" data-confirm="교재를 삭제할까요? 주차 배정과 배부 기록에서도 삭제돼요.">삭제</button></form></td></tr>
     {% endfor %}
   </table></div>
   {% else %}<p class="small muted">아직 교재가 없어요.</p>{% endif %}

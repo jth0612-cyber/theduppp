@@ -42,7 +42,7 @@
       <div class="field shrink"><label for="n_items">문항 수</label><input type="number" id="n_items" name="n_items" min="1" max="60" value="{{ draft.n_items or 25 }}" required></div>
       <div class="field shrink"><label for="full_score">만점</label><input type="number" id="full_score" name="full_score" min="1" max="200" step="0.5" value="{{ draft.full_score or 50 }}" required></div>
     </div>
-    <div class="field"><label for="answer_key">정답{% call help('정답') %}<p>1~5를 문항 순서대로 입력해 주세요. 정답은 서버에만 저장되고 학생 화면에는 보이지 않아요.</p>{% endcall %}</label>
+    <div class="field"><label for="answer_key">정답{% call help('정답') %}<p>1~5를 문항 순서대로 입력해 주세요. 학생에게는 보이지 않아요.</p>{% endcall %}</label>
       <input type="text" id="answer_key" name="answer_key" class="answer-input" inputmode="numeric" required autocomplete="off" value="{{ draft.answer_key or '' }}" placeholder="예: 14352 53411 24315 52143 31524" data-key-count>
       <p class="small muted" data-key-n aria-live="polite"></p></div>
     <fieldset class="field points-box">

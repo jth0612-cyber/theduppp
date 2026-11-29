@@ -19,7 +19,7 @@
 {% if tab == 'eval' %}
 <form method="post" action="{{ url_for('books.mock_review', mid=mock.id) }}" class="card review-form" id="eval">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <div class="sec-head"><h2>시험 분석{% call help('시험 분석') %}<p>학생 화면 맨 위에 난이도와 주요 문항이 보여요. 총평과 해설 영상은 접혀 있어요.</p>{% endcall %}</h2>{% if mock.review_at and mock.review_by %}<span>{{ mock.review_by }}<span class="sep" aria-hidden="true"></span>{{ mock.review_at|dt }}</span>{% endif %}</div>
+  <div class="sec-head"><h2>시험 분석{% call help('시험 분석') %}<p>학생 화면 상단에 난이도와 주요 문항이 보여요.</p>{% endcall %}</h2>{% if mock.review_at and mock.review_by %}<span>{{ mock.review_by }}<span class="sep" aria-hidden="true"></span>{{ mock.review_at|dt }}</span>{% endif %}</div>
   <div class="row">
     <div class="field"><label for="ev-level">난이도</label><select id="ev-level" name="level"><option value="">-</option>{% for k, v in levels.items() %}<option value="{{ k }}" {{ 'selected' if mock.eval_level == k }}>{{ v }}</option>{% endfor %}</select></div>
     <input type="hidden" name="time" value="{{ mock.eval_time }}">
@@ -48,7 +48,7 @@
 {% elif tab == 'omr' %}
 {% if missing or absent or makeup %}
 <section class="card" id="missing" aria-labelledby="h-miss">
-  <h2 id="h-miss">누락 학생{% call help('누락 학생') %}<p>결과가 올라온 반의 재원생 중 이 회차 결과가 없는 학생이에요.</p><p>이름 옆은 시험 주 수업의 출석 체크예요. 결석 학생만 미리 선택해 두었어요.</p><p>다른 반 수업에 와서 볼 학생은 보강 예정으로 두세요. 그 결과가 올라오면 목록에서 빠져요.</p>{% endcall %}</h2>
+  <h2 id="h-miss">누락 학생{% call help('누락 학생') %}<p>결과가 올라온 반의 재원생 중 이 회차 결과가 없는 학생이에요.</p><p>이름 옆은 시험 주의 출결이에요. 결석 학생만 미리 선택해 두었어요.</p><p>다른 반 수업에 와서 볼 학생은 보강 예정으로 두세요. 그 결과가 올라오면 목록에서 빠져요.</p>{% endcall %}</h2>
   {% if missing %}
   {% set came = missing|selectattr('att', 'in', ['출석', '지각', '조퇴'])|list|length %}
   <p class="small">{% if came %}<b>수업에 온 학생 {{ came }}명</b>은 결시가 아닐 수 있어요. 답안지를 먼저 확인해 주세요. {% endif %}<a href="#omr">채점 파일 등록</a></p>
@@ -125,7 +125,7 @@
 {% include "_analysis_stats.html" %}
 
 <section class="card" aria-labelledby="h-res">
-  <details><summary><h2 id="h-res" class="inline">학생 결과 <span class="small muted">{{ entries|length }}명<span class="sep" aria-hidden="true"></span>눌러서 펼치기</span></h2></summary>
+  <details><summary><h2 id="h-res" class="inline">학생 결과 <span class="small muted">{{ entries|length }}명<span class="sep" aria-hidden="true"></span>펼치기</span></h2></summary>
   <div class="table-wrap"><table class="tl-5 tl-2 tl-4" data-rc-title="0">
     <thead><tr><th>학생</th><th>반</th><th class="num">점수</th><th class="num">오답</th><th>답안</th></tr></thead>
     <tbody>{% for e in entries %}<tr><td><a href="{{ url_for('books.teacher_mock_omr', mid=mock.id, sid=e.student_id) }}">{{ e.name }}</a> <span class="small muted">{{ e.student_no }}</span>{% if e.note %} <span class="badge open" title="{{ e.note }}">확인</span>{% endif %}</td><td class="muted">{{ e.cls }}</td>

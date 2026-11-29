@@ -26,7 +26,7 @@
         <div class="field"><label for="cp">다른 그룹 진도 가져오기 (주차 번호대로, 교재 추가)</label><select id="cp" name="src">{% for x in groups %}<option value="{{ x.id }}">{{ x.name }}</option>{% endfor %}</select></div>
         <div class="field shrink"><button class="btn">가져오기</button></div></form>{% endif %}
       <form method="post" action="{{ url_for('schedule.group_edit', gid=grp.id) }}">{{ csrf() }}<input type="hidden" name="action" value="delete">
-        <button class="btn small danger" data-confirm="그룹을 삭제하면 주차, 수업 칸, 출석 기록이 모두 삭제돼요. 반과 학생은 그대로예요. 삭제할까요?">그룹 삭제</button></form>
+        <button class="btn small danger" data-confirm="그룹과 주차, 수업 칸, 출석 기록을 삭제할까요? 반과 학생은 남아요.">그룹 삭제</button></form>
     </div>
   </details>
 </div>

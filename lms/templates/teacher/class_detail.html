@@ -97,7 +97,7 @@
       </tr>
       {% endfor %}
     </table></div>
-    <button class="btn small danger mt" data-confirm="선택한 코드를 삭제할까요? (가입에 사용한 코드는 삭제되지 않아요)">선택한 코드 삭제</button>
+    <button class="btn small danger mt" data-confirm="선택한 코드를 삭제할까요? 사용한 코드는 남아요.">선택한 코드 삭제</button>
   </form>
   </details>
   {% endif %}
@@ -109,7 +109,7 @@
       {{ csrf() }}
       <div class="row">
         <div class="field"><label>이름</label><input type="text" name="name" maxlength="40" required></div>
-        <div class="field"><label>아이디 (로그인할 때 사용)</label><input type="text" name="student_no" maxlength="30" required></div>
+        <div class="field"><label>아이디</label><input type="text" name="student_no" maxlength="30" required></div>
       </div>
       <div class="row">
         <div class="field"><label>목표 (선택)</label><input type="text" name="target" maxlength="60" placeholder="예: 목표 대학 및 학과"></div>
@@ -220,7 +220,7 @@
 
 {% elif tab == 'videos' %}
 <div class="card">
-  <h2>강의 영상 등록{% call help('강의 영상 등록') %}<p>영상 파일은 올리지 않고 링크로 등록해요. 유튜브는 '일부 공개'로 올린 뒤, 구글 드라이브는 '공유 → 링크 복사'로 주소를 붙여 넣어 주세요.</p><p>만료일이 지나면 학생 화면에서 숨겨져요.</p><p>일부 공개 링크는 주소를 아는 사람이면 볼 수 있어요. 유출이 걱정되는 영상은 구글 드라이브 공유를 학원 계정으로 제한해 주세요.</p>{% endcall %}</h2>
+  <h2>강의 영상 등록{% call help('강의 영상 등록') %}<p>유튜브는 '일부 공개' 링크, 구글 드라이브는 '공유 → 링크 복사' 주소를 붙여 넣어 주세요.</p><p>만료일이 지나면 학생 화면에서 숨겨져요.</p><p>일부 공개 링크는 주소를 아는 사람이면 볼 수 있어요. 유출이 걱정되는 영상은 구글 드라이브 공유를 학원 계정으로 제한해 주세요.</p>{% endcall %}</h2>
   {% set vd = session.pop('video_draft', {}) %}
   <form method="post" action="{{ url_for('teacher.video_create', cid=cls.id) }}">
     {{ csrf() }}

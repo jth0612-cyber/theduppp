@@ -1074,7 +1074,7 @@ function act(id, obj) {
     stopArmed = Date.now() + 4000;
     const b = actionsEl.querySelector('[data-act="stop"]'), min = Math.floor((Date.now() - focusStart) / 60000);
     if (b) { b.classList.add("is-armed"); b.querySelector("span").textContent = "한 번 더"; setTimeout(() => { if (Date.now() >= stopArmed && state === "focus") render(); }, 4100); }
-    return whisper(min < 5 ? "5분이 안 돼서 지금 끝내면 기록되지 않아요." : `지금 끝내면 ${min}분이 기록돼요.`, 4000);
+    return whisper(min < 5 ? "5분 전에 끝내면 기록되지 않아요." : `지금 끝내면 ${min}분이 기록돼요.`, 4000);
   }
 }
 

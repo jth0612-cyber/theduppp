@@ -282,7 +282,7 @@ def student_import(cid):
         return redirect(url_for("teacher.class_detail", cid=cid))
     raw = upload.read(5 * 1024 * 1024 + 1)
     if len(raw) > 5 * 1024 * 1024:
-        flash("CSV 파일이 너무 커요. 5MB까지 올릴 수 있어요.", "error")
+        flash("CSV 파일은 5MB까지 등록할 수 있어요.", "error")
         return redirect(url_for("teacher.class_detail", cid=cid))
     for enc in ("utf-8-sig", "cp949"):
         try:
@@ -521,7 +521,7 @@ def class_accounts(cid):
     targets = query("""SELECT s.* FROM students s LEFT JOIN users u ON u.student_id = s.id
                        WHERE s.class_id = ? AND s.active = 1 AND u.id IS NULL ORDER BY s.name""", (cid,))
     if not targets:
-        flash("새로 발급할 학생이 없어요. 모두 계정이 있어요.", "ok")
+        flash("모든 학생에게 이미 계정이 있어요.", "ok")
         return redirect(url_for("teacher.class_detail", cid=cid))
     rows = []
     for s in targets:
