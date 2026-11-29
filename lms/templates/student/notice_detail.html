@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ n.title }} | 정태혁 통합과학 lab{% endblock %}
 {% block content %}
-<p class="crumb"><a href="{{ url_for('student.notices') }}">공지</a> /</p>
+<p class="crumb"><a href="{{ url_for('student.notices') }}">← 공지</a></p>
 <header class="ed-head">
   <h1>{{ n.title }}</h1>
   <p class="ed-lede">{{ '정오표' if n.tag == '정오' else n.tag }}{% if n.textbook %}<span class="sep" aria-hidden="true"></span>{{ n.textbook }}{% endif %}<span class="sep" aria-hidden="true"></span>{{ n.created_at|d }}</p>

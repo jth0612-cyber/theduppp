@@ -5,7 +5,7 @@
 <div class="page-head">
   <h1>학생 검색 <span class="muted small">{{ total }}명</span></h1>
 </div>
-<p class="chip-links" aria-label="구분">
+<p class="seg" aria-label="구분">
   <a href="{{ url_for('teacher.students', q=q or None) }}" class="{{ 'is-on' if not track }}">전체</a>
   <a href="{{ url_for('teacher.students', q=q or None, track='단과') }}" class="{{ 'is-on' if track == '단과' }}">단과</a>
   <a href="{{ url_for('teacher.students', q=q or None, track='재종') }}" class="{{ 'is-on' if track == '재종' }}">재종</a>

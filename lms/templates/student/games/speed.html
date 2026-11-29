@@ -4,7 +4,7 @@
 {% block content %}
 <div class="page-head">
   <div>
-    <p class="crumb">{% if parent == 'vocab' %}<a href="{{ url_for('games.hub') }}">수능 영단어</a>{% else %}<a href="{{ url_for('games.sci_hub') }}">통과 Quiz</a>{% endif %} /</p>
+    <p class="crumb">{% if parent == 'vocab' %}<a href="{{ url_for('games.hub') }}">← 수능 영단어</a>{% else %}<a href="{{ url_for('games.sci_hub') }}">← 통과 Quiz</a>{% endif %}</p>
     <h1>{{ title }}{% call help(title) %}<p>{{ intro }}</p><p>키보드는 ←가 O, →가 X예요.</p>{% endcall %}</h1>
   </div>
 </div>

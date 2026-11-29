@@ -3,7 +3,7 @@
 {% block content %}
 <header class="ed-head"><h1>1:1 관리</h1></header>
 {% if counts.paper and counts.feedback %}
-<nav class="chip-links" aria-label="종류">{% for k, label in (('', '전체'), ('paper', '복습 테스트 첨삭'), ('feedback', '모의고사 피드백')) %}<a href="{{ url_for('feedback.s_list', kind=k or None) }}" class="{{ 'is-on' if kind == k }}"{% if kind == k %} aria-current="page"{% endif %}>{{ label }}{% if k %} <span class="small muted">{{ counts[k] }}</span>{% endif %}</a>{% endfor %}</nav>
+<nav class="tabs" aria-label="종류">{% for k, label in (('', '전체'), ('paper', '복습 테스트 첨삭'), ('feedback', '모의고사 피드백')) %}<a href="{{ url_for('feedback.s_list', kind=k or None) }}" class="{{ 'is-on' if kind == k }}"{% if kind == k %} aria-current="page"{% endif %}>{{ label }}{% if k %} <span class="small muted">{{ counts[k] }}</span>{% endif %}</a>{% endfor %}</nav>
 {% endif %}
 {% if todo and kind != 'feedback' %}
 <section class="card todo-rows" aria-labelledby="h-todo">

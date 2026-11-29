@@ -5,7 +5,7 @@
 {% block content %}
 <div class="page-head">
   <div>
-    <p class="crumb"><a href="{{ url_for('teacher.class_detail', cid=s.class_id) }}">{{ s.class_name }}</a> /</p>
+    <p class="crumb"><a href="{{ url_for('teacher.class_detail', cid=s.class_id) }}">← {{ s.class_name }}</a></p>
     <h1>{{ s.name }} <span class="muted small">{{ s.student_no }}</span>
       {% if not s.active %}<span class="badge gray">퇴원</span>{% endif %}</h1>
     {% if s.target %}<p class="muted small">목표: {{ s.target }}</p>{% endif %}
@@ -101,7 +101,7 @@
       <div class="page-head">
         <span class="small"><span class="badge">{{ n.category }}</span> <span class="muted">{{ n.created_at|dt }}</span></span>
         <form method="post" action="{{ url_for('teacher.note_delete', nid=n.id) }}" data-confirm="이 메모를 삭제할까요?">
-          {{ csrf() }}<button class="btn link small">삭제</button></form>
+          {{ csrf() }}<button class="btn small danger">삭제</button></form>
       </div>
       <div class="pre">{{ n.body }}</div>
     </div>

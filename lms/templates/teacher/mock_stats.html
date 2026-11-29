@@ -11,7 +11,7 @@
   {% elif step == 'sms' %}<a class="btn primary" href="{{ url_for('books.mock_sms', mid=mock.id) }}">학부모 문자 보기</a>
   {% elif tab != 'omr' %}<a class="btn primary" href="{{ url_for('books.teacher_mock', mid=mock.id, tab='omr') }}#omr">채점 파일 올리기</a>{% endif %}
 </div>
-<nav class="chip-links" aria-label="회차">
+<nav class="tabs" aria-label="회차">
   {% for k, label in (('result', '결과'), ('omr', '채점'), ('eval', '시험 분석')) %}{% if k != 'result' or m.n_items %}<a href="{{ url_for('books.teacher_mock', mid=mock.id, tab=k) }}" class="{{ 'is-on' if tab == k }}"{% if tab == k %} aria-current="page"{% endif %}>{{ label }}{% if k == 'omr' and missing %} <span class="tag-n">{{ missing|length }}</span>{% endif %}</a>{% endif %}{% endfor %}
 </nav>
 
@@ -114,7 +114,7 @@
 {% endif %}
 {% else %}
 <section class="card" aria-labelledby="h-cls">
-  <h2 id="h-cls">반별 결과 <span class="small muted">많이 틀린 문항은 정답률 70% 이하, 낮은 순 5개</span></h2>
+  <h2 id="h-cls">반별 결과</h2><p class="small muted h2-note">많이 틀린 문항은 정답률 70% 이하, 낮은 순 5개</p>
   <div class="table-wrap"><table class="cmp tl-4" data-rc-title="0">
     <thead><tr><th>반</th><th class="num">응시</th><th class="num">평균</th><th>많이 틀린 문항</th></tr></thead>
     <tbody>{% for c, st in cs.cls|dictsort %}<tr><td class="nowrap">{{ c }}</td><td class="num nowrap">{{ st.n }}명</td><td class="num nowrap">{{ fmt(st.avg) }}</td>

@@ -31,7 +31,7 @@
           {# 다섯 칸이 모두 같은 층위다. 고른 칸을 한 번 더 누르면 지워진다 (app.js) #}
           {% for v in states %}<label class="ar-opt ar-{{ loop.index }}"><input type="radio" name="st_{{ r.id }}" value="{{ v }}" {{ 'checked' if r.state == v }}><span>{{ '보강' if v == '다른 반' else v }}</span></label>{% endfor %}
           <input type="radio" name="st_{{ r.id }}" value="" class="ar-none" {{ 'checked' if not r.state }} hidden>
-          {% if r.guest %}<button class="btn small" form="ug-{{ r.id }}">삭제</button>{% endif %}
+          {% if r.guest %}<button class="btn small danger" form="ug-{{ r.id }}">삭제</button>{% endif %}
         </span></li>
       {% endfor %}
     </ul>

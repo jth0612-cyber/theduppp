@@ -6,7 +6,7 @@
 {% block content %}
 <div class="page-head">
   <div>
-    <p class="crumb"><a href="{{ url_for('schedule.groups') }}">수업 일정</a> /</p>
+    <p class="crumb"><a href="{{ url_for('schedule.groups') }}">← 수업 일정</a></p>
     <h1>{{ grp.name }} <span class="badge gray">{{ grp.track }}</span></h1>
     <p class="muted small">반 {{ members|length }}개<span class="sep" aria-hidden="true"></span>재원생 {{ total }}명<span class="sep" aria-hidden="true"></span>{{ weeks|length }}주</p>
   </div>
@@ -38,7 +38,7 @@
     {% for m in members %}
     <tr><td><a href="{{ url_for('teacher.class_detail', cid=m.id, tab='times') }}">{{ m.name }}</a></td><td class="num">{{ m.n }}명</td>
       <td class="small">{% for t in slots if t.class_id == m.id %}{{ weekdays[t.weekday] }}{% if t.period %} {{ t.period }}{% endif %} {{ t.starts }}–{{ t.ends }}{% if t.hall or t.room %}<span class="sep" aria-hidden="true"></span>{{ t.hall }} {{ t.room }}{% endif %}{{ ' / ' if not loop.last }}{% else %}<span class="muted">수업 시간 없음<span class="sep" aria-hidden="true"></span>수업 칸이 생기지 않아요</span>{% endfor %}</td>
-      <td class="num"><form method="post" action="{{ url_for('schedule.group_edit', gid=grp.id) }}" class="inline-form">{{ csrf() }}<input type="hidden" name="action" value="remove_class"><input type="hidden" name="class_id" value="{{ m.id }}"><button class="btn small" data-confirm="{{ m.name }}의 수업 칸과 출석 기록도 삭제돼요. 그룹에서 삭제할까요?">그룹에서 삭제</button></form></td></tr>
+      <td class="num"><form method="post" action="{{ url_for('schedule.group_edit', gid=grp.id) }}" class="inline-form">{{ csrf() }}<input type="hidden" name="action" value="remove_class"><input type="hidden" name="class_id" value="{{ m.id }}"><button class="btn small danger" data-confirm="{{ m.name }}의 수업 칸과 출석 기록도 삭제돼요. 그룹에서 삭제할까요?">그룹에서 삭제</button></form></td></tr>
     {% endfor %}
   </table></div>
 </section>
@@ -88,7 +88,7 @@
       {% if w.off %}<div><span class="badge gray">휴강 주</span></div>{% else %}
       <div class="small">{{ w.topic or '' }}</div>
       {% if w.review_round or w.mock_round %}<div class="small muted">{% if w.review_round %}복테 {{ w.review_round }}회{% endif %}{% if w.mock_round %}<span class="sep" aria-hidden="true"></span>모의 {{ w.mock_round }}회{% endif %}</div>{% endif %}{% endif %}
-      <details class="small"><summary>고치기</summary>
+      <details class="small"><summary>수정</summary>
         <form method="post" action="{{ url_for('schedule.week_edit', wid=w.id) }}" class="stack week-form">{{ csrf() }}
           <div class="row"><div class="field"><label>시작</label><input type="date" name="starts" value="{{ w.starts }}"></div><div class="field"><label>끝</label><input type="date" name="ends" value="{{ w.ends }}"></div></div>
           {% if not w.off %}

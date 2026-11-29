@@ -557,7 +557,8 @@
       post(mt.dataset.start, {}).then(function (res) {
         st = { id: res.round_id, sets: res.sets, k: 0, wrong: [], t0: Date.now() };
         show(mt, "play"); drawSet();
-        clk = setInterval(function () { mq("clock").textContent = ((Date.now() - st.t0) / 1000).toFixed(1) + "초"; }, 100);
+        var last = Date.now();                                     // 설명 창(?)을 열어 둔 동안은 시계를 세운다
+        clk = setInterval(function () { var now = Date.now(); if (document.querySelector("dialog[open]")) st.t0 += now - last; last = now; mq("clock").textContent = ((now - st.t0) / 1000).toFixed(1) + "초"; }, 100);
       }).catch(function (e) { alert(e.message); show(mt, "start"); });
     });
     mq("again").addEventListener("click", function () { show(mt, "start"); });

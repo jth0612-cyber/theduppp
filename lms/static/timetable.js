@@ -17,7 +17,7 @@
   function open(opts) {
     editing = !!opts.id; lastFocus = document.activeElement;
     form.action = editing ? form.dataset.edit.replace(/\/0$/, "/" + opts.id) : form.dataset.new;
-    title.textContent = editing ? "일정 고치기" : "일정 추가";
+    title.textContent = editing ? "일정 수정" : "일정 추가";
     save.textContent = editing ? "저장" : "추가하기";
     del.hidden = !editing;
     form.elements.title.value = opts.title || "";
@@ -44,7 +44,7 @@
       subEl.appendChild(document.createTextNode(t));
     });
     var act = document.createElement("div"); act.className = "sd-act sd-act-3";
-    [["닫기", "btn", "close"], ["삭제", "btn danger", "del"], ["고치기", "btn primary", "edit"]].forEach(function (b) {
+    [["닫기", "btn", "close"], ["삭제", "btn danger", "del"], ["수정", "btn primary", "edit"]].forEach(function (b) {
       var x = document.createElement("button"); x.type = "button"; x.className = b[1]; x.value = b[2]; x.textContent = b[0]; act.appendChild(x);
     });
     box.appendChild(p); box.appendChild(subEl); box.appendChild(act); d.appendChild(box); document.body.appendChild(d);

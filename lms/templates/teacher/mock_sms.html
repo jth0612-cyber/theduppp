@@ -29,12 +29,12 @@
   <div class="row"><a class="btn" href="{{ url_for('books.ta_notes_csv') }}">피드백 모음 받기</a>
     <a class="btn" href="{{ url_for('books.mock_sms', mid=m.id, csv=1, type=keep.type) }}">CSV로 받기</a></div>
 </div>
-<nav class="chip-links" aria-label="문자 종류">{% for v, label in (('result', '수업 직후 결과'), ('detail', '상세 피드백'), ('full', '문항 분석')) %}<a href="{{ url_for('books.mock_sms', mid=m.id, q=keep.q, cls=keep.cls, type=v if v != 'result' else None) }}" class="{{ 'is-on' if kind == v }}"{% if kind == v %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+<nav class="tabs" aria-label="문자 종류">{% for v, label in (('result', '수업 직후 결과'), ('detail', '상세 피드백'), ('full', '문항 분석')) %}<a href="{{ url_for('books.mock_sms', mid=m.id, q=keep.q, cls=keep.cls, type=v if v != 'result' else None) }}" class="{{ 'is-on' if kind == v }}"{% if kind == v %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
 <form method="get" class="find find-wide" role="search">
   {% if keep.type %}<input type="hidden" name="type" value="{{ keep.type }}">{% endif %}
   <input type="search" name="q" value="{{ word }}" placeholder="이름, 아이디" aria-label="학생 찾기" enterkeyhint="search">
   {% if classes|length > 1 %}<select name="cls" aria-label="반" data-autosubmit-select><option value="">모든 반</option>{% for c in classes %}<option value="{{ c }}"{{ ' selected' if c == cls }}>{{ c }}</option>{% endfor %}</select>{% endif %}
-  <button class="btn">찾기</button>
+  <button class="btn">검색</button>
 </form>
 <section class="card">
   {% if rows %}

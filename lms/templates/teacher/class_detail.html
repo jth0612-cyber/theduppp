@@ -5,7 +5,7 @@
 {% block content %}
 <div class="page-head">
   <div>
-    <p class="crumb"><a href="{{ url_for('teacher.classes') }}">반 관리</a> /</p>
+    <p class="crumb"><a href="{{ url_for('teacher.classes') }}">← 반 관리</a></p>
     <h1>{{ cls.name }} {% if cls.archived %}<span class="badge gray">보관됨</span>{% endif %}{% call help('학생 아이디') %}<p>단과 학생은 출결 카드 번호가 아이디예요.</p>{% endcall %}</h1>
     <p class="muted small">{{ cls.description }}</p>
   </div>
@@ -229,7 +229,7 @@
       <div class="field shrink"><label>길이</label><input type="text" name="duration" maxlength="10" value="{{ vd.duration or '' }}" placeholder="71:11"></div>
     </div>
     <div class="row">
-      <div class="field wide"><label>링크 (유튜브 및 구글 드라이브)</label><input type="text" name="url" maxlength="500" required value="{{ vd.url or '' }}"{{ ' autofocus' if vd }} placeholder="https://youtu.be/... 또는 https://drive.google.com/file/d/..."></div>
+      <div class="field wide"><label>링크 (유튜브 및 구글 드라이브)</label><input type="text" name="url" maxlength="500" required value="{{ vd.url or '' }}"{{ ' autofocus' if vd }} placeholder="https://"></div>
       <div class="field"><label>만료일 (선택)</label><input type="date" name="expires_on" value="{{ vd.expires_on or '' }}"></div>
     </div>
     <button class="btn primary">등록</button>
@@ -256,7 +256,7 @@
 <section class="card">
   <h2>수업 시간</h2>
   <p class="small muted">{% if group %}진도 그룹 <a href="{{ url_for('schedule.group', gid=group.id) }}">{{ group.name }}</a><span class="sep" aria-hidden="true"></span>매주 이 시간에 수업 칸이 생겨요.{% else %}진도 그룹이 없어요. <a href="{{ url_for('schedule.groups') }}">수업 일정</a>에서 그룹에 넣으면 주차별 수업 칸이 생겨요.{% endif %}</p>
-  <form method="post" action="{{ url_for('schedule.slots', cid=cls.id) }}" class="row">{{ csrf() }}
+  <form method="post" action="{{ url_for('schedule.slots', cid=cls.id) }}" class="row slot-form">{{ csrf() }}
     <div class="field shrink"><label for="sl-wd">요일</label><select id="sl-wd" name="weekday">{% for i in [5, 6, 0, 1, 2, 3, 4] %}<option value="{{ i }}">{{ weekdays[i] }}</option>{% endfor %}</select></div>
     <div class="field shrink"><label for="sl-p">교시</label><input type="text" id="sl-p" name="period" maxlength="10" placeholder="2교시" size="6"></div>
     <div class="field shrink"><label for="sl-s">시작</label><input type="time" id="sl-s" name="starts" required></div>

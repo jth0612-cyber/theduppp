@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% block title %}{{ '글 고치기' if editing else '새 글' }} | 태혁쌤의 cast{% endblock %}
+{% block title %}{{ '글 수정' if editing else '새 글' }} | 태혁쌤의 cast{% endblock %}
 {% block content %}
-<p class="crumb"><a href="{{ url_for('cast.cast_list') }}">태혁쌤의 cast</a> /</p>
-<div class="page-head"><h1>{{ '글 고치기' if editing else '새 글' }}</h1></div>
+<p class="crumb"><a href="{{ url_for('cast.cast_list') }}">← 태혁쌤의 cast</a></p>
+<div class="page-head"><h1>{{ '글 수정' if editing else '새 글' }}</h1></div>
 <form method="post" class="card">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <div class="field"><label for="c-title">제목</label><input type="text" id="c-title" name="title" maxlength="120" required value="{{ c.title if c else '' }}"></div>

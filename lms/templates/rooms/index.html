@@ -10,7 +10,7 @@
   <div class="ed-acts"><button type="button" class="btn" data-dnd hidden aria-pressed="false">방해 금지 꺼짐</button>
     <a class="btn" href="{{ url_for('rooms.rank') }}">순위 보기</a></div>
 </header>
-<details class="card my-weeks"><summary>최근 4주 기록</summary>
+<details class="card my-weeks fold-mark"><summary>최근 4주 기록</summary>
   <ul class="list-rows">{% for w in weeks %}<li><div class="lr-row"><span class="lr-main"><b class="lr-title">{{ w.label }}</b></span><span class="lr-end"><b>{{ w.m|hm if w.m else '-' }}</b></span></div></li>{% endfor %}</ul>
 </details>
 <ul class="place-list">
