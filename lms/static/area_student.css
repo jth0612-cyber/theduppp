@@ -64,11 +64,10 @@
 .wa-list { list-style: none; margin: 0; padding: 0; display: block; }
 .wa-sec .wa-item { border: 0; border-radius: 0; box-shadow: none; background: transparent; padding: 14px 0; }
 .wa-sec .wa-item + .wa-item { border-top: 1px solid var(--rule); }
-.wa-item h3 { font-size: 16px; font-weight: 700; align-items: center; }
+.wa-item h3 { align-items: center; }
 .wa-item h3 .small { font-weight: 400; }
 .wa-item p { font-size: 15px; }
 .wa-sec .learn-card { border: 0; box-shadow: none; background: var(--raised); border-radius: 14px; margin: 0 0 8px; }
-.learn-card h2 { font-size: 16px; }
 .unit-bars li.weak b { color: var(--danger); } .unit-bars li.weak .pb-fg { fill: var(--danger); }
 .unit-bars .pb-fg { fill: var(--accent); }
 .weak-card { border: 0; border-radius: 14px; background: var(--danger-soft); padding: 14px 16px; }
@@ -169,7 +168,7 @@ main fieldset.field.qtype-pick { background: none; padding: 0; }
 .wr-more summary { font-size: 13px; color: var(--muted); cursor: pointer; }
 /* 맞힌 문항: 맞힌 번호만 있는 판 하나. 위에서 켜 둔 쪽으로 칠해지고, 상태는 색과 글자로 같이 보인다 */
 .wr-board { margin-top: 18px; padding: 16px; border: 1px solid var(--edge); border-radius: 10px; background: var(--sheet); }
-.wr-board h3 { margin: 0 0 12px; font-size: 16px; line-height: 1.45; }
+.wr-board h3 { margin: 0 0 12px; line-height: 1.45; }
 .wr-brush button { padding: 7px 14px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 13.5px; color: var(--muted); cursor: pointer; }
 .wr-brush button.is-on { background: var(--ink); color: var(--sheet); }
 .wr-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 12px 0 8px; }
@@ -201,6 +200,6 @@ main fieldset.field.qtype-pick { background: none; padding: 0; }
 .tt-form .form-err { margin: 0 0 4px; }
 /* 색 고르는 원: 라디오를 품은 라벨에는 최소 높이 44px 규칙이 걸려 세로로 긴 타원이 됐다. 그 규칙을 풀고 정원으로 고정한다 */
 .tt-tones { gap: 8px; flex-wrap: wrap; }
-form .tt-tone:not(td *) { display: block; flex: 0 0 32px; width: 32px; height: 32px; min-height: 0; aspect-ratio: 1; }
+form label.tt-tone.tt-tone:not(td *) { display: block; flex: 0 0 32px; width: 32px; height: 32px; min-height: 0; aspect-ratio: 1; }
 .or-hint { margin: 8px 0; }
 .g-end { gap: 8px; }
