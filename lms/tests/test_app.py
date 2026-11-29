@@ -911,7 +911,7 @@ class FeatureTest(AppTest):
         # 틀린 코드, 동의 안 함 → 거부
         self.assertIn("학생코드가 맞지", self._signup(anon, "WRONGCODE1").data.decode())
         self._signup(anon, codes[0], consent="")
-        self.assertIn("학부모에게 성적과 출결을 알리는 데 동의해야", self._signup(anon, codes[0], parent="").data.decode())   # 학부모 안내 동의도 필수
+        self.assertIn("학부모 안내에 동의해야", self._signup(anon, codes[0], parent="").data.decode())   # 학부모 안내 동의도 필수
         with self.app.app_context():
             self.assertEqual(query("SELECT COUNT(*) n FROM users WHERE role='student' AND username='S100'", one=True)["n"], 0)
         # 소문자·띄어쓰기·하이픈 섞어 입력해도 받아주고, 승인 없이 바로 가입 + 로그인

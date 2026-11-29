@@ -237,7 +237,18 @@ details > summary { cursor: pointer; color: var(--accent); margin-bottom: 10px; 
   .thumb { width: 96px; height: 54px; }
 }
 
-.consent { display: flex; gap: 6px; align-items: center; margin-top: 8px; color: var(--text); font-size: 14px; }
+.consent { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; color: var(--text); font-size: 14px; font-weight: 500; line-height: 1.5; }
+.consent input { flex: none; margin-top: 3px; }
+/* 가입 동의: 항목과 내용을 두 칸으로 나란히 */
+.agree { background: var(--bg); border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+.agree h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 15px; }
+.agree-req { font-size: 12px; font-weight: 600; color: var(--point); }
+.agree-list { margin: 0; font-size: 13.5px; line-height: 1.5; }
+.agree-list > div { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 7px 0; border-top: 1px solid var(--edge); }
+.agree-list > div:first-child { border-top: 0; padding-top: 0; }
+.agree-list dt { color: var(--muted); }
+.agree-list dd { margin: 0; }
+.agree-note { margin: 8px 0 0; padding-top: 8px; border-top: 1px solid var(--edge); font-size: 13.5px; color: var(--muted); }
 .join-code { font-family: ui-monospace, Consolas, monospace; font-size: 22px; letter-spacing: 3px; font-weight: 700; }
 
 /* 격자 안의 카드는 간격을 격자가 맡는다 */

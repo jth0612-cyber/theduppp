@@ -61,20 +61,26 @@
       <input type="password" id="confirm" name="confirm" required minlength="10" autocomplete="new-password"{{ bad('confirm') }}>
       {{ err('confirm') }}
     </div>
-    <div class="guide small">
-      <b>개인정보 수집 및 이용 동의 (필수)</b>
-      <ul>
-        <li>수집 항목: 이름, 아이디, {% if gid %}Google 계정 이메일, {% endif %}학습 기록(성적 및 질문 등)</li>
-        <li>이용 목적: 수업 학습 관리, 질문 답변</li>
-        <li>보관 기간: 수강이 끝난 뒤 1년 안에, 삭제를 요청하면 그 전에도 지워요</li>
-        <li>학부모에게 성적, 일정, 오답 기록에서 고른 틀린 이유를 문자와 리포트 주소로 알려요.</li>
-        <li>질답 게시판의 학습질문은 다른 학생에게 <b>닉네임으로</b> 공개돼요.</li>
-      </ul>
-      <label class="consent"><input type="checkbox" name="consent" value="1" required{{ bad('consent') }}> <span>만 14세 이상이고, 위 내용과 <a href="{{ url_for('auth.privacy') }}" target="_blank" rel="noopener">개인정보처리방침</a>, <a href="{{ url_for('auth.terms') }}" target="_blank" rel="noopener">이용약관</a>에 동의해요</span></label>
+    <section class="agree" aria-labelledby="agree-1">
+      <h2 id="agree-1">개인정보 수집 및 이용 동의 <span class="agree-req">필수</span></h2>
+      <dl class="agree-list">
+        <div><dt>수집 항목</dt><dd>이름, 아이디, {% if gid %}Google 계정 이메일, {% endif %}학습 기록(성적, 질문 등)</dd></div>
+        <div><dt>이용 목적</dt><dd>수업 학습 관리, 질문 답변</dd></div>
+        <div><dt>보유 기간</dt><dd>수강 종료 후 1년 이내에 삭제합니다. 삭제를 요청하면 그 전이라도 삭제합니다.</dd></div>
+      </dl>
+      <p class="agree-note">질답 게시판의 학습질문은 다른 학생에게 닉네임으로 공개됩니다.</p>
+      <label class="consent"><input type="checkbox" name="consent" value="1" required{{ bad('consent') }}> <span>만 14세 이상이며, 위 내용과 <a href="{{ url_for('auth.privacy') }}" target="_blank" rel="noopener">개인정보처리방침</a>, <a href="{{ url_for('auth.terms') }}" target="_blank" rel="noopener">이용약관</a>에 동의합니다.</span></label>
       {{ err('consent') }}
-      <label class="consent"><input type="checkbox" name="consent_parent" id="consent_parent" value="1" required{{ bad('consent_parent') }}> <span>학부모에게 성적, 출결, 내가 고른 틀린 이유를 문자와 리포트 주소로 알리는 데 동의해요</span></label>
+    </section>
+    <section class="agree" aria-labelledby="agree-2">
+      <h2 id="agree-2">학부모 안내 동의 <span class="agree-req">필수</span></h2>
+      <dl class="agree-list">
+        <div><dt>안내 내용</dt><dd>성적, 출결, 일정, 오답 기록에서 고른 틀린 이유</dd></div>
+        <div><dt>안내 방법</dt><dd>학부모에게 보내는 문자와 문자에 포함된 리포트 주소</dd></div>
+      </dl>
+      <label class="consent"><input type="checkbox" name="consent_parent" id="consent_parent" value="1" required{{ bad('consent_parent') }}> <span>위 내용을 학부모에게 안내하는 데 동의합니다.</span></label>
       {{ err('consent_parent') }}
-    </div>
+    </section>
     <button class="btn primary" type="submit">가입하기</button>
   </form>
   <script src="{{ url_for('static', filename='signup.js') }}" defer></script>

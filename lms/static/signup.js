@@ -22,8 +22,8 @@
       : (ID.test(v.trim()) ? "" : "아이디는 영문, 숫자, - 로 3~30자예요.")),
     password: (v) => (v.length < 10 ? "비밀번호는 10자 이상이어야 해요." : kinds(v) < 2 ? "영문, 숫자, 특수문자 중 2종류 이상 섞어 주세요." : ""),
     confirm: (v) => (v && v === $("password").value ? "" : "비밀번호 두 칸이 서로 달라요."),
-    consent: () => ($("consent").checked ? "" : "개인정보 수집 및 이용에 동의해야 가입할 수 있어요."),
-    consent_parent: () => ($("consent_parent").checked ? "" : "학부모에게 성적과 출결을 알리는 데 동의해야 가입할 수 있어요."),
+    consent: () => ($("consent").checked ? "" : "개인정보 수집 및 이용에 동의해야 가입할 수 있습니다."),
+    consent_parent: () => ($("consent_parent").checked ? "" : "학부모 안내에 동의해야 가입할 수 있습니다."),
   };
   const touched = new Set();
 
