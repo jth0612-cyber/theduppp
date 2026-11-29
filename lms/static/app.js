@@ -57,6 +57,12 @@ document.querySelectorAll("input[type=checkbox][data-confirm-off]").forEach(func
     askSheet(c.getAttribute("data-confirm-off"), function () { f._off_ok = true; f.requestSubmit ? f.requestSubmit() : f.submit(); }, true, c.getAttribute("data-confirm-label") || "");
   }, true);
 });
+// 공지의 교재 칸은 말머리가 '정오'일 때만
+document.querySelectorAll("select[name=tag]").forEach(function (sel) {
+  var f = sel.form && sel.form.querySelector("[name=textbook]"); if (!f) return;
+  var box = f.closest(".field") || f, up = function () { box.hidden = sel.value !== "정오"; };
+  sel.addEventListener("change", up); up();
+});
 // 날짜 두 칸(시작, 끝): 끝은 시작보다 이를 수 없다
 document.querySelectorAll("input[data-min-for]").forEach(function (a) {
   var b = document.getElementById(a.getAttribute("data-min-for")); if (!b) return;

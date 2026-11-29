@@ -6,7 +6,7 @@ import re
 from datetime import date
 
 from flask import (Blueprint, Response, abort, flash, g, redirect, render_template, request,
-                   url_for)
+                   session, url_for)
 
 from content import NOTICE_TAGS, QUESTION_TYPES, VIDEO_HOSTS, validate_https_url
 from taskkit import UNITS
@@ -707,7 +707,8 @@ def notice_create(cid):
                           (target, tag, textbook, title, body, 1 if request.form.get("pinned") else 0))
             audit("notice_create", f"notice:{nid}")
             notify_class(target, f"새 {tag}", title, url_for("student.notice_detail", nid=nid))
-        flash("공지를 등록했어요." if len(targets) == 1 else f"공지를 {len(targets)}개 반에 등록했어요.", "ok")
+        flash("공지를 올렸어요." if len(targets) == 1 else f"공지를 {len(targets)}개 반에 올렸어요.", "ok")
+        return redirect(url_for("teacher.class_detail", cid=cid, tab="notices") + "#notice-list")
     return redirect(url_for("teacher.class_detail", cid=cid, tab="notices"))
 
 
@@ -801,6 +802,7 @@ def video_create(cid):
     except ValueError as e:
         msg = str(e)
         flash(msg if any(k in msg for k in ("입력", "주소", "링크")) else "만료일 형식을 확인해 주세요.", "error")
+        session["video_draft"] = {k: request.form.get(k, "")[:500] for k in ("title", "url", "duration", "expires_on")}
     else:
         vid = execute("INSERT INTO videos (class_id, title, url, duration, expires_on) VALUES (?, ?, ?, ?, ?)",
                       (cid, title, url, duration, expires))

@@ -11,7 +11,7 @@
 <div class="card game mt-game" id="match-game" data-start="{{ url_for('games.vocab_match_start') }}">
   <div data-role="start" class="g-start">
     {% with gb = game_board('vocab_match'), gb_unit = '/20', gb_how = '단어와 맞는 뜻을 이어요. 뜻 칸에는 어느 단어와도 맞지 않는 뜻이 하나 섞여 있어요.' %}{% include "student/games/_board.html" %}{% endwith %}
-    <button type="button" class="btn primary big" data-role="begin">5쌍씩 4판 시작</button>
+    <button type="button" class="btn primary big" data-role="begin">시작</button>
   </div>
   <div class="hidden" data-role="loading"><p class="muted">준비 중…</p></div>
   <div class="hidden" data-role="play">

@@ -5,7 +5,7 @@
 <header class="ed-head ed-head-split">
   <div>
     <h1>소도시 명상{% call help('소도시 명상') %}<p>자리에 앉으면 집중 시간이 재어져요. 5분 이상 집중한 시간만 기록돼요.</p><p data-dnd-note hidden>방해 금지를 켜 두면 집중하는 동안 휴대폰이 방해 금지로 바뀌고, 끝나면 돌아와요.</p><p>집중을 한 번 끝내면 돌이 하나 생겨요. 그 장소의 내 돌탑을 눌러 직접 올려요. 10단까지 쌓이고, 하나 더 올리면 무너져요. 돌탑은 월요일마다 새로 쌓아요.</p>{% endcall %}</h1>
-    <p class="ed-lede">오늘 <b>{{ today }}분</b><span class="sep" aria-hidden="true"></span>이번 주 <b>{{ week }}분</b></p>
+    <p class="ed-lede">오늘 <b>{{ today|hm }}</b><span class="sep" aria-hidden="true"></span>이번 주 <b>{{ week|hm }}</b></p>
   </div>
   <div class="ed-acts"><button type="button" class="btn" data-dnd hidden aria-pressed="false">방해 금지 꺼짐</button>
     <a class="btn" href="{{ url_for('rooms.rank') }}">순위 보기</a></div>
@@ -27,7 +27,7 @@
         <span class="place-line">{{ p[1] }}</span>
         {% set k = kings[key] %}
         <span class="place-king">{% if k %}<svg class="crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>이번 주 터줏대감 <b>{{ k.nickname }}</b><span class="sep" aria-hidden="true"></span>{{ k.m|hm }}{% else %}이번 주 터줏대감 자리가 비어 있어요{% endif %}</span>
-        <span class="place-now">{% if c and c.n %}<i class="dot-live" aria-hidden="true"></i>{{ c.n }}명 있음<span class="sep" aria-hidden="true"></span>{{ c.focus or 0 }}명 집중 중{% else %}지금은 조용해요{% endif %}</span>
+        <span class="place-now">{% if c and c.n %}<i class="dot-live" aria-hidden="true"></i>{{ c.n }}명 있음<span class="sep" aria-hidden="true"></span>{{ c.focus or 0 }}명 집중 중{% else %}아직 아무도 없어요{% endif %}</span>
       </span>
     </a>
   </li>

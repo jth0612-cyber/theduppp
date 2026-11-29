@@ -1376,8 +1376,11 @@ const audio = (() => {
 
 // ---------------------------------------------------------------- 들어가기 (소리 재생은 사용자가 눌러야 시작된다)
 let entered = false;
+const gateEl = $("[data-enter]"), behindGate = [...gateEl.parentElement.children].filter((e) => e !== gateEl);
+behindGate.forEach((e) => { e.inert = true; });
 $("[data-enter-btn]").addEventListener("click", () => {
-  entered = true; $("[data-enter]").hidden = true; audio.start();
+  behindGate.forEach((e) => { e.inert = false; });
+  entered = true; gateEl.hidden = true; audio.start();
   whisper(P.welcome, 4200);
   render(); sync(true);
   if (root.dataset.status === "focus") {      // 집중 중에 나갔다 돌아온 경우: 빈 방석에 앉혀 이어간다

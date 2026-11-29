@@ -14,11 +14,11 @@
     <span class="qz-bar" aria-hidden="true">{% if prog %}{% set pp = prog.done * 20 // prog.total if prog.total else 0 %}{% elif v.today and v.today.done_at %}{% set pp = 20 %}{% else %}{% set pp = 0 %}{% endif %}<i class="qz-fill qz-p{{ pp }}"></i></span>
     <span class="qz-s">누적 {{ v.seen }}단어<span class="sep" aria-hidden="true"></span>{{ v.days_done }}일</span>
   </a>
-  <a class="qz-review{{ ' is-empty' if not v.review }}" href="{{ url_for('games.vocab_review') if v.review else url_for('games.vocab_page') }}">
+  <{{ 'a' if v.review else 'div' }} class="qz-review{{ ' is-empty' if not v.review }}"{% if v.review %} href="{{ url_for('games.vocab_review') }}"{% endif %}>
     <span class="qz-k">복습</span>
     <b>{{ v.review }}<small>단어</small></b>
     <span class="qz-s">{% if v.review %}틀린 단어{% else %}복습할 단어가 없어요{% endif %}</span>
-  </a>
+  </{{ 'a' if v.review else 'div' }}>
 </div>
 
 <section class="qz-sec" aria-labelledby="h-modes">

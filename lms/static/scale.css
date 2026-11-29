@@ -111,3 +111,23 @@ form.find select, .card > form > select:only-of-type { max-width: 240px; }
 .im-no { font-size: 12px; }
 /* 오답 기록의 이유 모아 보기 */
 .card > .reason-bar { padding: 4px 0 0; }
+
+/* ---- 14차 ---- */
+/* 오늘의 20단어: 한 줄의 두 카드는 같은 높이, 단어는 위에 */
+.voca-grid li { display: grid; }
+.voca-card { align-content: start; }
+/* 접힌 '최근 4주 기록' 카드는 위아래 여백이 같게 */
+details.my-weeks:not([open]) { padding-block: 14px; }
+details.my-weeks summary { margin: 0; }
+/* 복습할 단어가 없는 칸은 누르는 것처럼 보이지 않게 */
+div.qz-review { cursor: default; }
+
+/* 가입: 과정 고르는 두 줄은 누르는 줄로 보이게, 고른 뒤의 줄과 첫 칸 사이 */
+.track-pick .track-box { align-items: center; padding-right: 12px; }
+.track-pick .track-box::after { content: ""; flex: none; width: 8px; height: 8px; margin-left: auto; border-right: 2px solid var(--faint); border-bottom: 2px solid var(--faint); transform: rotate(-45deg); }
+.track-now { margin-bottom: 16px; }
+/* 오류가 난 칸은 커서가 들어가도 빨간 테두리 */
+.signup-form input[aria-invalid="true"]:focus { border-color: var(--danger); }
+/* 소도시 명상 현황: 세 장소는 늘 한 줄 */
+.room-now { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 640px) { .room-now { gap: 8px; } .room-now .card { padding: 14px 12px; } .room-now .card h2 { font-size: 16px; } }

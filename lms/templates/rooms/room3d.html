@@ -62,21 +62,21 @@
       <ul class="here-list" data-members>
         {% for m in members %}
         <li class="{{ 'is-focus' if m.status == 'focus' }}{{ ' is-me' if m.me }}"><i class="seat" aria-hidden="true"></i><b>{% if m.cap %}<span class="cap">{{ m.cap }}</span> {% endif %}{{ m.nick }}{% if m.me %} (나){% endif %}{% if m.king %} <small class="here-tag is-king">터줏대감</small>{% endif %}</b>
-          <span>{% if m.status == 'focus' %}집중 {{ m.elapsed }}/{{ m.plan }}분{% else %}쉬는 중{% endif %}<span class="sep" aria-hidden="true"></span>오늘 {{ m.today }}분</span></li>
+          <span>{% if m.status == 'focus' %}집중 {{ m.elapsed }}/{{ m.plan }}분{% else %}쉬는 중{% endif %}<span class="sep" aria-hidden="true"></span>오늘 {{ m.today|hm }}</span></li>
         {% endfor %}
       </ul>
       <div class="w3-colors" role="radiogroup" aria-label="내 캐릭터 색">
         <p class="small muted">내 캐릭터 색</p>
-        {% for c in colors %}<button type="button" class="w3-swatch sw-{{ loop.index0 }}{{ ' is-on' if c == my_color }}" data-color-pick="{{ c }}" aria-label="색 {{ loop.index }}" aria-pressed="{{ 'true' if c == my_color else 'false' }}"></button>{% endfor %}
+        {% for c in colors %}<button type="button" class="w3-swatch sw-{{ loop.index0 }}{{ ' is-on' if c == my_color }}" data-color-pick="{{ c }}" aria-label="{{ ('주황', '노랑', '초록', '파랑', '보라', '분홍', '갈색', '청록')[loop.index0] }}" aria-pressed="{{ 'true' if c == my_color else 'false' }}"></button>{% endfor %}
       </div>
       {% if board_on %}<p class="small"><a href="{{ url_for('rooms.board_page', place=key) }}">판에 남은 글 보기, 신고</a></p>{% endif %}
       <div class="w3-rank">
-        <div class="sec-head"><h3>이번 주 터줏대감</h3><a class="small" href="{{ url_for('rooms.rank', place=key) }}">전체 순위</a></div>
+        <div class="sec-head"><h3>이번 주 터줏대감</h3><a class="small" href="{{ url_for('rooms.rank', place=key) }}">{{ info[0] }} 순위</a></div>
         {% if rank %}<ol class="rank-list rank-compact">{% for r in rank %}{{ rank_row(r, g.user.id) }}{% endfor %}</ol>
         {% else %}<p class="muted small">이번 주 기록 없음</p>{% endif %}
         <p class="small muted">내 순위: {% if my_rank.rank %}{{ my_rank.rank }}위<span class="sep" aria-hidden="true"></span>{{ my_rank.m|hm }}{% else %}아직 없음{% endif %}</p>
       </div>
-      <p class="fine" data-msg>오늘 {{ today }}분</p>
+      <p class="fine" data-msg>오늘 {{ today|hm }}</p>
     </section>
   </div>
 </div>

@@ -147,8 +147,8 @@
     <div class="row">
       <div class="field shrink"><label>말머리</label>
         <select name="tag">{% for t in tags %}<option>{{ t }}</option>{% endfor %}</select></div>
-      <div class="field wide"><label>제목</label><input type="text" name="title" maxlength="120" required placeholder="예: 모의고사 20회 7번 정오"></div>
-      <div class="field"><label>교재명 (정오표일 때)</label><input type="text" name="textbook" maxlength="60" placeholder="예: 개념서 1권"></div>
+      <div class="field wide"><label>제목</label><input type="text" name="title" maxlength="120" required></div>
+      <div class="field"><label>교재명</label><input type="text" name="textbook" maxlength="60" placeholder="예: 개념서 1권"></div>
     </div>
     <div class="field"><label>내용</label><textarea name="body" maxlength="5000" required></textarea></div>
     <label class="consent"><input type="checkbox" name="pinned" value="1"> 목록 맨 위에 고정</label>
@@ -157,10 +157,10 @@
       <p class="small">{% for c in other_classes %}<label class="consent"><input type="checkbox" name="also" value="{{ c.id }}"> {{ c.name }}</label> {% endfor %}</p>
     </details>
     {% endif %}
-    <button class="btn primary mt">등록</button>
+    <button class="btn primary mt">공지 올리기</button>
   </form>
 </div>
-{% for n in notices %}
+<span id="notice-list"></span>{% for n in notices %}
 <div class="card">
   <div class="page-head">
     <div><h3>{% if n.pinned %}<span class="badge">고정</span> {% endif %}{{ tag_badge(n.tag) }} {{ n.title }}</h3>
@@ -183,7 +183,7 @@
       </div>
       <div class="field"><label>내용</label><textarea name="body" maxlength="5000" required>{{ n.body }}</textarea></div>
       <label class="consent small"><input type="checkbox" name="siblings" value="1" checked> 같이 올린 다른 반 공지도 함께 수정</label>
-      <button class="btn small primary">저장</button> <span class="small muted">학생에게 다시 알림은 가지 않음</span>
+      <button class="btn small primary">저장</button> <span class="small muted">학생에게 다시 알리지 않아요</span>
     </form>
   </details>
 </div>
@@ -196,8 +196,8 @@
     {{ csrf() }}
     <div class="field wide"><label>제목</label><input type="text" name="title" maxlength="120" required></div>
     <div class="field wide"><input type="file" id="mt-file" name="file" accept=".pdf,.ppt,.pptx,.docx,.hwp,.png,.jpg,.jpeg" required class="drop-input">
-      <label for="mt-file" class="drop"><b>파일 올리기</b><span>PDF, PPT, DOCX, HWP, 이미지, 20MB까지</span></label></div>
-    <div class="field shrink"><button class="btn primary">올리기</button></div>
+      <label for="mt-file" class="drop"><b>파일 고르기</b><span>PDF, PPT, DOCX, HWP, 이미지, 20MB까지</span></label></div>
+    <div class="field shrink"><button class="btn primary">자료 올리기</button></div>
   </form>
 </div>
 <div class="card">
@@ -221,15 +221,16 @@
 {% elif tab == 'videos' %}
 <div class="card">
   <h2>강의 영상 등록{% call help('강의 영상 등록') %}<p>영상 파일은 올리지 않고 링크로 등록해요. 유튜브는 '일부 공개'로 올린 뒤, 구글 드라이브는 '공유 → 링크 복사'로 주소를 붙여 넣어 주세요.</p><p>만료일이 지나면 학생 화면에서 숨겨져요.</p><p>일부 공개 링크는 주소를 아는 사람이면 볼 수 있어요. 유출이 걱정되는 영상은 구글 드라이브 공유를 학원 계정으로 제한해 주세요.</p>{% endcall %}</h2>
+  {% set vd = session.pop('video_draft', {}) %}
   <form method="post" action="{{ url_for('teacher.video_create', cid=cls.id) }}">
     {{ csrf() }}
     <div class="row">
-      <div class="field wide"><label>제목</label><input type="text" name="title" maxlength="120" required placeholder="예: 1단원 원소의 생성 (3주차)"></div>
-      <div class="field shrink"><label>길이</label><input type="text" name="duration" maxlength="10" placeholder="71:11"></div>
+      <div class="field wide"><label>제목</label><input type="text" name="title" maxlength="120" required value="{{ vd.title or '' }}" placeholder="예: 1단원 원소의 생성 (3주차)"></div>
+      <div class="field shrink"><label>길이</label><input type="text" name="duration" maxlength="10" value="{{ vd.duration or '' }}" placeholder="71:11"></div>
     </div>
     <div class="row">
-      <div class="field wide"><label>링크 (유튜브 및 구글 드라이브)</label><input type="text" name="url" maxlength="500" required placeholder="https://youtu.be/... 또는 https://drive.google.com/file/d/..."></div>
-      <div class="field"><label>만료일 (선택)</label><input type="date" name="expires_on"></div>
+      <div class="field wide"><label>링크 (유튜브 및 구글 드라이브)</label><input type="text" name="url" maxlength="500" required value="{{ vd.url or '' }}"{{ ' autofocus' if vd }} placeholder="https://youtu.be/... 또는 https://drive.google.com/file/d/..."></div>
+      <div class="field"><label>만료일 (선택)</label><input type="date" name="expires_on" value="{{ vd.expires_on or '' }}"></div>
     </div>
     <button class="btn primary">등록</button>
   </form>
