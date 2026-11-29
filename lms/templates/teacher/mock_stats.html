@@ -103,7 +103,7 @@
 
 {% if m.n_items %}
 <details class="card" id="iteminfo">
-  <summary><b>문항정보</b> <span class="small muted">정답<span class="sep" aria-hidden="true"></span>배점<span class="sep" aria-hidden="true"></span>단원<span class="sep" aria-hidden="true"></span>형식 (엑셀 '문항정보' 시트로 바꿔요)</span></summary>
+  <summary><b>문항정보</b> <span class="small muted">정답<span class="sep" aria-hidden="true"></span>배점<span class="sep" aria-hidden="true"></span>단원<span class="sep" aria-hidden="true"></span>형식 (엑셀 '문항정보' 시트로 변경해요)</span></summary>
   <div class="table-wrap mt"><table class="small tl-4 tl-5 tl-7" data-rc-title="0">
     <thead><tr><th class="num">번</th><th>정답</th><th class="num">배점</th><th>단원</th><th>핵심개념</th><th>형식</th><th>보기 함정/선지 분석</th></tr></thead>
     <tbody>{% for i in range(1, m.n_items + 1) %}{% set d = m.info.get(i, {}) %}<tr><td class="num">{{ i }}</td><td>{{ key_label(m.key[i - 1]) or '-' }}</td><td class="num">{{ fmt(m.pts[i - 1]) }}</td>

@@ -4,7 +4,7 @@
 {% block content %}
 <div class="page-head">
   <div>
-    <p class="crumb"><a href="{{ url_for('games.sci_hub') }}">통과 Quiz</a> / <a href="{{ url_for('games.quiz', topic=info.topic) }}">TOPIC {{ info.topic }} {{ topic_title }}</a> /</p>
+    <p class="crumb"><a href="{{ url_for('games.quiz', topic=info.topic) }}">← TOPIC {{ info.topic }} {{ topic_title }}</a></p>
     <h1>{{ info.title }}{% call help(info.title) %}<p>{{ info.intro }}</p>{% endcall %}</h1>
   </div>
 </div>

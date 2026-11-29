@@ -6,7 +6,7 @@
     <h1>{{ me.name }}님</h1>
     <p class="ed-lede">{{ me.class_name }}<span class="sep" aria-hidden="true"></span>{{ g.user.nickname }}</p>
   </div>
-  <a class="btn" href="{{ url_for('student.questions', ask=1) }}#ask">질문하기</a>
+  <a class="btn" href="{{ url_for('student.questions', ask=1) }}#ask">질문 작성</a>
 </header>
 
 {# 첫 카드: 마지막으로 하던 학습을 이어서. 없으면 오늘의 20단어 (앱 홈과 같다) #}

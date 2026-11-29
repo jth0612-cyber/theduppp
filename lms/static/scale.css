@@ -220,3 +220,13 @@ form :is(input, textarea, select)[aria-invalid="true"], form :is(input, textarea
 /* 받은 글(질문, 첨삭, 피드백): 첫 층은 회색 띠, 그 아래 상태는 알약. 알약도 .active를 선택 표시로 읽는다 */
 .chip-links a.active { background: var(--accent-soft); color: var(--accent-ink); box-shadow: none; }
 .tabs.inbox-tabs a b { color: var(--danger); }
+/* ---- 23차 ---- */
+/* 한 줄(.row.nowrap) 안의 버튼은 옆 칸과 같은 48px */
+.row.nowrap > .btn { min-height: 48px; }
+/* 폰: 좁게 남던 칸과 버튼을 본문 너비로 (영상 길이 칸, 반 추가의 구분, 순위의 들어가기) */
+@media (max-width: 640px) {
+  .row > .field.shrink:has(> input[type=text]), .row > .field.shrink:has(> .seg-pick) { flex: 1 1 100%; width: 100%; }
+  .row > .field.shrink > input[type=text] { width: 100%; }
+  .row > .field > .seg-pick { display: flex; width: 100%; } .row > .field > .seg-pick label { flex: 1; } .row > .field > .seg-pick span { width: 100%; justify-content: center; }
+  .rank-enter .btn { display: flex; width: 100%; min-height: 52px; }
+}
