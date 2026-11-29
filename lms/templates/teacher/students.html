@@ -29,6 +29,6 @@
     {% endfor %}
   </table></div>
   {{ pagination(page, pages, 'teacher.students', q=q, track=track) }}
-  {% else %}<p class="muted">학생이 없어요.</p>{% endif %}
+  {% else %}<p class="muted">{{ '찾는 학생이 없어요. 이름 일부나 아이디로 찾아 주세요.' if q else '학생이 없어요.' }}</p>{% endif %}
 </div>
 {% endblock %}

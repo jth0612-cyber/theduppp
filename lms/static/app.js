@@ -47,6 +47,16 @@ document.addEventListener("submit", function (e) {
   }, /삭제|초기화/.test(msg), (function (t) { return t && t.length <= 14 ? t : ""; })(sub ? sub.textContent.replace(/\s+/g, " ").trim() : ""));
 }, true);
 
+// 체크를 풀고 저장하면 큰일이 나는 칸(data-confirm-off): 처음에 체크돼 있다가 풀린 채로 저장할 때만 묻는다
+document.querySelectorAll("input[type=checkbox][data-confirm-off]").forEach(function (c) {
+  var was = c.checked, f = c.form;
+  if (!f) return;
+  f.addEventListener("submit", function (e) {
+    if (!was || c.checked || f._off_ok) { f._off_ok = false; return; }
+    e.preventDefault(); e.stopImmediatePropagation();
+    askSheet(c.getAttribute("data-confirm-off"), function () { f._off_ok = true; f.requestSubmit ? f.requestSubmit() : f.submit(); }, true, c.getAttribute("data-confirm-label") || "");
+  }, true);
+});
 // 점수 입력표: Enter 로 다음 칸 이동
 document.addEventListener("keydown", function (e) {
   if (e.key !== "Enter" || !e.target.classList.contains("score")) return;
@@ -368,6 +378,15 @@ window.addEventListener("pageshow", function (e) {   // 뒤로 가기로 돌아�
 document.querySelectorAll("textarea[data-answer-tpl]").forEach(function (t) {
   var tpl = t.value, mark = "질문 남겨주셔서 고마워요.\n\n", at = tpl.indexOf(mark);
   if (at < 0) return;
+  t.form.addEventListener("submit", function (e) {             // 인사말만 있는 채로는 보내지 않는다
+    if (t.value.replace(/\s+/g, "") !== tpl.replace(/\s+/g, "")) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var p = t.form.querySelector("[data-answer-need]");
+    if (!p) { p = document.createElement("p"); p.className = "field-err"; p.setAttribute("data-answer-need", ""); p.setAttribute("role", "alert"); t.parentNode.appendChild(p); }
+    p.textContent = "답변 내용을 적어 주세요. 인사말만 있어요.";
+    var pos = at + mark.length; t.focus(); t.setSelectionRange(pos, pos);
+  }, true);
+  t.addEventListener("input", function () { var p = t.form.querySelector("[data-answer-need]"); if (p) p.remove(); });
   t.addEventListener("focus", function () {
     if (t.value !== tpl) return;               // 이미 쓰기 시작했으면 그대로
     var pos = at + mark.length;

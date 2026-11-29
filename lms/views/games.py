@@ -476,6 +476,7 @@ def quiz_page():
     return render_template("student/games/mc.html", game="quiz", title=title, pick=pick, parent="sci",
                            board=("quiz", pick, "/10") if pick in quiz.TOPICS else None,
                            intro="10문제를 풀어요. 처음 보는 문제와 전에 틀린 문제가 먼저 나와요.", topic_label="TOPIC",
+                           autostart=request.args.get("go") == "1" and pick in quiz.TOPICS,      # 목록에서 TOPIC을 골라 왔으면 바로 첫 문제
                            topics=[(k, f"TOPIC {k} {v[0]}") for k, v in quiz.TOPICS.items()])
 
 

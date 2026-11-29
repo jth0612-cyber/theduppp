@@ -121,7 +121,7 @@
     var renderQuestion = function () {
       var item = game.questions[game.i], kind = item.kind || "mc";
       m("progress").textContent = (game.i + 1) + " / " + game.questions.length;
-      m("score").textContent = game.i ? "정답 " + game.score : "";
+      m("score").textContent = game.i ? "정답 " + game.score + "개" : "";
       var qEl = m("question");
       qEl.textContent = ""; qEl.className = "mc-question kind-" + kind;
       if (item.tag) qEl.appendChild(el("span", "mc-tag", item.tag));
@@ -168,7 +168,7 @@
         b.addEventListener("click", function () { check(idx, buttons); });
         buttons.push(b); box.appendChild(b);
       });
-      if (buttons[0]) buttons[0].focus({ preventScroll: true });
+      qEl.setAttribute("tabindex", "-1"); qEl.focus({ preventScroll: true });
     };
 
     // 영어 발음 (브라우저 내장 음성). 소리를 낼 수 없으면 단어를 그냥 보여 준다.
@@ -282,7 +282,9 @@
         ok.disabled = seq.length < item.items.length - 1;      // 한 칸만 남았으면 확인할 때 남은 것을 채운다
         ok.textContent = ok.disabled ? "순서를 채우면 확인" : "확인";
       };
-      box.appendChild(slots); box.appendChild(pool); box.appendChild(ok);
+      box.appendChild(slots); box.appendChild(pool);
+      box.appendChild(el("p", "or-hint small muted", "아래 낱말을 순서대로 눌러요. 넣은 낱말을 누르면 다시 내려가요."));
+      box.appendChild(ok);
       ok.addEventListener("click", function () {
         for (var r = 0; r < item.items.length; r++) if (seq.indexOf(r) < 0) seq.push(r);
         draw(); ok.disabled = true; slots.classList.add("is-done");
@@ -346,7 +348,7 @@
         if (game.i < game.questions.length) renderQuestion(); else submit();
       });
       fb.appendChild(next);
-      m("score").textContent = "정답 " + res.score;
+      m("score").textContent = "정답 " + res.score + "개";
       if (res.correct && /^vocab/.test(mc.dataset.game || "")) {        // 영단어: 맞히면 자동으로 다음 문제
         var at = game.i;
         fb.classList.add("is-auto");

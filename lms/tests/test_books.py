@@ -369,3 +369,12 @@ class BooksTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GreetingOnly(unittest.TestCase):
+    def test_only_greeting(self):
+        """조교 답변 칸의 인사말에서 한 글자도 더 쓰지 않았으면 보내지 않는다."""
+        from views.teacher import _only_greeting
+        tpl = "안녕하세요 :) 한지수 조교예요.\n\n질문 남겨주셔서 고마워요.\n\n\n\n혹여나 더 궁금하신 게 있으시다면 편하게 질문 남겨주세요!\n\n고마워요 :)"
+        self.assertTrue(_only_greeting(tpl)); self.assertTrue(_only_greeting(tpl.replace("\n\n\n\n", "\n \n")))
+        self.assertFalse(_only_greeting(tpl.replace("\n\n\n\n", "\n\nㄴ은 둘째 문단에 근거가 있어요.\n\n"))); self.assertFalse(_only_greeting("ㄴ이 맞아요."))

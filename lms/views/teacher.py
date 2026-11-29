@@ -599,6 +599,17 @@ def my_intro():
 @bp.route("/questions/<int:qid>", methods=["GET", "POST"])
 @staff_required
 def question_detail(qid):
+    return _question_detail(qid)
+
+
+def _only_greeting(body):
+    """조교 답변 칸에 미리 들어 있는 인사말(templates/teacher/question_detail.html)에서 한 글자도 더 쓰지 않았는지."""
+    lines = [x.strip() for x in body.splitlines() if x.strip()]
+    fixed = {"질문 남겨주셔서 고마워요.", "혹여나 더 궁금하신 게 있으시다면 편하게 질문 남겨주세요!", "고마워요 :)"}
+    return bool(lines) and all(x in fixed or (x.startswith("안녕하세요 :)") and x.endswith("조교예요.")) for x in lines)
+
+
+def _question_detail(qid):
     q = query("""SELECT q.*, s.name, s.student_no, s.id AS sid, c.name AS class_name, u.nickname,
                         (SELECT COALESCE(NULLIF(x.display_name, ''), x.username) FROM users x WHERE x.id = q.assignee_id) AS assignee_name
                  FROM questions q
@@ -613,6 +624,8 @@ def question_detail(qid):
     if request.method == "POST":
         try:
             body = _text("body", 5000)
+            if _only_greeting(body):                              # 미리 넣어 둔 인사말만 있는 답
+                raise ValueError("답변 내용을 적어 주세요. 인사말만 있어요.")
         except ValueError as e:
             flash(str(e), "error")
         else:

@@ -168,3 +168,8 @@ main fieldset.pick-group { background: none; padding: 0; }
 .undo-rows li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .undo-rows form { margin: 0; }
 .auto-tag { display: block; margin-top: 2px; }
+/* 한 줄에 놓인 라벨, 입력 칸, 버튼은 가운데 줄에 맞추고 높이를 같게 */
+.intro-form { align-items: center; }
+.intro-form label { margin: 0; display: inline-flex; align-items: center; gap: 4px; }
+.intro-form input[type=text] { margin: 0; height: 44px; }
+.intro-form .btn { height: 44px; min-height: 44px; margin: 0; }

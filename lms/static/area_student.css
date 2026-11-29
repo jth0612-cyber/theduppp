@@ -196,3 +196,10 @@ main fieldset.field.qtype-pick { background: none; padding: 0; }
 @media (max-width: 720px) { [data-qform] [data-q-rest] > .btn.primary { width: 100%; min-height: 52px; font-size: 16px; } }
 .photo-preview .photo-thumbs { flex: 0 1 auto; flex-wrap: wrap; }
 .photo-preview .photo-one { flex: 0 0 64px; width: 64px; }
+.mc-choice { height: auto; min-height: 48px; }
+.mc-question:focus { outline: none; }
+.tt-form .form-err { margin: 0 0 4px; }
+.tt-tones { gap: 6px; flex-wrap: wrap; }
+.tt-tone { flex: 0 0 28px; width: 28px; height: 28px; aspect-ratio: 1; }
+.or-hint { margin: 8px 0; }
+.g-end { gap: 8px; }

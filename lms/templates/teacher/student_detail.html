@@ -34,7 +34,7 @@
       {% if plink %}<p class="small plink"><a href="{{ plink }}" target="_blank" rel="noopener" id="plink">{{ plink }}</a></p>{% endif %}
       <div class="row">
       {% if plink %}<button type="button" class="btn small" data-copy="plink">복사</button>{% endif %}
-      <form method="post" action="{{ url_for('care.t_parent_link', sid=s.id) }}" class="inline-form"{% if plink %} data-confirm="새 링크를 만들면 이전 링크는 열리지 않아요."{% endif %}>
+      <form method="post" action="{{ url_for('care.t_parent_link', sid=s.id) }}" class="inline-form"{% if plink %} data-confirm="이미 보낸 문자의 링크가 열리지 않아요. 새 링크로 바꿀까요?"{% endif %}>
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% if plink %}<input type="hidden" name="renew" value="1">{% endif %}
         <button class="btn small">{{ '새 링크로 바꾸기' if plink else '링크 만들기' }}</button></form></div></div>
     <h3 class="mt">로그인 계정</h3>
@@ -50,7 +50,8 @@
       </div>
     {% elif s.active %}
       <form method="post" action="{{ url_for('teacher.student_account', sid=s.id) }}">
-        {{ csrf() }}<button class="btn small">계정 발급</button></form>
+        {{ csrf() }}<button class="btn small" data-confirm="{{ s.name }} 학생의 로그인 계정을 발급할까요? 임시 비밀번호는 발급 직후에만 보여요.">계정 발급</button></form>
+
     {% else %}<p class="small muted">퇴원 학생은 계정이 없어요.</p>{% endif %}
     {% if engagement %}
     <h3 class="mt">학습 활동</h3>
@@ -140,7 +141,7 @@
     </div>
     <div class="field"><label><input type="checkbox" name="sms_off" value="1" {{ 'checked' if not s.sms_ok }}> 학부모 문자 수신 거부</label></div>
     <div class="field"><label>메모</label><textarea name="memo" maxlength="1000">{{ memo }}</textarea></div>
-    <div class="field"><label><input type="checkbox" name="active" value="1" {{ 'checked' if s.active }}> 재원 중 (해제하면 퇴원 처리되고 로그인 계정이 삭제돼요)</label></div>
+    <div class="field"><label><input type="checkbox" name="active" value="1" {{ 'checked' if s.active }} data-confirm-off="퇴원 처리하면 로그인 계정이 삭제돼요. 계속할까요?" data-confirm-label="퇴원 처리"> 재원 중 (해제하면 퇴원 처리되고 로그인 계정이 삭제돼요)</label></div>
     <button class="btn primary">저장</button>
   </form>
   {% if g.user.role == 'teacher' %}
@@ -149,7 +150,7 @@
     {{ csrf() }}
     <p class="small muted">개인정보 파기: 학생 이름을 입력하면 이 학생의 모든 기록을 영구 삭제해요.</p>
     <div class="row">
-      <div class="field"><input type="text" name="confirm_name" placeholder="{{ s.name }}" required></div>
+      <div class="field"><input type="text" name="confirm_name" placeholder="학생 이름을 그대로 적어 주세요" required></div>
       <div class="field shrink"><button class="btn danger">영구 삭제</button></div>
     </div>
   </form>

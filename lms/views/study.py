@@ -369,7 +369,7 @@ def timetable():
             clash = next(((d, c) for d in days if (c := _overlap(uid, d, starts, ends))), None)
             if clash:
                 d, c = clash
-                flash(f"{WEEKDAYS[d]}요일 {c['starts']}–{c['ends']} '{c['title']}'과 시간이 중복돼요.", "error")
+                flash(f"{WEEKDAYS[d]}요일 {c['starts']}–{c['ends']} '{c['title']}'과 겹쳐요.", "error")
             else:
                 tone = _auto_tone(uid, title) if tone is None else tone
                 for d in days:
@@ -409,7 +409,7 @@ def timetable_edit(tid):
     wd = days[0]
     c = _overlap(uid, wd, starts, ends, skip=tid)
     if c:
-        flash(f"{WEEKDAYS[wd]}요일 {c['starts']}–{c['ends']} '{c['title']}'과 시간이 중복돼요.", "error")
+        flash(f"{WEEKDAYS[wd]}요일 {c['starts']}–{c['ends']} '{c['title']}'과 겹쳐요.", "error")
     else:
         execute("UPDATE my_timetable SET weekday = ?, starts = ?, ends = ?, title = ?, room = ?, tone = ? WHERE id = ?",
                 (wd, starts, ends, title, room, row["tone"] if tone is None else tone, tid))

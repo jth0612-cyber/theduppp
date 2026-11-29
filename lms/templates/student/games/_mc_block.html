@@ -24,7 +24,7 @@
     <h2 data-role="result-title"></h2>
     <p data-role="result-detail" class="muted"></p>
     <div data-role="review"></div>
-    <button type="button" class="btn primary" data-role="again">다시 하기</button>
+    <div class="row g-end"><button type="button" class="btn primary" data-role="again">다시 하기</button>{% if parent %}<a class="btn" href="{{ url_for('games.hub') if parent == 'vocab' else url_for('games.sci_hub') }}">목록으로</a>{% endif %}</div>
   </div>
 </div>
 <script src="{{ url_for('static', filename='games.js') }}" defer></script>

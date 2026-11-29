@@ -90,7 +90,7 @@
     {% call(groups) nav.nav_groups(ep) %}
     {% set fold = g.user.role == 'student' %}
     {% for title, items in groups %}
-      {% if title and fold %}<details class="m-fold"{{ ' open' if items|selectattr(3)|list }}><summary class="m-group">{{ title }}</summary>
+      {% if title and fold %}<details class="m-fold" open><summary class="m-group">{{ title }}</summary>
       {% elif title %}<p class="m-group">{{ title }}</p>{% endif %}
       <div class="m-grid">
       {% for endpoint, label, ic, active, count in items %}

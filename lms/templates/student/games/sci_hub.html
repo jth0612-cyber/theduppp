@@ -20,7 +20,7 @@
     {% for k, label, games in topics %}
     {% set b = best.get('quiz:' ~ k) %}
     <li{% if games %} class="has-game"{% endif %}>
-      <a href="{{ url_for('games.quiz', topic=k) }}"><span class="qz-no">{{ k }}</span><b>{{ label }}</b>{% if b %}<em>{{ b.best }}점</em>{% endif %}</a>
+      <a href="{{ url_for('games.quiz', topic=k, go=1) }}"><span class="qz-no">{{ k }}</span><b>{{ label }}</b>{% if b %}<em>최고 {{ b.best }}점</em>{% endif %}</a>
       {% if games %}<div class="qz-games">{% for title, href, key in games %}{% set gb = best.get(key) %}<a href="{{ href }}">{{ title }}{% if gb %} <em>{{ gb.best }}점</em>{% endif %}</a>{% endfor %}</div>{% endif %}
     </li>
     {% endfor %}
