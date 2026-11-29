@@ -20,8 +20,8 @@
 <section class="card">
   <h2>출석{% call help('출석') %}<p>시트 출결은 같은 날 이 반 수업에 자동으로 반영돼요 <span class="badge gray">시트</span>. 직접 수정한 칸은 시트가 덮어쓰지 않아요.</p><p>출석 수는 지각과 조퇴를 포함해요.</p><p>선택한 칸을 다시 누르면 해제돼요.</p>{% endcall %}</h2>
   <div class="row">
-    <form method="post" class="inline-form">{{ csrf() }}<input type="hidden" name="action" value="all_present"><button class="btn small">체크 안 한 학생 모두 출석</button></form>
-    <form method="post" class="inline-form">{{ csrf() }}<input type="hidden" name="action" value="sys"><button class="btn small">시트 출결 다시 가져오기</button></form>
+    <form method="post" class="inline-form">{{ csrf() }}<input type="hidden" name="action" value="all_present"><button class="btn small">미체크 학생 모두 출석</button></form>
+    <form method="post" class="inline-form">{{ csrf() }}<input type="hidden" name="action" value="sys"><button class="btn small">시트 출결 가져오기</button></form>
   </div>
   <form method="post" data-att>{{ csrf() }}<input type="hidden" name="action" value="attend">
     <ul class="att-rows">
@@ -39,7 +39,7 @@
   </form>
   {% for r in roster if r.guest %}<form id="ug-{{ r.id }}" method="post">{{ csrf() }}<input type="hidden" name="action" value="unguest"><input type="hidden" name="student_id" value="{{ r.id }}"></form>{% endfor %}
   <div class="help-inline">보강{% call help('보강') %}<p>보강 학생은 이 수업 명단에서 제외되고, 교재는 수강한 반에서 세어요.</p>{% endcall %}</div>
-  <form method="post" class="row">{{ csrf() }}<input type="hidden" name="action" value="guest">
+  <form method="post" class="row guest-add">{{ csrf() }}<input type="hidden" name="action" value="guest">
     <div class="field"><label for="gq">다른 반 학생 추가</label><input type="text" id="gq" name="q" maxlength="40" placeholder="아이디(출결 번호) 또는 이름"></div>
     <div class="field shrink"><button class="btn">추가</button></div></form>
 </section>

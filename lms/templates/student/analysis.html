@@ -171,7 +171,7 @@
         <summary>선지 분석</summary>
         {% if a.trap %}<p>{{ a.trap }}</p>{% elif a.analysis %}<p>{{ a.analysis }}</p>{% endif %}
         {% if pm and paper.status == 'done' %}<p class="ta-mark"><b>{{ paper.reviewer }} 첨삭</b>{% if pm.reason %} <span class="badge">{{ pm.reason }}</span>{% endif %} {{ pm.memo }}</p>{% endif %}
-        {% if rep.enough and a.dist %}<p class="muted">반 선택 비율: {{ a.dist }}</p>{% endif %}
+        {% if rep.enough and a.dist %}<p class="muted dist">반 선택 비율: {{ a.dist }}</p>{% endif %}
         {% if cm %}<p class="muted">이 문항을 틀린 수강생 {{ cm.n }}명이 많이 선택한 이유: {{ cm.top|join(', ') }}</p>{% endif %}
       </details>
       {% endif %}
