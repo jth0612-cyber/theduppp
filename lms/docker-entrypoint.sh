@@ -4,4 +4,4 @@ set -e
 mkdir -p /app/instance
 chown -R app:app /app/instance
 exec setpriv --reuid=app --regid=app --init-groups \
-  waitress-serve --listen=0.0.0.0:8000 --threads=8 --call app:create_app
+  waitress-serve --listen=0.0.0.0:8000 --threads="${WAITRESS_THREADS:-8}" --call app:create_app
