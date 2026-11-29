@@ -55,7 +55,7 @@ class AppHome(unittest.TestCase):
 
     def test_tasks_page(self):
         page = self.c.get("/s/tasks").data.decode()
-        self.assertIn("Squeeze 14호", page); self.assertIn('미제출 과제 <b class="txt-danger">1개</b>', page); self.assertIn("17<small>/20</small>", page)
+        self.assertIn("Squeeze 14호", page); self.assertIn('미제출 과제 <b class="txt-danger">1개</b>', page); self.assertIn("17<small>/20점</small>", page)
 
 
 if __name__ == "__main__":

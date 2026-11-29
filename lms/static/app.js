@@ -7,6 +7,7 @@ document.addEventListener("change", function (e) {
   if (!b) return;
   if (!b.hasAttribute("data-base")) b.setAttribute("data-base", b.textContent);
   var n = inp.files ? inp.files.length : 0;
+  if (inp.hasAttribute("data-photo-add")) return;            // 질문 폼은 아래에서 따로 쓴다 (이어 붙이기)
   b.textContent = n ? "사진 " + n + "장 (다시 누르면 바꾸기)" : b.getAttribute("data-base");
 });
 // 확인 시트: window.confirm 대신 아래에서 올라오는 시트. ok() 는 '확인'을 눌렀을 때만 부른다.
@@ -284,27 +285,44 @@ window.addEventListener("pageshow", function (e) {   // 뒤로 가기로 돌아�
     var wrap = f.querySelector("[data-photo]"); if (!wrap) return;
     var inp = wrap.querySelector("input[type=file]"), err = wrap.querySelector("[data-photo-err]"),
         pv = wrap.querySelector("[data-photo-preview]"), thumbs = pv.querySelector("[data-photo-thumbs]");
-    var urls = [];
+    var urls = [], kept = [], LIMIT = inp.multiple ? 3 : 1;
+    var canAdd = inp.multiple && typeof DataTransfer === "function";       // 고른 사진에 이어 붙일 수 있는 브라우저
+    var lab = wrap.querySelector("label.drop b"), base = lab ? lab.textContent : "";
+    if (canAdd) inp.setAttribute("data-photo-add", "");
     function showErr(msg) { err.textContent = msg || ""; err.hidden = !msg; wrap.classList.toggle("has-err", !!msg); }
-    function clearPhoto() { inp.value = ""; pv.hidden = true; urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = []; thumbs.textContent = ""; }
+    function put(files) {                                    // 고른 사진을 입력 칸과 미리 보기에 맞춘다
+      kept = files;
+      if (canAdd) { var dt = new DataTransfer(); kept.forEach(function (x) { dt.items.add(x); }); inp.files = dt.files; }
+      urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = []; thumbs.textContent = "";
+      kept.forEach(function (file, i) {
+        var u = URL.createObjectURL(file); urls.push(u);
+        var box = document.createElement("div"); box.className = "photo-one";
+        var im = document.createElement("img"); im.src = u; im.alt = file.name; box.appendChild(im);
+        if (canAdd) {
+          var x = document.createElement("button"); x.type = "button"; x.className = "photo-x"; x.textContent = "삭제";
+          x.setAttribute("aria-label", (i + 1) + "번째 사진 삭제");
+          x.addEventListener("click", function () { put(kept.filter(function (_, k) { return k !== i; })); });
+          box.appendChild(x);
+        }
+        thumbs.appendChild(box);
+      });
+      pv.querySelector("span").textContent = kept.length ? kept.length + "장" : ""; pv.hidden = !kept.length;
+      if (lab && canAdd) lab.textContent = !kept.length ? base : kept.length < LIMIT ? "사진 더 올리기 (" + kept.length + "/" + LIMIT + "장)" : "사진 " + LIMIT + "장을 다 올렸어요";
+    }
+    function clearPhoto() { inp.value = ""; put([]); }
     inp.addEventListener("change", function () {
       var files = Array.prototype.slice.call(inp.files || []);
-      if (!files.length) { clearPhoto(); return; }
-      if (files.length > 3) { clearPhoto(); return showErr("사진은 3장까지 올릴 수 있어요."); }
+      if (!files.length) { if (canAdd) put(kept); else clearPhoto(); return; }
       for (var i = 0; i < files.length; i++) {
         var file = files[i];
         if (!/\.(png|jpe?g)$/i.test(file.name) && !/^image\/(png|jpeg)$/.test(file.type)) {
-          clearPhoto(); return showErr("PNG 및 JPG만 올릴 수 있어요. 아이폰은 스크린샷으로 올려 주세요.");
+          put(canAdd ? kept : []); return showErr("PNG 및 JPG만 올릴 수 있어요. 아이폰은 스크린샷으로 올려 주세요.");
         }
-        if (file.size > MAX) { clearPhoto(); return showErr("한 장에 20MB 이하만 올릴 수 있어요."); }
+        if (file.size > MAX) { put(canAdd ? kept : []); return showErr("한 장에 20MB 이하만 올릴 수 있어요."); }
       }
-      showErr("");
-      urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = []; thumbs.textContent = "";
-      files.forEach(function (file) {
-        var u = URL.createObjectURL(file); urls.push(u);
-        var im = document.createElement("img"); im.src = u; im.alt = file.name; thumbs.appendChild(im);
-      });
-      pv.querySelector("span").textContent = files.length + "장"; pv.hidden = false;
+      var all = canAdd ? kept.concat(files) : files;
+      if (all.length > LIMIT) { put(canAdd ? kept : []); return showErr("사진은 " + LIMIT + "장까지 올릴 수 있어요."); }
+      showErr(""); put(all);
     });
     pv.querySelector("[data-photo-clear]").addEventListener("click", function () { clearPhoto(); inp.focus(); });
     f.addEventListener("change", function (e) {
@@ -312,7 +330,7 @@ window.addEventListener("pageshow", function (e) {   // 뒤로 가기로 돌아�
       var v = qv();
       if (v !== "학습질문") showErr("");
       var t = document.getElementById("q-title");      // 유형에 맞는 제목 예시
-      if (t) t.placeholder = { "행정문의": "예) 교재 환불, Release Point 해설편 2권", "학습상담": "예) 평일 공부 계획 상담" }[v] || "[교재-페이지-번호] 예) 개념서 42p 3번";
+      if (t) t.placeholder = { "행정문의": "예) 교재 환불, Release Point 해설편 2권", "학습상담": "예) 평일 공부 계획 상담" }[v] || "[교재-페이지-번호] 예) FRAMING 42p 3번";
       try {                                              // 유형의 규칙은 내용 칸·사진 칸 안 글로
         var b = document.getElementById("q-body"), bp = JSON.parse(b.getAttribute("data-ph"));
         b.placeholder = bp[v] || bp[""];
@@ -321,8 +339,21 @@ window.addEventListener("pageshow", function (e) {   // 뒤로 가기로 돌아�
       } catch (err) {}
       var fs = f.querySelector(".qtype-pick"); if (fs) fs.classList.remove("has-err");
     });
+    f.noValidate = true;                                     // 브라우저 말풍선 대신 칸 아래에 알린다
+    function need(el, msg) {
+      var box = el.closest(".field"), p = box.querySelector(".field-err[data-need]");
+      if (!msg) { if (p) p.remove(); box.classList.remove("has-err"); return false; }
+      if (!p) { p = document.createElement("p"); p.className = "field-err"; p.setAttribute("data-need", ""); p.setAttribute("role", "alert"); box.appendChild(p); }
+      p.textContent = msg; box.classList.add("has-err"); return true;
+    }
+    f.addEventListener("input", function (e) { if (e.target.name === "title" || e.target.name === "body") need(e.target, ""); });
     f.addEventListener("submit", function (e) {
       save();
+      var ti = f.elements.title, bo = f.elements.body, bad = null;
+      if (qtypes.length && !qv()) { var fs0 = f.querySelector(".qtype-pick"); if (fs0) fs0.classList.add("has-err"); bad = bad || qtypes[0]; }
+      if (ti && need(ti, ti.value.trim() ? "" : "제목을 적어 주세요.")) bad = bad || ti;
+      if (bo && need(bo, bo.value.trim() ? "" : "내용을 적어 주세요.")) bad = bad || bo;
+      if (bad) { e.preventDefault(); e.stopImmediatePropagation(); bad.focus(); return; }
       if (qv() === "학습질문" && !(inp.files && inp.files.length)) {
         e.preventDefault(); e.stopImmediatePropagation();
         showErr("학습질문은 문제 사진이 필요해요. 쓴 내용은 그대로 있어요.");
@@ -372,6 +403,7 @@ document.addEventListener("click", function (e) {
   function sync() {
     var c = f.querySelector("input[name=qtype]:checked"), v = c ? c.value : "";
     box.hidden = v !== "학습상담"; if (unit) unit.hidden = v !== "학습질문";
+    var rest = f.querySelector("[data-q-rest]"); if (rest) rest.hidden = !v;      // 유형에 따라 칸이 달라지니 유형부터 고르게 한다
   }
   f.addEventListener("change", function (e) { if (e.target.name === "qtype") sync(); }); sync();
 })();
@@ -386,7 +418,7 @@ document.addEventListener("click", function (e) {
     });
     if (!empty.length || f._confirmed) { f._confirmed = false; return; }
     e.preventDefault();
-    askSheet("메모가 빈 문항: " + empty.join(", ") + "\n그대로 저장할까요?", function () { f._confirmed = true; f.requestSubmit ? f.requestSubmit() : f.submit(); });
+    askSheet("메모가 빈 문항: " + empty.join(", ") + "\n메모 없이 보낼까요?", function () { f._confirmed = true; f.requestSubmit ? f.requestSubmit() : f.submit(); }, false, "메모 없이 보내기");
   });
 })();
 // 사진 크게 보기: 첨부 사진 링크를 새 탭 대신 같은 화면 위에 연다 (누르거나 Esc 로 닫기)
@@ -501,10 +533,10 @@ document.querySelectorAll(".is-staff main table:not(.sched):not(.sched-cal):not(
 (function () {
   var bar = document.querySelector("[data-pick-bar]");
   if (!bar) return;
-  var form = bar.closest("form"), n = bar.querySelector("[data-pick-n]");
+  var form = bar.closest("form"), ns = bar.querySelectorAll("[data-pick-n]");
   var count = function () {
     var c = form.querySelectorAll('input[name="sid"]:checked').length;
-    if (n) { n.textContent = c; n.closest("button").disabled = !c; }   // 0명이면 결시 확인을 누를 수 없다
+    ns.forEach(function (n) { n.textContent = c; n.closest("button").disabled = !c; });   // 0명이면 두 버튼 모두 누를 수 없다
   };
   count();
   form.addEventListener("change", function (e) {
@@ -513,6 +545,54 @@ document.querySelectorAll(".is-staff main table:not(.sched):not(.sched-cal):not(
     else if (g) g.querySelector("[data-pick-all]").checked = !g.querySelector('input[name="sid"]:not(:checked)');
     count();
   });
+})();
+// 회차 추가: 정답을 적는 동안 몇 개인지 보인다
+(function () {
+  var k = document.querySelector("[data-key-count]"), out = document.querySelector("[data-key-n]"), n = document.getElementById("n_items");
+  if (!k || !out) return;
+  var show = function () {
+    var c = k.value.replace(/[^0-9]/g, "").length, t = parseInt(n && n.value, 10) || 0;
+    out.textContent = c ? c + " / " + t + "개" : "";
+    out.classList.toggle("txt-danger", c > t);
+  };
+  k.addEventListener("input", show); if (n) n.addEventListener("input", show); show();
+})();
+// 출석: 바꾼 인원을 저장 버튼에 보이고, 위의 숫자를 누르는 대로 맞추고, 저장 전에 나가면 묻는다
+(function () {
+  var form = document.querySelector("form[data-att]");
+  if (!form) return;
+  var GOT = ["출석", "지각", "조퇴"], first = {}, leaving = false;
+  var pick = function () {
+    var now = {};
+    form.querySelectorAll('input[type=radio][name^="st_"]:checked').forEach(function (r) { now[r.name] = r.value; });
+    return now;
+  };
+  first = pick();
+  var nEl = form.querySelector("[data-att-n]"), pEl = document.querySelector("[data-att-present]"),
+      cEl = document.querySelector("[data-att-checked]"), dEl = document.querySelector("[data-att-dirty]");
+  var changed = function () {
+    var now = pick(), n = 0, k;
+    for (k in now) if (now[k] !== (first[k] || "")) n++;
+    return n;
+  };
+  var show = function () {
+    var now = pick(), n = changed(), p = 0, c = 0, k;
+    for (k in now) { if (now[k]) c++; if (GOT.indexOf(now[k]) >= 0) p++; }
+    if (nEl) nEl.textContent = n ? " (바꾼 것 " + n + "명)" : "";
+    if (pEl) pEl.textContent = p;
+    if (cEl) cEl.textContent = c;
+    if (dEl) dEl.hidden = !n;
+  };
+  form.addEventListener("change", show);
+  form.addEventListener("submit", function () { leaving = true; });
+  document.addEventListener("submit", function (e) { if (e.target !== form && e.target.closest(".card") === form.closest(".card")) leaving = false; }, true);
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest("a[href]");
+    if (!a || leaving || !changed() || a.target === "_blank" || a.getAttribute("href").charAt(0) === "#") return;
+    e.preventDefault();
+    askSheet("저장하지 않은 출석 " + changed() + "명이 있어요. 나갈까요?", function () { leaving = true; location.href = a.href; }, false, "나가기");
+  });
+  window.addEventListener("beforeunload", function (e) { if (!leaving && changed()) { e.preventDefault(); e.returnValue = ""; } });
 })();
 // 진도 일정표(데스크톱): 열면 이번 주(없으면 가장 최근 주차)가 먼저 보이게 표 안에서만 스크롤
 (function () {

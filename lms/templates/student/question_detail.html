@@ -7,7 +7,7 @@
   <div>
     <p class="crumb"><a href="{{ url_for('student.questions') }}">질답 게시판</a> /</p>
     <h1>{{ q.title }}</h1>
-    <p class="ed-lede">{{ status_badge(q.status) }} {{ q.qtype }}<span class="sep" aria-hidden="true"></span>{{ '나' if q.is_mine else q.nickname }}<span class="sep" aria-hidden="true"></span>{{ q.created_at|d }}{% if q.qtype == '학습상담' %}<span class="sep" aria-hidden="true"></span>{{ (q.assignee_name ~ ' 조교') if q.assignee_name else '누구든 먼저' }}{% endif %}</p>
+    <p class="ed-lede">{% if q.status == 'open' and q.answer_count %}<span class="badge open">추가 답변 대기</span>{% else %}{{ status_badge(q.status) }}{% endif %} {{ q.qtype }}<span class="sep" aria-hidden="true"></span>{{ '나' if q.is_mine else q.nickname }}<span class="sep" aria-hidden="true"></span>{{ q.created_at|d }}{% if q.qtype == '학습상담' %}<span class="sep" aria-hidden="true"></span>{{ (q.assignee_name ~ ' 조교') if q.assignee_name else '누구든 먼저' }}{% endif %}{% if q.answer_count %}<span class="sep" aria-hidden="true"></span><a href="#thread">답변 보기</a>{% endif %}</p>
   </div>
   <div class="row">
   <form method="post" action="{{ url_for('student.question_scrap', qid=q.id) }}">{{ csrf() }}<button class="btn small{{ ' is-on' if scrapped }}" aria-pressed="{{ 'true' if scrapped else 'false' }}">{{ '스크랩 해제' if scrapped else '스크랩' }}</button></form>
@@ -38,11 +38,12 @@
 </div>
 
 <div id="thread">
+{% set waiting = q.status == 'open' and q.answer_count %}
 {% for m in thread %}
   {% if m.kind == 'answer' %}
   <div class="answer"><div class="small muted answer-by"><span class="cap">{{ '조교' if m.author_role == 'assistant' else '선생님' }}</span> {{ m.author_name or ('조교' if m.author_role == 'assistant' else '선생님') }} 답변<span class="sep" aria-hidden="true"></span>{{ m.created_at|dt }}</div><div class="pre">{{ m.body }}</div></div>
   {% else %}
-  <div class="followup"><div class="small muted">추가 질문<span class="sep" aria-hidden="true"></span>{{ m.created_at|dt }}</div><div class="pre">{{ m.body }}</div>
+  <div class="followup"><div class="small muted">추가 질문<span class="sep" aria-hidden="true"></span>{{ m.created_at|dt }}{% if waiting and loop.last %} <span class="badge open">답변 대기</span>{% endif %}</div><div class="pre">{{ m.body }}</div>
     {% if m.image_id %}<p class="mt"><img class="question-img" src="{{ url_for('student.file', fid=m.image_id, inline=1) }}" alt="추가 질문 사진"></p>{% endif %}
   </div>
   {% endif %}
@@ -66,13 +67,13 @@
 <form method="post" action="{{ url_for('student.question_followup', qid=q.id) }}#fu" enctype="multipart/form-data" class="card" id="fu" data-qform data-draft-key="fu-draft-{{ q.id }}"{% if fu_body %} data-has-draft{% endif %}>
   {{ csrf() }}
   {% if fu_err %}<p class="form-err" role="alert">{{ fu_err }}</p>{% endif %}
-  <div class="field"><label for="fu-body">추가 질문 <span class="muted">남은 횟수 {{ max_followups - q.followup_count }}번</span></label>
+  <div class="field"><label for="fu-body">추가 질문 <span class="muted">{{ max_followups - q.followup_count }}번 더 할 수 있어요</span></label>
     <textarea id="fu-body" name="body" maxlength="3000" required placeholder="답변에서 더 궁금한 점을 적어 주세요.">{{ fu_body or '' }}</textarea></div>
   <div class="field photo-field" data-photo>
     <input type="file" id="fu-image" name="image" accept=".png,.jpg,.jpeg,image/png,image/jpeg" class="drop-input">
-    <label for="fu-image" class="drop"><b>사진 올리기</b><span>선택<span class="sep" aria-hidden="true"></span>PNG, JPG, 20MB 이하</span></label>
+    <label for="fu-image" class="drop"><b>사진 올리기</b><span>선택<span class="sep" aria-hidden="true"></span>1장<span class="sep" aria-hidden="true"></span>PNG, JPG, 20MB 이하</span></label>
     <p class="field-err" data-photo-err hidden></p>
-    <div class="photo-preview" data-photo-preview hidden><img alt="첨부할 사진 미리보기"><span></span><button type="button" class="btn small" data-photo-clear>빼기</button></div>
+    <div class="photo-preview" data-photo-preview hidden><div class="photo-thumbs" data-photo-thumbs></div><span></span><button type="button" class="btn small" data-photo-clear>삭제</button></div>
   </div>
   <button class="btn primary">보내기</button>
   <p class="small muted draft-note" data-draft-note hidden>작성하던 내용을 불러왔어요.</p>

@@ -164,3 +164,7 @@ main fieldset.pick-group { background: none; padding: 0; }
 @media (max-width: 720px) { .inbox-tabs ~ :is(header.ed-head, .page-head) h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .inbox-tabs ~ header.ed-head { margin: 0; } }
 @media (max-width: 560px) { .ar-more > summary { min-height: 44px; } }
 .att-rows .ar-opt, .att-rows .ar-more > summary { margin: 0; }
+.undo-rows { display: grid; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+.undo-rows li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.undo-rows form { margin: 0; }
+.auto-tag { display: block; margin-top: 2px; }

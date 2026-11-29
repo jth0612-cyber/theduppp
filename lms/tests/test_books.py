@@ -151,6 +151,17 @@ class BooksTest(unittest.TestCase):
         page = self.student(0).get(f"/s/analysis?mock={mid}").data.decode()
         self.assertIn("정답 없음", page)
 
+    def test_add_mock_error_keeps_what_was_typed(self):
+        """정답 개수가 틀려도 적던 값은 화면에 그대로 남는다. 알림은 해요체다."""
+        r = self.t.post("/t/books", data={"title": "입력 보존", "subject": "통합과학", "expires_on": "2099-12-31"})
+        bid = int(r.headers["Location"].rsplit("/", 1)[-1])
+        r = self.t.post(f"/t/books/{bid}/mocks", data={"round_no": "3", "title": "파이널", "n_items": "25", "full_score": "50",
+                                                       "answer_key": "14352 5341", "high_items": "21-25"}, follow_redirects=True)
+        page = r.data.decode()
+        self.assertIn("정답은 1~5 숫자 25개여야 해요. 지금 9개예요.", page)
+        self.assertIn('value="14352 5341"', page); self.assertIn('value="파이널"', page); self.assertIn('value="21-25"', page)
+        self.assertNotIn('value="14352 5341"', self.t.get(f"/t/books/{bid}").data.decode())      # 한 번만 돌려준다
+
     def test_25_items_with_mixed_points(self):
         r = self.t.post("/t/books", data={"title": "통합과학 실전", "subject": "통합과학", "expires_on": "2099-12-31"})
         bid = int(r.headers["Location"].rsplit("/", 1)[-1])

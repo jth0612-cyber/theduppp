@@ -29,7 +29,7 @@ def parse_key(raw, n_items):
     """정답 문자열(예: '14352 53411 ...')을 길이 n_items 의 숫자 목록으로. 잘못되면 ValueError."""
     digits = [ch for ch in (raw or "") if not ch.isspace() and ch not in ",-"]
     if len(digits) != n_items or any(ch not in "12345" for ch in digits):
-        raise ValueError(f"정답은 1~5 숫자 {n_items}개여야 합니다. (지금 {len(digits)}개)")
+        raise ValueError(f"정답은 1~5 숫자 {n_items}개여야 해요. 지금 {len(digits)}개예요.")
     return [int(ch) for ch in digits]
 
 
@@ -47,9 +47,9 @@ def parse_points(raw, n_items, full_score):
     except ValueError:
         raise ValueError("배점은 숫자를 쉼표로 구분해 적어 주세요.") from None
     if len(pts) != n_items or any(p <= 0 for p in pts):
-        raise ValueError(f"배점은 양수 {n_items}개여야 합니다. (지금 {len(pts)}개)")
+        raise ValueError(f"배점은 양수 {n_items}개여야 해요. 지금 {len(pts)}개예요.")
     if abs(sum(pts) - full_score) > 1e-9:
-        raise ValueError(f"배점의 합({_fmt(sum(pts))})이 만점({_fmt(full_score)})과 같아야 합니다.")
+        raise ValueError(f"배점의 합({_fmt(sum(pts))})이 만점({_fmt(full_score)})과 같아야 해요.")
     return [int(p) if p == int(p) else p for p in pts]
 
 
@@ -67,7 +67,7 @@ def parse_item_numbers(raw, n_items):
             raise ValueError(f"문항 번호 '{part}'를 읽지 못했어요. 숫자와 쉼표로 적어 주세요.") from None
         for n in rng:
             if not 1 <= n <= n_items:
-                raise ValueError(f"{n}번은 없는 문항입니다. (1~{n_items}번)")
+                raise ValueError(f"{n}번은 없는 문항이에요. (1~{n_items}번)")
             out.add(n)
     return out
 
@@ -82,7 +82,7 @@ def points_from_levels(high_raw, low_raw, n_items, full_score):
     pts = [HIGH_POINT if i in high else LOW_POINT if i in low else BASE_POINT for i in range(1, n_items + 1)]
     total = sum(pts)
     if abs(total - full_score) > 1e-9:
-        raise ValueError(f"배점의 합이 {_fmt(total)}점입니다. 만점 {_fmt(full_score)}점이 되도록 "
+        raise ValueError(f"배점의 합이 {_fmt(total)}점이에요. 만점 {_fmt(full_score)}점이 되도록 "
                          f"2.5점과 1.5점 문항 수를 맞춰 주세요. (지금 2.5점 {len(high)}개, 1.5점 {len(low)}개)")
     return pts
 

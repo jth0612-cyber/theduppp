@@ -66,7 +66,8 @@
       {% if rep %}<div><dt>{{ rep.cls }} 평균</dt><dd>{{ fmt(rep.st.avg) }}점<span class="sep" aria-hidden="true"></span>응시 {{ rep.st.n }}명</dd></div>{% endif %}
       {% if my_wrong %}<div><dt>틀린 문항</dt><dd class="nums">{% for n in my_wrong|sort %}{{ n }}번<small>({{ fmt(points[n - 1]) }})</small>{% if not loop.last %}<span class="sep" aria-hidden="true"></span>{% endif %}{% endfor %}</dd></div>{% else %}<div><dt>틀린 문항</dt><dd>없음</dd></div>{% endif %}{% if not stats.cuts %}<div><dt>예상 등급</dt><dd>응시 {{ min_for_cuts }}명부터 표시</dd></div>{% endif %}
       <div><dt>전체 응시자</dt><dd>{{ stats.n }}명</dd></div>
-      {% if rec %}<div><dt>오답 기록</dt><dd><a href="#wr">{% if rec.state == 'left' %}이유 {{ rec.left|length }}문항 남음{% elif rec.state == 'ask' %}맞힌 문항 확인 남음{% else %}기록 완료{% endif %}</a></dd></div>{% endif %}
+      {% if rec %}<div><dt>오답 기록</dt><dd><a href="{{ '#wr-board' if rec.state == 'ask' else '#wr' }}">{% if rec.state == 'left' %}이유 {{ rec.left|length }}문항 남음{% elif rec.state == 'ask' %}맞힌 문항 확인 남음{% else %}기록 완료{% endif %}</a></dd></div>{% endif %}
+      {% if mock.kind == '복습 테스트' %}<div><dt>첨삭</dt><dd><a href="#paper">{% if not paper %}아직 안 냈어요{% elif paper.status == 'done' %}첨삭 완료{% else %}검사 중{% endif %}</a></dd></div>{% endif %}
       {% if rep and rep.unsure %}<div><dt>확신 없이 맞힘</dt><dd>{{ rep.unsure|join(', ') }}번</dd></div>{% endif %}
       {% if rep and rep.guess %}<div><dt>찍어서 맞힘</dt><dd>{{ rep.guess|join(', ') }}번</dd></div>{% endif %}
     </dl>
@@ -115,15 +116,18 @@
     <li class="{{ 'on' if paper }}{{ ' now' if paper and paper.status != 'done' }}"><b>선생님 검사</b><span>{% if paper and paper.status != 'done' %}검사 중{% elif paper %}완료{% else %}-{% endif %}</span></li>
     <li class="{{ 'on' if paper and paper.status == 'done' }}"><b>문항별 첨삭</b><span>{% if paper and paper.status == 'done' %}{{ paper.reviewed_at|dt }}<span class="sep" aria-hidden="true"></span>{{ paper.reviewer }}{% else %}-{% endif %}</span></li>
   </ol>
-  {% if paper and paper.status == 'done' and paper.comment %}<section class="mock-review"><h2>선생님 코멘트 <span>{{ paper.reviewer }}</span></h2><div class="pre">{{ paper.comment }}</div></section>{% endif %}
+  {% if paper and paper.status == 'done' and paper.comment %}<section class="mock-review"><h2>첨삭 코멘트 <span>{{ paper.reviewer }}</span></h2><div class="pre">{{ paper.comment }}</div></section>{% endif %}
+  {% if paper and paper.status == 'done' and paper_marks %}
+  <ul class="pm-list" aria-label="문항별 첨삭">{% for no, pm in paper_marks|dictsort %}<li><b>{{ no }}번</b>{% if pm.reason %} <span class="badge">{{ pm.reason }}</span>{% endif %} {{ pm.memo }}</li>{% endfor %}</ul>
+  {% endif %}
   {% if paper_files %}<div class="q-photos">{% for fid in paper_files %}<a href="{{ url_for('student.file', fid=fid, inline=1) }}" target="_blank" rel="noopener"><img class="question-img" src="{{ url_for('student.file', fid=fid, inline=1) }}" alt="내 시험지 사진 {{ loop.index }}"></a>{% endfor %}</div>{% endif %}
   {% if not paper or paper.status != 'done' %}
   <form method="post" action="{{ url_for('care.s_paper', mid=mock.id) }}" enctype="multipart/form-data" class="card mt">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="field"><input type="file" id="pp-image" name="image" multiple accept=".png,.jpg,.jpeg,image/png,image/jpeg" required class="drop-input">
-      <label for="pp-image" class="drop"><b>시험지 사진 올리기</b><span>PNG, JPG 6장까지{% if paper %}<span class="sep" aria-hidden="true"></span>다시 올리면 이전 사진은 삭제돼요{% endif %}</span></label></div>
+      <label for="pp-image" class="drop"><b>시험지 사진 고르기</b><span>PNG, JPG 6장까지{% if paper %}<span class="sep" aria-hidden="true"></span>다시 올리면 이전 사진은 삭제돼요{% endif %}</span></label></div>
     <div class="field"><label for="pp-note">조교에게 한 줄</label><input type="text" id="pp-note" name="note" maxlength="1000" placeholder="선택" value="{{ paper.note if paper else '' }}"></div>
-    <button class="btn primary">{{ '다시 올리기' if paper else '시험지 올리기' }}</button>
+    <button class="btn primary">{{ '다시 내기' if paper else '시험지 내기' }}</button>
   </form>
   {% endif %}
 </section>
@@ -138,11 +142,11 @@
   {% if rec %}
   {# 오답 기록: 문항 카드마다 이유를 고르면 바로 저장된다 (static/wrong_record.js, views/study.py wrong_check) #}
   <div class="wr-head">
-    <p class="wr-state"><b data-wr-state>{% if rec.state == 'left' %}이유 {{ rec.left|length }}문항 남음{% elif rec.state == 'ask' %}맞힌 문항 확인 남음{% else %}기록 완료{% endif %}</b>{% if rec.left %}<a class="small" href="#wr-{{ rec.left[0] }}" data-wr-first>남은 문항으로</a>{% endif %}</p>
+    <p class="wr-state"><b data-wr-state>{% if rec.state == 'left' %}이유 {{ rec.left|length }}문항 남음{% elif rec.state == 'ask' %}맞힌 문항 확인 남음{% else %}기록 완료{% endif %}</b><a class="small" href="#wr-{{ rec.left[0] if rec.left else '' }}" data-wr-first{{ '' if rec.left else ' hidden' }}>남은 문항으로</a>{% if rec.right %}<a class="small" href="#wr-board" data-wr-toboard{{ '' if rec.state == 'ask' else ' hidden' }}>맞힌 문항 확인하기</a>{% endif %}{% if rec.state == 'done' %}<a class="small" href="{{ url_for('study.wrong_notes', view='open') }}">남은 회차 보기</a>{% endif %}</p>
     {% if rec.state == 'done' and rec.top %}
     <p class="small">많이 고른 이유{% for t in rec.top %}<span class="sep" aria-hidden="true"></span><b>{{ t.reason }}</b> {% for no in t.nos %}<a href="#wr-{{ no }}">{{ no }}번</a>{{ ', ' if not loop.last }}{% endfor %}{% endfor %}</p>
     {% endif %}
-    {% if my_wrong %}<p class="small muted">{% if rec.left %}틀린 문항마다 이유를 모두 골라 주세요. {% endif %}여기서 고른 틀린 이유는 학부모 리포트에도 보여요.</p>{% endif %}
+    {% if my_wrong %}<p class="small muted"><span data-wr-hint>{% if rec.left %}틀린 문항마다 이유를 골라 주세요. 여러 개 골라도 돼요.{% elif rec.state == 'ask' %}이유를 다 골랐어요. 맞힌 문항만 확인하면 끝나요.{% endif %}</span> 여기서 고른 틀린 이유는 학부모 리포트에도 보여요.</p>{% endif %}
   </div>
   {% endif %}
   {% if rep and rep.wrongs %}
@@ -194,7 +198,6 @@
     </div>
   </form>
   {% endif %}
-  {% if rec and rec.state == 'done' %}<p class="mt"><a class="btn small" href="{{ url_for('study.wrong_notes', view='open') }}">남은 회차 보기</a></p>{% endif %}
 </section>
 {% endif %}
 

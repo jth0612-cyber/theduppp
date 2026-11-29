@@ -8,7 +8,7 @@ import json
 import re
 from datetime import date, datetime, timedelta
 
-from flask import (Blueprint, Response, abort, current_app, flash, g, redirect, render_template, request,
+from flask import (Blueprint, Response, abort, current_app, flash, g, redirect, render_template, request, session,
                    url_for)
 
 import analysis
@@ -252,6 +252,7 @@ def teacher_book(bid):
     mocks = query("""SELECT m.*, (SELECT COUNT(*) FROM mock_entries e WHERE e.mock_id = m.id AND e.score IS NOT NULL)
                      AS n FROM mocks m WHERE m.book_id = ? ORDER BY m.round_no""", (bid,))
     return render_template("teacher/book_detail.html", book=book, mocks=mocks, fmt=analysis._fmt,
+                           draft=session.pop("mock_draft", None) or {},                # 오류로 돌아왔을 때 적던 값
                            next_round=(max([m["round_no"] for m in mocks]) + 1) if mocks else 1)
 
 
@@ -271,6 +272,9 @@ def edit_book(bid):
              expires_on, 1 if request.form.get("is_free") else 0, request.form.get("notice", "").strip()[:300], kind, bid))
     flash("교재 정보를 저장했어요.", "ok")
     return redirect(url_for("books.teacher_book", bid=bid))
+
+
+MOCK_FIELDS = ("round_no", "title", "n_items", "full_score", "answer_key", "high_items", "low_items", "points")
 
 
 @bp.route("/t/books/<int:bid>/mocks", methods=["POST"])
@@ -293,9 +297,11 @@ def add_mock(bid):
             points = analysis.parse_points("", n_items, full)
     except ValueError as e:
         flash(str(e) if str(e) and not str(e).startswith("invalid literal") else "숫자를 확인해 주세요.", "error")
+        session["mock_draft"] = {k: request.form.get(k, "")[:400] for k in MOCK_FIELDS}       # 적던 값을 지우지 않는다
         return redirect(url_for("books.teacher_book", bid=bid) + "#add-mock")
     if query("SELECT 1 FROM mocks WHERE book_id = ? AND round_no = ?", (bid, round_no), one=True):
         flash(f"{round_no}회는 이미 있어요.", "error")
+        session["mock_draft"] = {k: request.form.get(k, "")[:400] for k in MOCK_FIELDS}
         return redirect(url_for("books.teacher_book", bid=bid) + "#add-mock")
     mid = execute("""INSERT INTO mocks (book_id, round_no, title, n_items, full_score, answer_key, points)
                      VALUES (?, ?, ?, ?, ?, ?, ?)""",
@@ -311,6 +317,7 @@ def add_mock(bid):
 def toggle_mock(mid):
     m = _mock_or_404(mid)
     execute("UPDATE mocks SET open = ? WHERE id = ?", (0 if m["open"] else 1, mid))
+    flash(f"{m['round_no']}회를 학생 화면에서 숨겼어요." if m["open"] else f"{m['round_no']}회를 학생 화면에 다시 보여요.", "ok")
     if not m["open"]:
         import exams
         exams.notify_scored(mid)                             # 닫아 둔 동안 채점된 학생에게 알린다
@@ -414,7 +421,13 @@ def mock_absent(mid):
     어느 쪽이든 누락 목록에서 빠진다. undo=1 이면 모두 되돌린다."""
     import exams
     _mock_or_404(mid)
-    if request.form.get("undo") == "1":
+    one = request.form.get("undo_sid", type=int)
+    if one:                                                   # 한 명만 되돌린다
+        st = query("SELECT name FROM students WHERE id = ?", (one,), one=True)
+        execute("DELETE FROM exam_absent WHERE mock_id = ? AND student_id = ?", (mid, one))
+        audit("mock_absent_undo", f"mock:{mid}")
+        flash(f"{st['name']} 학생을 누락 학생으로 되돌렸어요." if st else "되돌릴 학생을 찾지 못했어요.", "ok" if st else "error")
+    elif request.form.get("undo") == "1":
         execute("DELETE FROM exam_absent WHERE mock_id = ?", (mid,))
         flash("결시와 보강 예정 표시를 되돌렸어요.", "ok")
     else:

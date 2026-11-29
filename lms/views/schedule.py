@@ -401,6 +401,7 @@ def session(sid):
                     if old is None or old["state"] != v:          # 바꾼 칸만 손으로 고친 값으로 (그대로 둔 시트 값은 시트 값)
                         db.execute("""INSERT INTO session_students (session_id, student_id, state, src) VALUES (?, ?, ?, '')
                                       ON CONFLICT (session_id, student_id) DO UPDATE SET state = excluded.state, src = ''""", (sid, stid, v))
+            flash("출석을 저장했어요.", "ok")
         elif act == "all_present":
             for s in db.execute("SELECT id FROM students WHERE class_id = ? AND active = 1", (row["class_id"],)).fetchall():
                 db.execute("""INSERT INTO session_students (session_id, student_id, state) VALUES (?, ?, '출석')

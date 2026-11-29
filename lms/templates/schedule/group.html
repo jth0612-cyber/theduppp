@@ -38,7 +38,7 @@
     {% for m in members %}
     <tr><td><a href="{{ url_for('teacher.class_detail', cid=m.id, tab='times') }}">{{ m.name }}</a></td><td class="num">{{ m.n }}명</td>
       <td class="small">{% for t in slots if t.class_id == m.id %}{{ weekdays[t.weekday] }}{% if t.period %} {{ t.period }}{% endif %} {{ t.starts }}–{{ t.ends }}{% if t.hall or t.room %}<span class="sep" aria-hidden="true"></span>{{ t.hall }} {{ t.room }}{% endif %}{{ ' / ' if not loop.last }}{% else %}<span class="muted">수업 시간 없음<span class="sep" aria-hidden="true"></span>수업 칸이 생기지 않아요</span>{% endfor %}</td>
-      <td class="num"><form method="post" action="{{ url_for('schedule.group_edit', gid=grp.id) }}" class="inline-form">{{ csrf() }}<input type="hidden" name="action" value="remove_class"><input type="hidden" name="class_id" value="{{ m.id }}"><button class="btn small" data-confirm="이 반을 그룹에서 빼면 이 반의 수업 칸과 출석 기록이 삭제돼요. 뺄까요?">빼기</button></form></td></tr>
+      <td class="num"><form method="post" action="{{ url_for('schedule.group_edit', gid=grp.id) }}" class="inline-form">{{ csrf() }}<input type="hidden" name="action" value="remove_class"><input type="hidden" name="class_id" value="{{ m.id }}"><button class="btn small" data-confirm="이 반을 그룹에서 빼면 이 반의 수업 칸과 출석 기록이 삭제돼요. 뺄까요?">삭제</button></form></td></tr>
     {% endfor %}
   </table></div>
 </section>

@@ -88,9 +88,15 @@ def s_list():
                     SELECT 'paper', p.mock_id, p.status, COALESCE(p.reviewed_at, p.submitted_at), b.title, m.round_no, 0
                     FROM exam_papers p JOIN mocks m ON m.id = p.mock_id JOIN books b ON b.id = m.book_id WHERE p.student_id = ?
                     ORDER BY at DESC""", (g.user["id"], g.user["student_id"]))
+    # 결과는 나왔는데 시험지를 아직 안 낸 복습 테스트 (최근 세 회차까지). 여기서 바로 내러 간다
+    todo = query("""SELECT m.id AS mock_id, b.title AS book, m.round_no FROM mock_entries e
+                    JOIN mocks m ON m.id = e.mock_id JOIN books b ON b.id = m.book_id
+                    WHERE e.user_id = ? AND e.mode = 'answers' AND e.score IS NOT NULL AND m.open = 1 AND b.kind = '복습 테스트'
+                      AND NOT EXISTS (SELECT 1 FROM exam_papers p WHERE p.mock_id = m.id AND p.student_id = ?)
+                    ORDER BY m.round_no DESC LIMIT 3""", (g.user["id"], g.user["student_id"]))
     counts = {k: sum(1 for r in rows if r["kind"] == k) for k in ("paper", "feedback")}
     kind = request.args.get("kind") if request.args.get("kind") in counts else ""       # 복습 테스트 첨삭 / 모의고사 피드백을 나눠 본다
-    return render_template("student/feedback_list.html", rows=[r for r in rows if not kind or r["kind"] == kind], kind=kind, counts=counts)
+    return render_template("student/feedback_list.html", rows=[r for r in rows if not kind or r["kind"] == kind], kind=kind, counts=counts, todo=todo)
 
 
 @bp.route("/s/analysis/<int:mid>/feedback", methods=["POST"])

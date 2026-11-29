@@ -12,7 +12,7 @@
   </div>
   <div class="row">
   {% if q.qtype == '학습질문' %}
-  <form method="post" action="{{ url_for('study.t_faq', qid=q.id) }}">{{ csrf() }}<button class="btn small{{ ' is-on' if q.faq }}">{{ '자주 묻는 질문에서 빼기' if q.faq else '자주 묻는 질문으로 고정' }}</button></form>
+  <form method="post" action="{{ url_for('study.t_faq', qid=q.id) }}">{{ csrf() }}<button class="btn small{{ ' is-on' if q.faq }}">{{ '자주 묻는 질문에서 삭제' if q.faq else '자주 묻는 질문으로 고정' }}</button></form>
   {% endif %}
   {% if q.status == 'answered' %}
   <form method="post" action="{{ url_for('teacher.question_reopen', qid=q.id) }}">{{ csrf() }}<button class="btn small">답변 대기로 되돌리기</button></form>

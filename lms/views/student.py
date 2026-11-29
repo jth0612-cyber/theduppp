@@ -110,6 +110,7 @@ def app_home(me):
     notice = query("SELECT * FROM notices WHERE class_id = ? ORDER BY pinned DESC, created_at DESC LIMIT 1", (me["class_id"],), one=True)
     video = next(iter(_visible_videos(me["class_id"])), None)
     return {"dday": dday_info(), "now": now, "next": nxt, "focus": focus, "tasks": tasks_left, "wrong": wrong_open, "vocab": vocab,
+            "timing": progress.timer_elapsed(uid) is not None,           # 내 공부에서 직접 재는 중
             "badge": {"notice": unread, "task": tasks_left, "chat": answered},
             "exam": exam, "reply": reply, "notice": notice, "video": video, "has_code": bool(code)}
 
@@ -495,7 +496,7 @@ def question_scrap(qid):
     _get_visible_question(qid, _me())
     if _scrapped(qid):
         execute("DELETE FROM question_scraps WHERE user_id = ? AND question_id = ?", (g.user["id"], qid))
-        flash("스크랩에서 뺐어요.", "ok")
+        flash("스크랩을 해제했어요.", "ok")
     else:
         execute("INSERT OR IGNORE INTO question_scraps (user_id, question_id) VALUES (?, ?)", (g.user["id"], qid))
         flash("스크랩했어요.", "ok")

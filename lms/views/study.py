@@ -269,6 +269,9 @@ def wrong_check(mid):
                    done_at = datetime('now', 'localtime')""", (uid, mid, unsure, guess))
     if request.form.get("auto"):
         return "", 204
+    if lucky in ("0", "1"):
+        left = query("SELECT COUNT(*) AS n FROM wrong_notes WHERE user_id = ? AND mock_id = ? AND reasons != ''", (uid, mid), one=True)["n"]
+        flash("오답 기록을 마쳤어요." if left >= len(wrong) else f"맞힌 문항은 저장했어요. 이유 {len(wrong) - left}문항이 남았어요.", "ok")
     return redirect(back)
 
 
@@ -542,7 +545,7 @@ def t_faq(qid):
     if q is None or q["qtype"] != "학습질문":
         abort(404)
     execute("UPDATE questions SET faq = ? WHERE id = ?", (0 if q["faq"] else 1, qid))
-    flash("자주 묻는 질문에서 뺐어요." if q["faq"] else "자주 묻는 질문으로 고정했어요.", "ok")
+    flash("자주 묻는 질문에서 삭제했어요." if q["faq"] else "자주 묻는 질문으로 고정했어요.", "ok")
     return redirect(url_for("teacher.question_detail", qid=qid))
 
 

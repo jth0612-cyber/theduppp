@@ -168,11 +168,11 @@ def apply_upload(mid, raw, filename, by_id):
     p = omr.read(raw, filename)
     n = p["n"] if p["has_items"] else (m["n_items"] or 0)
     if p["has_items"] and p["items"] != list(range(1, n + 1)):
-        raise omr.OmrError(f"문항 번호 칸이 1~{n} 으로 이어지지 않습니다.")
+        raise omr.OmrError(f"문항 번호 칸이 1~{n} 으로 이어지지 않아요.")
     if not n:
-        raise omr.OmrError("문항 수를 알 수 없습니다. 문항 번호 칸(1, 2, 3 …)을 넣어 주세요.")
+        raise omr.OmrError("문항 수를 알 수 없어요. 문항 번호 칸(1, 2, 3 …)을 넣어 주세요.")
     if m["n_items"] and n != m["n_items"]:
-        raise omr.OmrError(f"파일의 마지막 문항은 {n}번인데 이 회차는 {m['n_items']}문항입니다. 회차를 잘못 고르지 않았는지 확인해 주세요.")
+        raise omr.OmrError(f"파일의 마지막 문항은 {n}번인데 이 회차는 {m['n_items']}문항이에요. 회차를 잘못 고르지 않았는지 확인해 주세요.")
     info = dict(m["info"])
     for no, d in p["info"].items():
         if 1 <= no <= n:
