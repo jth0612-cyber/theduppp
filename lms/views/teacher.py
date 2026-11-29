@@ -16,7 +16,7 @@ from engagement import streak_info
 from nickname import generate_nickname
 from views.student import question_thread
 from security import (audit, decrypt, delete_file, encrypt, generate_temp_password,
-                      hash_password, save_upload, staff_required, teacher_required)
+                      hash_password, reencrypt, save_upload, staff_required, teacher_required)
 
 bp = Blueprint("teacher", __name__, url_prefix="/t")
 
@@ -384,7 +384,7 @@ def student_detail(sid):
 @bp.route("/students/<int:sid>/edit", methods=["POST"])
 @staff_required
 def student_edit(sid):
-    _get_student(sid)
+    old = _get_student(sid)
     try:
         f = _student_fields()
         class_id = int(request.form.get("class_id", ""))
@@ -401,8 +401,9 @@ def student_edit(sid):
     active = 1 if request.form.get("active") == "1" else 0
     execute("""UPDATE students SET class_id = ?, name = ?, student_no = ?, target = ?,
                phone_enc = ?, memo_enc = ?, active = ?, parent_phone_enc = ?, sms_ok = ? WHERE id = ?""",
-            (class_id, f["name"], f["student_no"], f["target"], encrypt(f["phone"]),
-             encrypt(f["memo"]), active, encrypt(f["parent_phone"]), f["sms_ok"], sid))
+            (class_id, f["name"], f["student_no"], f["target"], reencrypt(f["phone"], old["phone_enc"]),
+             reencrypt(f["memo"], old["memo_enc"]), active, reencrypt(f["parent_phone"], old["parent_phone_enc"]),
+             f["sms_ok"], sid))
     if not active:
         # 비활성(퇴원) 학생은 로그인 차단
         execute("DELETE FROM users WHERE student_id = ?", (sid,))
@@ -473,7 +474,7 @@ def _issue_account(student):
     existing = query("SELECT id FROM users WHERE student_id = ?", (student["id"],), one=True)
     if existing:
         execute("""UPDATE users SET password_hash = ?, must_change_pw = 1, failed_attempts = 0,
-                   locked_until = NULL, username = ? WHERE id = ?""",
+                   locked_until = NULL, username = ?, session_version = session_version + 1 WHERE id = ?""",
                 (hash_password(temp), student["student_no"], existing["id"]))
     else:
         if query("SELECT 1 FROM users WHERE username = ?", (student["student_no"],), one=True):
@@ -898,8 +899,8 @@ def staff():
 def staff_reset(uid):
     a = _get_assistant(uid)
     temp = generate_temp_password()
-    execute("""UPDATE users SET password_hash = ?, must_change_pw = 1, failed_attempts = 0, locked_until = NULL
-               WHERE id = ?""", (hash_password(temp), uid))
+    execute("""UPDATE users SET password_hash = ?, must_change_pw = 1, failed_attempts = 0, locked_until = NULL,
+               session_version = session_version + 1 WHERE id = ?""", (hash_password(temp), uid))
     audit("assistant_reset", f"user:{uid}")
     return render_template("teacher/staff_password.html", username=a["username"], display_name=a["display_name"],
                            temp=temp)

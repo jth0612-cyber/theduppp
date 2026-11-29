@@ -6,7 +6,7 @@ from datetime import datetime
 from flask import Blueprint, flash, g, redirect, render_template, request, session, url_for
 
 from db import TRACKS, execute, nickname_taken, normalize_card, normalize_student_code, query
-from security import (audit, authenticate, hash_password, login_required, login_user,
+from security import (audit, authenticate, end_sessions, hash_password, login_required, login_user,
                       password_problem, verify_password)
 
 bp = Blueprint("auth", __name__)
@@ -69,6 +69,7 @@ def login():
             flash(error, "error")
             return render_template("login.html", username=username)
         login_user(user)
+        _ip_attempts[("login", request.remote_addr or "")].pop()   # 성공한 로그인은 세지 않는다 (학원 와이파이는 IP 하나를 같이 쓴다)
         g.user = query("SELECT * FROM users WHERE id = ?", (user["id"],), one=True)
         audit("login", f"user:{username}")
         if user["must_change_pw"]:
@@ -86,6 +87,7 @@ def login():
 def logout():
     if g.user is not None:
         audit("logout")
+        end_sessions(g.user["id"])   # 복사된 쿠키도 같이 끊는다 (다른 기기도 로그아웃된다)
     session.clear()
     return redirect(url_for("auth.login"))
 
@@ -108,6 +110,7 @@ def change_password():
         else:
             execute("UPDATE users SET password_hash = ?, must_change_pw = 0 WHERE id = ?",
                     (hash_password(new), g.user["id"]))
+            session["sv"] = end_sessions(g.user["id"])   # 다른 기기는 끊고 이 기기만 남긴다
             audit("password_changed")
             flash("비밀번호를 바꿨어요.", "ok")
             return redirect(_home_for(g.user))
@@ -216,6 +219,9 @@ def signup():
         elif (roster := query("SELECT * FROM students WHERE student_no = ?", (form["student_no"],), one=True)) and \
                 (roster["class_id"] != sc["class_id"] or not roster["active"]):
             error, field = "이미 있는 아이디예요. 다른 아이디로 정해 주세요.", "student_no"
+        elif roster and roster["name"].replace(" ", "") != form["name"].replace(" ", ""):
+            # 명단에 미리 있는 아이디는 이름이 같아야 이어진다 (같은 반 학생이 남의 명단을 차지하지 못하게)
+            error, field = "명단의 이름과 달라요. 선생님에게 알려 주세요.", "name"
         elif gid and query("SELECT 1 FROM users WHERE google_sub = ?", (gid["sub"],), one=True):
             error = "이 Google 계정은 이미 가입돼 있어요. 로그인해 주세요."
         if error:

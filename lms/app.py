@@ -21,7 +21,9 @@ csrf = CSRFProtect()
 def _ensure_secrets():
     """최초 실행 시 비밀키와 암호화 키를 instance/.env 에 생성한다."""
     os.makedirs(INSTANCE_DIR, exist_ok=True)
-    if not os.path.exists(ENV_PATH):
+    # 키를 instance 밖(호스트 환경 변수, compose 의 env_file)에 둔 서버에서는 파일을 만들지 않는다
+    outside = os.environ.get("SECRET_KEY") and os.environ.get("FIELD_ENCRYPTION_KEY")
+    if not outside and not os.path.exists(ENV_PATH):
         with open(ENV_PATH, "w", encoding="utf-8") as fh:
             fh.write("# 이 파일은 절대 공유하거나 git 에 올리지 마세요.\n")
             fh.write("# FIELD_ENCRYPTION_KEY 를 잃어버리면 암호화된 연락처/메모를 복구할 수 없어요. 따로 안전하게 보관하세요.\n")

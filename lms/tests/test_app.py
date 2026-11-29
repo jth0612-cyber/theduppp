@@ -38,7 +38,14 @@ from db import execute, query  # noqa: E402
 from security import hash_password  # noqa: E402
 
 TEACHER_PW = "Teach3r!pass"
-PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
+def _png():
+    from PIL import Image
+    buf = io.BytesIO()
+    Image.new("RGB", (1, 1), "white").save(buf, "PNG")
+    return buf.getvalue()
+
+
+PNG = _png()   # 진짜 사진 (올린 사진은 저장할 때 열어 보고 다시 인코딩한다)
 
 
 class AppTest(unittest.TestCase):
@@ -978,6 +985,104 @@ class FeatureTest(AppTest):
         anon = self.app.test_client()
         codes = [self._signup(anon, "BADCODE1", no=f"X{i}").status_code for i in range(12)]
         self.assertIn(429, codes)
+
+    # ---------- 보안 점검(2026-11-29) 수정마다 하나씩 ----------
+
+    def test_signup_roster_needs_same_name(self):
+        """A2: 명단에 미리 있는 아이디는 이름이 같아야 이어진다. 같은 반 학생이 남의 명단을 차지하지 못한다."""
+        cid = self.setup_class_with_students()  # 명단에 A001 김민수 (계정 없음)
+        code = self._codes(cid, 1)[0]
+        r = self._signup(self.app.test_client(), code, name="박지민", no="A001")
+        self.assertIn("명단의 이름과 달라요", r.data.decode())
+        with self.app.app_context():
+            self.assertIsNone(query("SELECT 1 FROM users WHERE username='A001'", one=True))
+            self.assertIsNone(query("SELECT student_id FROM student_codes WHERE code=?", (code,), one=True)["student_id"])
+        self.assertEqual(self._signup(self.app.test_client(), code, name="김 민수", no="A001").status_code, 302)  # 띄어쓰기는 봐준다
+
+    def test_staff_session_ends_on_logout_and_password_change(self):
+        """A3: 복사된 선생님 쿠키는 로그아웃, 비밀번호 변경, 8시간 경과 뒤에 죽는다. 로그인만으로는 다른 기기가 끊기지 않는다."""
+        a, b = self.app.test_client(), self.app.test_client()
+        self.login(a, "teacher", TEACHER_PW)
+        self.login(b, "teacher", TEACHER_PW)
+        self.assertEqual(a.get("/t/classes").status_code, 200)       # 두 기기 동시 사용
+        new_pw = "N3w!teacher-pw"
+        a.post("/password", data={"current": TEACHER_PW, "new": new_pw, "confirm": new_pw})
+        self.assertEqual(a.get("/t/classes").status_code, 200)       # 바꾼 기기는 남는다
+        self.assertEqual(b.get("/t/classes").status_code, 302)       # 다른 기기는 끊긴다
+        self.login(b, "teacher", new_pw)
+        a.post("/logout")
+        self.assertEqual(b.get("/t/classes").status_code, 302)       # 로그아웃하면 복사된 쿠키도 죽는다
+        self.login(b, "teacher", new_pw)
+        with b.session_transaction() as sess:
+            sess["login_at"] = "2026-01-01T00:00:00"
+        self.assertEqual(b.get("/t/classes").status_code, 302)       # 로그인한 지 8시간이 지나면 다시 로그인
+
+    def test_login_limit_skips_successes(self):
+        """A6: 같은 IP(학원 와이파이)에서 성공한 로그인은 제한에 세지 않는다. 틀린 시도는 그대로 센다."""
+        for _ in range(25):
+            self.assertEqual(self.login(self.app.test_client(), "teacher", TEACHER_PW).status_code, 302)
+        codes = [self.login(self.app.test_client(), "nobody", "wrong-password").status_code for _ in range(21)]
+        self.assertEqual(codes[-1], 429)
+
+    def test_photo_location_removed(self):
+        """B1: 올린 사진은 다시 저장되어 촬영 위치(EXIF)가 빠지고, 방향은 적용된다. 사진이 아닌 내용은 거른다."""
+        from PIL import Image
+        cid = self.setup_class_with_students()
+        accounts = self.issue_accounts(cid)
+        s = self.student_client("A001", accounts["A001"])
+        exif = Image.Exif()
+        exif[0x0112] = 6                                           # 옆으로 누운 사진
+        exif[0x8825] = {1: "N", 2: (37.0, 30.0, 0.0), 3: "E", 4: (127.0, 0.0, 0.0)}   # GPS
+        buf = io.BytesIO()
+        Image.new("RGB", (40, 20), "white").save(buf, "JPEG", exif=exif)
+        self.assertIn(b"Exif", buf.getvalue())
+        r = s.post("/s/questions", data={"title": "사진", "body": "본문", "qtype": "학습질문",
+                                         "image": (io.BytesIO(buf.getvalue()), "q.jpg")}, content_type="multipart/form-data")
+        self.assertEqual(r.status_code, 302)
+        with self.app.app_context():
+            stored = query("SELECT stored_name FROM files ORDER BY id DESC LIMIT 1", one=True)["stored_name"]
+        with open(os.path.join(self.app.config["UPLOAD_DIR"], stored), "rb") as fh:
+            saved = fh.read()
+        self.assertNotIn(b"Exif", saved)
+        img = Image.open(io.BytesIO(saved))
+        self.assertEqual(len(img.getexif()), 0)
+        self.assertEqual(img.size, (20, 40))
+        with self.app.app_context():
+            n = query("SELECT COUNT(*) n FROM files", one=True)["n"]
+        s.post("/s/questions", data={"title": "가짜", "body": "본문", "qtype": "학습질문",
+                                     "image": (io.BytesIO(b"\xff\xd8\xff" + b"<script>" * 20), "x.jpg")},
+               content_type="multipart/form-data")
+        with self.app.app_context():
+            self.assertEqual(query("SELECT COUNT(*) n FROM files", one=True)["n"], n)
+
+    def test_wrong_key_does_not_overwrite_contacts(self):
+        """D2: 암호화 키가 틀린 채로 학생 정보를 저장해도 원래 연락처 암호문이 남는다."""
+        from cryptography.fernet import Fernet
+        from security import DECRYPT_FAILED
+        cid = self.setup_class_with_students()
+        with self.app.app_context():
+            st = query("SELECT * FROM students WHERE student_no='A001'", one=True)
+        good = self.app.config["FIELD_ENCRYPTION_KEY"]
+        self.app.config["FIELD_ENCRYPTION_KEY"] = Fernet.generate_key()
+        try:
+            self.assertIn(DECRYPT_FAILED, self.c.get(f"/t/students/{st['id']}").data.decode())
+            self.c.post(f"/t/students/{st['id']}/edit", data={
+                "class_id": cid, "name": "김민수", "student_no": "A001", "active": "1",
+                "phone": DECRYPT_FAILED, "memo": DECRYPT_FAILED, "parent_phone": ""})
+        finally:
+            self.app.config["FIELD_ENCRYPTION_KEY"] = good
+        with self.app.app_context():
+            after = query("SELECT * FROM students WHERE id=?", (st["id"],), one=True)
+        self.assertEqual((after["phone_enc"], after["memo_enc"]), (st["phone_enc"], st["memo_enc"]))
+        self.assertIn("010-1111-2222", self.c.get(f"/t/students/{st['id']}").data.decode())
+
+    def test_keys_from_environment_make_no_env_file(self):
+        """D1: 키를 환경 변수로 받은 서버는 instance/.env 를 만들지 않는다 (키와 DB를 같은 폴더에 두지 않게)."""
+        import app as app_module
+        path = os.path.join(self.tmp.name, "no", ".env")
+        with mock.patch.object(app_module, "ENV_PATH", path), mock.patch.object(app_module, "INSTANCE_DIR", self.tmp.name):
+            app_module._ensure_secrets()        # 테스트 실행 중에는 두 키가 이미 환경 변수에 있다
+        self.assertFalse(os.path.exists(path))
 
     def test_quiz_bank_has_enough_questions(self):
         """TOPIC 01~34 모두 8문제 한 판이 나오고, 형식이 섞이며, ㄱㄴㄷ 정답이 진술과 맞는다."""

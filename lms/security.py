@@ -1,5 +1,6 @@
 """인증, 권한, 암호화, 업로드 검증, 감사 로그."""
 import functools
+import io
 import os
 import secrets
 import string
@@ -9,6 +10,7 @@ from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerifyMismatchError
 from cryptography.fernet import Fernet, InvalidToken
 from flask import abort, current_app, g, redirect, request, session, url_for
+from PIL import Image, ImageOps
 
 from db import execute, query
 
@@ -17,6 +19,7 @@ _ph = PasswordHasher()  # argon2id
 MAX_FAILED_LOGINS = 5
 LOCK_MINUTES = 15
 MIN_PASSWORD_LEN = 10
+STAFF_SESSION_HOURS = 8   # 선생님과 조교는 로그인 뒤 이 시간이 지나면 다시 로그인한다
 
 
 # ---------- 비밀번호 ----------
@@ -118,11 +121,16 @@ def login_user(user):
     session["role"] = user["role"]
     session["last_seen"] = datetime.now().isoformat(timespec="seconds")
     session["entered"] = 1  # 로그인 직후 첫 화면에서 한 번만 '입장' 연출
-    if user["role"] == "student":
-        # 학생 계정은 한 기기에서만: 새로 로그인하면 이전 기기의 로그인은 끊긴다 (교재 분석실 동시 접속 1대)
-        version = (user["session_version"] or 0) + 1
-        execute("UPDATE users SET session_version = ? WHERE id = ?", (version, user["id"]))
-        session["sv"] = version
+    session["login_at"] = session["last_seen"]
+    # 학생 계정은 한 기기에서만: 새로 로그인하면 이전 기기의 로그인은 끊긴다 (교재 분석실 동시 접속 1대)
+    # 선생님과 조교는 여러 기기를 같이 쓰므로 로그인 때는 올리지 않는다
+    session["sv"] = end_sessions(user["id"]) if user["role"] == "student" else user["session_version"] or 0
+
+
+def end_sessions(uid):
+    """이 계정으로 로그인해 둔 모든 기기를 끊는다(로그아웃, 비밀번호 변경과 초기화). 새 버전을 돌려준다."""
+    execute("UPDATE users SET session_version = COALESCE(session_version, 0) + 1 WHERE id = ?", (uid,))
+    return query("SELECT session_version FROM users WHERE id = ?", (uid,), one=True)["session_version"]
 
 
 def load_current_user():
@@ -139,10 +147,17 @@ def load_current_user():
     if user is None or user["role"] != session.get("role") or user["disabled"]:
         session.clear()
         return
-    if user["role"] == "student" and session.get("sv") != user["session_version"]:
+    # sv 가 없는 쿠키는 이 검사를 넣기 전에 로그인한 선생님과 조교의 것이다(그때 버전은 0)
+    if session.get("sv", 0) != (user["session_version"] or 0):
         session.clear()
-        session["kicked"] = True  # 로그인 화면에서 "다른 기기에서 로그인" 안내
+        if user["role"] == "student":
+            session["kicked"] = True  # 로그인 화면에서 "다른 기기에서 로그인" 안내
         return
+    if user["role"] != "student":
+        started = datetime.fromisoformat(session.setdefault("login_at", last_seen))
+        if started + timedelta(hours=STAFF_SESSION_HOURS) < datetime.now():
+            session.clear()
+            return
     session["last_seen"] = datetime.now().isoformat(timespec="seconds")
     g.user = user
 
@@ -193,13 +208,21 @@ def encrypt(text):
     return _fernet().encrypt(text.encode("utf-8")).decode("ascii")
 
 
+DECRYPT_FAILED = "[복호화 실패: 암호화 키를 확인하세요]"
+
+
 def decrypt(token):
     if not token:
         return ""
     try:
         return _fernet().decrypt(token.encode("ascii")).decode("utf-8")
     except InvalidToken:
-        return "[복호화 실패: 암호화 키를 확인하세요]"
+        return DECRYPT_FAILED
+
+
+def reencrypt(text, old_token):
+    """수정 화면에서 돌아온 값을 암호화한다. 키가 틀려 못 읽은 칸은 원래 암호문을 그대로 둔다."""
+    return old_token if text == DECRYPT_FAILED else encrypt(text)
 
 
 # ---------- 업로드 검증 ----------
@@ -216,6 +239,24 @@ ALLOWED_UPLOADS = {
     "jpeg": ("image/jpeg", [b"\xff\xd8\xff"]),
 }
 IMAGE_EXTS = {"png", "jpg", "jpeg"}
+_PIL_FORMAT = {"png": "PNG", "jpg": "JPEG", "jpeg": "JPEG"}
+
+
+def _clean_image(data, ext):
+    """사진을 다시 저장해 촬영 위치와 기기 정보(EXIF)를 뺀다. 방향은 먼저 적용한다. 사진이 아니면 ValueError."""
+    try:
+        img = Image.open(io.BytesIO(data))
+        if img.format != _PIL_FORMAT[ext]:
+            raise ValueError
+        img = ImageOps.exif_transpose(img)
+        out = io.BytesIO()
+        if ext == "png":
+            img.save(out, "PNG")
+        else:
+            img.save(out, "JPEG", quality=90)
+        return out.getvalue()
+    except Exception:  # noqa: BLE001 (깨진 사진, 너무 큰 사진, 다른 형식 모두 같은 안내)
+        raise ValueError("파일 형식이 달라요.") from None
 
 
 def save_upload(file_storage, allowed_exts):
@@ -235,6 +276,8 @@ def save_upload(file_storage, allowed_exts):
     mime, signatures = ALLOWED_UPLOADS[ext]
     if not any(data.startswith(sig) for sig in signatures):
         raise ValueError("파일 형식이 달라요.")
+    if ext in IMAGE_EXTS:
+        data = _clean_image(data, ext)
 
     stored = secrets.token_hex(16)
     path = os.path.join(current_app.config["UPLOAD_DIR"], stored)

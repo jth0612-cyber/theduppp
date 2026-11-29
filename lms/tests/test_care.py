@@ -13,8 +13,14 @@ from db import execute, query  # noqa: E402
 from security import encrypt, hash_password  # noqa: E402
 
 PW = "Teach3r!pass"
-PNG = (b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89"
-       b"\x00\x00\x00\rIDATx\x9cc\xf8\x0f\x00\x00\x01\x01\x00\x05\x18\xd8N\x00\x00\x00\x00IEND\xaeB`\x82")
+def _png():
+    from PIL import Image
+    buf = io.BytesIO()
+    Image.new("RGB", (1, 1), "white").save(buf, "PNG")
+    return buf.getvalue()
+
+
+PNG = _png()   # 진짜 사진 (올린 사진은 저장할 때 열어 보고 다시 인코딩한다)
 
 
 class Care(unittest.TestCase):
