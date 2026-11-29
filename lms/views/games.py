@@ -135,7 +135,7 @@ def daily_plan():
     for u in unit_scores(g.user["student_id"]):
         t = topic_for_unit(u["unit"])
         if t and t["code"] in quiz.TOPICS:
-            return {"topic": t["code"], "title": t["title"], "why": "최근 시험에서 약한 단원", "done": done}
+            return {"topic": t["code"], "title": t["title"], "why": "최근 시험 취약 단원", "done": done}
     seen = {r["topic"] for r in query("SELECT DISTINCT topic FROM game_rounds WHERE user_id = ? AND game IN ('quiz', 'daily')", (uid,))}
     code = next((c for c in quiz.TOPICS if c not in seen), next(iter(quiz.TOPICS)))
     return {"topic": code, "title": quiz.TOPICS[code][0], "why": "아직 안 풀어 본 TOPIC", "done": done}

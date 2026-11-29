@@ -180,3 +180,16 @@ form :is(input, textarea, select)[aria-invalid="true"] { border-color: var(--dan
 }
 /* 오류가 난 칸은 커서가 들어가 있어도 같은 모양(빨간 테두리) */
 form :is(input, textarea, select)[aria-invalid="true"], form :is(input, textarea, select)[aria-invalid="true"]:focus { border-color: var(--danger); outline-color: var(--danger); box-shadow: none; }
+/* ---- 19차 ---- */
+/* PC의 통과 Quiz 목록: 게임이 딸린 TOPIC 옆의 카드도 같은 높이로 (줄마다 구멍이 나지 않게) */
+.qz-tlist { align-items: stretch; } .qz-tlist > li { display: grid; } .qz-tlist > li > a { align-content: center; }
+/* PC의 소도시 명상 방: 아래 카드가 장면의 너비를 다 쓴다 */
+@media (min-width: 901px) { .room-cols.w3-below { display: block; } .room-cols.w3-below > .panel { max-width: none; width: 100%; } }
+/* 오답 이유 선택지: 이름과 설명을 두 칸으로 나눠 설명의 둘째 줄이 첫 글자에 맞게, 간격은 한 가지, PC는 두 줄로 나란히 */
+.wr-opt span { display: grid; grid-template-columns: 4.8em minmax(0, 1fr); column-gap: 8px; align-items: start; }
+.wr-opt span b { min-width: 0; margin-right: 0; }
+@media (min-width: 901px) { .wr-opts { grid-template-columns: 1fr 1fr; } }
+/* 페이지 번호: 누르기 쉬운 같은 크기의 네모 */
+.pagination a, .pagination span { min-width: 34px; min-height: 34px; display: inline-flex; align-items: center; justify-content: center; padding: 0 10px; }
+/* 폰에서는 이유를 종류별로 묶는 여백(4, 7, 8번째 앞)을 그대로 둔다. 두 줄로 나란한 PC에서만 고르게 */
+@media (min-width: 901px) { .wr-opts > label.wr-opt.wr-opt.wr-opt { margin: 0; } }
