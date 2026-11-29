@@ -16,37 +16,44 @@
     <p class="small muted">정태혁 통합과학 lab<span class="sep" aria-hidden="true"></span>학부모 리포트{% if k.last and k.last.date %}<span class="sep" aria-hidden="true"></span>{{ k.last.date|d }} 시험까지{% endif %}</p>
     <h1>{{ r.s.name }} <span>{{ r.s.cls }}</span></h1>
   </header>
-  {{ kind_tabs(kind, 'care.parent_page', kind_counts, token=token) }}
-
-  {% if k.last %}
-  <section class="pr-card pr-top">
-    <div class="pr-big"><span>{{ k.last.title }}</span><b>{{ fmt(k.last.score) }}<small>/{{ fmt(k.last.full) }}점</small></b>
-      {% if k.change %}<em class="{{ 'up' if k.change.up else 'down' }}">{{ k.change.text }}</em>{% endif %}</div>
-    <dl class="pr-tiles">
-      <div><dt>반 평균</dt><dd>{{ k.last.avg }}<small>점</small></dd></div>
-      <div><dt>틀린 문항</dt><dd>{{ k.last.n_wrong }}<small>/{{ k.last.n }}문항</small></dd></div>
-      <div><dt>100점 환산</dt><dd>{{ k.last.rate }}<small>점</small></dd></div>
+  {% if week %}
+  {% if r.weeks|length > 1 %}<nav class="chip-links pr-weeks" aria-label="주차">{% for w in r.weeks %}<a href="{{ url_for('care.parent_page', token=token, w=w.key if not loop.first else None) }}" class="{{ 'is-on' if w.key == week.key }}"{% if w.key == week.key %} aria-current="page"{% endif %}>{{ w.name }}</a>{% endfor %}</nav>{% endif %}
+  <h2 class="pr-sec">{% if week.no %}{{ week.no }}주차 {% endif %}상세 피드백</h2>
+  {% for e in week.exams %}
+  <section class="pr-card">
+    <div class="pr-big"><span>{{ e.title }}{% if e.date %} <small>{{ e.date|d }}</small>{% endif %}</span><b>{{ fmt(e.score) }}<small>/{{ fmt(e.full) }}점</small></b></div>
+    <dl class="pr-tiles{{ '' if e.grade else ' two' }}">
+      <div><dt>전체 수강생 평균</dt><dd>{{ e.all_avg }}<small>점</small></dd></div>
+      <div><dt>틀린 문항</dt><dd>{{ e.n_wrong }}<small>/{{ e.n }}문항</small></dd></div>
+      {% if e.grade %}<div><dt>추정 등급</dt><dd>{{ e.grade }}<small>등급</small></dd></div>{% endif %}
     </dl>
+    {% if e.cuts %}<p class="pr-cuts"><span class="muted">추정 등급 컷</span> {% for c in e.cuts %}{{ loop.index }}등급 {{ fmt(c) }}점{% if not loop.last %} / {% endif %}{% endfor %}</p>{% endif %}
+    {% if e.whys %}
+    <details class="pr-fold"><summary>틀린 문항 {{ e.whys|length }}개 보기</summary>
+    <ul class="pr-items">{% for a in e.whys %}<li>
+      <p class="pr-item-head"><b class="pr-no">{{ a.no }}번</b>{% if a.unit %}<span>{{ a.unit }}</span>{% endif %}{% if a.rate is not none %}<small class="muted">전체 오답률 {{ a.rate|round|int }}%</small>{% endif %}</p>
+      {% if a.mine or a.key %}<p class="small muted">{% if a.mine %}학생 답 {{ a.mine if a.mine != "0" else "무응답" }}<span class="sep" aria-hidden="true"></span>{% endif %}정답 <u class="ans-key">{{ a.key }}</u></p>{% endif %}
+      <dl class="pr-reasons">
+        <div><dt>학생이 선택한 오답 사유</dt><dd>{% for x in a.picked %}<span class="pr-chip">{{ x }}</span>{% else %}<span class="pr-chip none">미입력</span>{% endfor %}</dd></div>
+        {% if a.common %}<div><dt>이 문항을 틀린 수강생들이 가장 많이 고른 오답 사유</dt><dd>{% for x in a.common %}<span class="pr-chip other">{{ x }}</span>{% endfor %}</dd></div>{% endif %}
+      </dl>
+      {% if a.text %}<p class="small">{% if a.type %}<b>{{ a.type }}</b> {% endif %}{{ a.text }}</p>{% endif %}
+    </li>{% endfor %}</ul>
+    </details>
+    {% elif not e.n_wrong %}<p>틀린 문항이 없어요.</p>{% endif %}
   </section>
-  {% else %}<section class="pr-card"><p>아직 올라온 {{ kind }} 결과가 없어요.</p></section>{% endif %}
+  {% endfor %}
+  <h2 class="pr-sec">누적 기록</h2>
+  {% else %}<section class="pr-card"><p>아직 올라온 시험 결과가 없어요.</p></section>{% endif %}
+  {{ kind_tabs(kind, 'care.parent_page', kind_counts, token=token, w=request.args.get('w')) }}
 
   {% if r.comment %}<section class="pr-card"><h2>선생님 코멘트{% if r.comment.at %} <small class="muted">{{ r.comment.at|d }}</small>{% endif %}</h2><p class="pre">{{ r.comment.text }}</p></section>{% endif %}
 
   {% if k.lines %}<section class="pr-card"><h2>요약</h2>{% for l in k.lines %}<p>{{ l }}</p>{% endfor %}</section>{% endif %}
 
   {% if chart.pts|length > 1 %}
-  <section class="pr-card"><h2>점수 변화 <small class="muted">100점 환산</small></h2>
-    {% with label = kind, rate_word = '100점 환산', me_word = r.s.name %}{% include "_rate_chart.html" %}{% endwith %}
-  </section>
-  {% endif %}
-
-  {% if k.last and k.last.whys %}
-  <section class="pr-card"><h2>틀린 문항 <small class="muted">{{ k.last.title }}</small></h2>
-    <ul class="pr-why">{% for a in k.last.whys %}<li><span class="pr-no">{{ a.no }}번</span><span><b>{{ a.type or '오답' }}</b>{% if a.unit %} <small class="muted">{{ a.unit }}</small>{% endif %}
-      {% if a.mine or a.key %}<br><small class="muted">{% if a.mine %}학생 답 {{ a.mine }}<span class="sep" aria-hidden="true"></span>{% endif %}정답 <u class="ans-key">{{ a.key }}</u></small>{% endif %}
-      {% if a.text %}<br><small>{{ a.text }}</small>{% endif %}
-      <br><small><span class="muted">학생이 선택한 오답 사유</span> {{ a.picked|join(', ') or '미입력' }}</small>
-      {% if a.common %}<br><small><span class="muted">이 문항을 틀린 수강생들이 가장 많이 고른 오답 사유</span> {{ a.common|join(', ') }}</small>{% endif %}</span></li>{% endfor %}</ul>
+  <section class="pr-card"><h2>점수 변화 <small class="muted">득점률</small></h2>
+    {% with label = kind, me_word = r.s.name %}{% include "_rate_chart.html" %}{% endwith %}
   </section>
   {% endif %}
 

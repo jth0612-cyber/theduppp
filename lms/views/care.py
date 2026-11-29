@@ -329,9 +329,12 @@ def parent_report(student_id, limit=6):
                     ORDER BY m.exam_date DESC, r.updated_at DESC LIMIT ?""", (student_id, limit))
     exams_out = []
     for r in rows:
-        rep = exams.student_report(r["mock_id"], student_id)
+        cs = exams.class_stats(r["mock_id"])
+        rep = exams.student_report(r["mock_id"], student_id, cs)
         if not rep:
             continue
+        import analysis
+        cuts = analysis.grade_cuts([x["score"] for x in cs["rows"]]) if rep["mock"].get("kind") == "모의고사" else []
         _, _, marks = paper_of(r["mock_id"], student_id)
         whys = []
         # 문항별 오답 사유: 이 학생이 오답 체크에서 고른 것, 이 문항을 틀린 다른 수강생들이 많이 고른 것(최대 3개)
@@ -352,12 +355,14 @@ def parent_report(student_id, limit=6):
             text = k.get("memo") or re.sub(r"^\d+번은 (?:\S+ )*?오류(?:입니다|로,)\s*\(?", "", a["analysis"] or "").rstrip(").")
             whys.append({"no": a["no"], "type": a["type"], "text": "" if text == f"{a['no']}번" or text.endswith("분류한 문항입니다") else text,
                          "unit": a.get("unit") or "", "mine": a.get("mine") or "", "key": a.get("key") or "",
-                         "picked": mine_why.get(a["no"], []),
+                         "picked": mine_why.get(a["no"], []), "rate": a.get("rate_all"),
                          "common": [short[x] for x, _ in others.get(a["no"], Counter()).most_common(3)]})
         full = rep["mock"]["full_score"]
         exams_out.append({"mock_id": r["mock_id"], "title": exams.exam_title(rep["mock"]), "kind": rep["mock"].get("kind") or "", "score": rep["r"]["score"], "full": full, "avg": rep["st"]["avg"],
                           "date": rep["mock"]["exam_date"], "rate": round(100 * rep["r"]["score"] / full) if full else None,
-                          "n_wrong": len(rep["wrong"]), "wrong_nos": list(rep["wrong"]), "n": rep["mock"]["n_items"], "whys": whys})
+                          "n_wrong": len(rep["wrong"]), "wrong_nos": list(rep["wrong"]), "n": rep["mock"]["n_items"], "whys": whys,
+                          "all_avg": rep["all"]["avg"], "cuts": [c["raw"] for c in cuts[:3]],
+                          "grade": analysis.grade_for(rep["r"]["score"], cuts)})
     last = exams_out[0] if exams_out else None
     prev = next((e for e in exams_out[1:] if e["kind"] == last["kind"]), None) if last else None   # 같은 종류끼리 비교
     delta = (last["rate"] - prev["rate"]) if last and prev and last["rate"] is not None and prev["rate"] is not None else None
@@ -377,8 +382,18 @@ def parent_report(student_id, limit=6):
     if weak:
         low = [u["unit"] for u in units[:6] if u["pct"] == weak["unit"]["pct"]] or [weak["unit"]["unit"]]   # 아래 막대에 보이는 단원 중 같은 값은 모두
         lines.append(f"최근 시험에서 가장 많이 틀린 단원: {', '.join(low)} ({num_fmt(weak['unit']['total'])}점 중 {num_fmt(weak['unit']['got'])}점)")
+    # 이번 주차 상세 피드백: 가장 최근 시험과 같은 주차(진도 일정표)에 본 시험들
+    # 주차별 상세 피드백: 같은 주차(진도 일정표)에 본 시험끼리 묶는다. 최근 주차가 먼저, 주차 안에서는 복습 테스트가 먼저
+    weeks = {}
+    for e in exams_out:
+        no = exams.week_tests(e["mock_id"], student_id)[0]
+        w = weeks.setdefault(str(no) if no else f"m{e['mock_id']}", {"no": no, "name": f"{no}주차" if no else e["title"], "exams": []})
+        w["exams"].append(e)
+    for key, w in weeks.items():
+        w["key"] = key
+        w["exams"].sort(key=lambda e: e["kind"] != "복습 테스트")
     return {"s": s, "exams": exams_out, "last": last, "delta": delta, "comment": comment, "units": units[:6], "weak": weak,
-            "att": att, "lines": lines}
+            "att": att, "lines": lines, "weeks": list(weeks.values())}
 
 
 def num_fmt(x):
@@ -440,7 +455,8 @@ def parent_page(token):
     kv = kind_view(rep["exams"], kind)
     kv["lines"] += [ln for ln in rep["lines"] if ln.startswith("최근 시험에서")]      # 요약도 그 종류만 (약한 단원 줄은 공통)
     counts = {k: sum(1 for e in rep["exams"] if e["kind"] == k) for k in analysis.KIND_KEYS.values()}
-    resp = make_response(render_template("care/parent.html", r=rep, k=kv, kind=kind, kind_counts=counts, token=token, chart=kv["chart"], fmt=num_fmt))
+    week = next((w for w in rep["weeks"] if w["key"] == request.args.get("w")), rep["weeks"][0] if rep["weeks"] else None)
+    resp = make_response(render_template("care/parent.html", r=rep, k=kv, week=week, kind=kind, kind_counts=counts, token=token, chart=kv["chart"], fmt=num_fmt))
     # 로그인 없는 화면이라 app.py 의 no-store 가 붙지 않는다. 성적·출결이 브라우저·프록시에 남지 않게 한다
     resp.headers["Cache-Control"] = "no-store"
     return resp

@@ -108,7 +108,7 @@ class StudyTest(unittest.TestCase):
             self.assertIn("확신 없이 맞힘", page); self.assertIn("3, 4번", page); self.assertIn("찍어서 맞힘", page)
         page = self.parent_page(1)
         self.assertNotIn("맞힘", page)
-        self.assertIn("학생이 선택한 오답 사유</span> 조건 독해, 계산 실수", page)
+        self.assertIn('<span class="pr-chip">조건 독해</span><span class="pr-chip">계산 실수</span>', page)
         r = s.post(f"/s/wrong/{mid}", data={"auto": "1", "r25": "calc"})                               # 문항을 넘길 때의 자동 저장
         self.assertEqual(r.status_code, 204)
         self.assertEqual(self.q("SELECT reasons FROM wrong_notes WHERE item_no = 25", one=True)["reasons"], "calc")

@@ -2955,3 +2955,24 @@ td.nowrap { white-space: nowrap; }
 #mc-game[data-game^="vocab"] .mc-question .mc-main { font-size: 24px; letter-spacing: 0; }
 
 .report-grade .basis { margin-top: 4px; font-size: 11.5px; }
+
+/* 학부모 리포트: 주차 상세 피드백 */
+.pr-sec { font-size: 17px; margin: 22px 2px 10px; }
+.pr-sub { font-size: 13px; color: var(--muted); font-weight: 600; margin: 18px 0 2px; }
+.pr-cuts { font-size: 13.5px !important; margin-top: 10px !important; font-variant-numeric: tabular-nums; }
+.pr-items { list-style: none; margin: 0; padding: 0; }
+.pr-items li { padding: 14px 0; border-bottom: 1px solid var(--rule); }
+.pr-items li:last-child { border-bottom: 0; padding-bottom: 0; }
+.pr-item-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 0 !important; }
+.pr-item-head .pr-no { font-size: 16px; } .pr-item-head span { font-weight: 600; } .pr-item-head small { margin-left: auto; }
+.pr-reasons { margin: 8px 0 0; display: grid; gap: 8px; }
+.pr-reasons dt { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.pr-reasons dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.pr-chip { font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 6px; background: var(--accent-soft); color: var(--accent-ink); }
+.pr-chip.other { background: none; border: 1px solid var(--edge); color: var(--ink); font-weight: 500; }
+.pr-chip.none { background: none; border: 1px dashed var(--edge); color: var(--muted); font-weight: 500; }
+.pr-tiles.two { grid-template-columns: 1fr 1fr; }
+.pr-weeks { margin: 0 0 4px; }
+.pr-fold { margin-top: 14px; border-top: 1px solid var(--rule); }
+.pr-fold summary { padding: 12px 0 2px; font-size: 14px; font-weight: 600; color: var(--accent-ink); cursor: pointer; }
+.pr-fold[open] summary { margin-bottom: 2px; }
