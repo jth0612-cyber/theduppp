@@ -2,5 +2,5 @@
 <nav class="tabs exam-tabs" aria-label="시험">
   <a href="{{ url_for('books.analysis_home') }}" class="{{ 'is-on' if exam_tab == 'round' }}"{% if exam_tab == 'round' %} aria-current="page"{% endif %}>회차별</a>
   <a href="{{ url_for('study.wrong_notes') }}" class="{{ 'is-on' if exam_tab == 'wrong' }}"{% if exam_tab == 'wrong' %} aria-current="page"{% endif %}>오답 기록</a>
-  <a href="{{ url_for('student.scores') }}" class="{{ 'is-on' if exam_tab == 'trend' }}"{% if exam_tab == 'trend' %} aria-current="page"{% endif %}>추이</a>
+  <a href="{{ url_for('student.scores') }}" class="{{ 'is-on' if exam_tab == 'trend' }}"{% if exam_tab == 'trend' %} aria-current="page"{% endif %}>성적 변화</a>
 </nav>

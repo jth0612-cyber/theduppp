@@ -24,7 +24,12 @@
 </div>
 <div class="work-do">
 {% with ref_photos=true, msgs=msgs, action=url_for('feedback.t_detail', tid=t.id), me_staff=true, body_label='답변',
-        placeholder='', submit_label=('답변 보내기' if t.status == 'done' else ('보내고 다음' if has_next else '보내고 마치기')) %}{% include "_feedback_thread.html" %}{% endwith %}
+        placeholder='', submit_label='등록' %}{% include "_feedback_thread.html" %}{% endwith %}
+      <nav class="queue-nav" aria-label="대기 피드백">
+        {% if prev_id %}<a class="btn" href="{{ url_for('feedback.t_detail', tid=prev_id) }}">이전</a>{% else %}<span class="btn is-off" aria-disabled="true">이전</span>{% endif %}
+        {% if next_id %}<a class="btn" href="{{ url_for('feedback.t_detail', tid=next_id) }}">다음</a>{% else %}<span class="btn is-off" aria-disabled="true">다음</span>{% endif %}
+        <a class="btn" href="{{ url_for('feedback.t_list') }}">닫기</a>
+      </nav>
 </div>
 </div>
 {% endblock %}

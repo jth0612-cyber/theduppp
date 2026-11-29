@@ -109,7 +109,7 @@ def create_app(test_config=None):
     app.jinja_env.globals["role_caption"] = role_caption
 
     def site_contact():
-        # instance/.env 에서 읽는다. 비어 있으면 문의 버튼은 질답 게시판(행정문의)으로 연결된다
+        # instance/.env 에서 읽는다. 비어 있으면 문의 버튼은 Q&A 게시판(행정문의)으로 연결된다
         url = os.environ.get("KAKAO_CHANNEL_URL", "").strip()
         # 오픈채팅: 로그인 못 하는 학생(비밀번호 분실)의 문의 창구. 카카오 오픈채팅 주소만 받는다
         oc = os.environ.get("KAKAO_OPENCHAT_URL", "").strip()

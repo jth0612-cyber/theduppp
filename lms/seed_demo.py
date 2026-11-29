@@ -728,7 +728,7 @@ for name, c in cls.items():
     ok(f"개강 공지 {name}", T.post(f"/t/classes/{c['id']}/notices", data={
         "tag": "공지", "pinned": "1", "title": "SEASON 1 개강 안내",
         "body": "교재: FRAMING 개념서 · Release Point 문제편 및 해설편 · LOGIC BUILD 필기노트, 정태혁 모의고사\n"
-                "질문: 질문 게시판에 [교재-페이지-번호] 형식으로 / 행정: 질문 게시판 행정문의"}))
+                "질문: Q&A 게시판에 [교재-페이지-번호] 형식으로 / 행정: Q&A 게시판 행정문의"}))
     at("notices", last_id("notices"), created_at=ts(sess(c, 1) - timedelta(days=2), 21))
 for name, p in P.items():
     for wd, s_, e_, *_ in p["c"]["slots"]:

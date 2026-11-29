@@ -627,6 +627,12 @@ CREATE TABLE IF NOT EXISTS cairns (
     fell_at     TEXT,
     PRIMARY KEY (user_id, place)
 );
+-- 학생이 접속한 날 (연속 접속 일수용). 하루에 한 줄
+CREATE TABLE IF NOT EXISTS visit_days (
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    day         TEXT NOT NULL,
+    PRIMARY KEY (user_id, day)
+);
 -- 내 공부 화면에서 직접 재는 공부 시간. 돌고 있는 타이머는 학생마다 하나, 끝내면 timer_logs 에 초 단위로 남긴다.
 -- (소도시 명상 집중 기록 focus_logs 와 섞지 않는다: 장소별 순위와 명상 현황에 들어가면 안 된다)
 CREATE TABLE IF NOT EXISTS study_timers (
@@ -715,7 +721,7 @@ CREATE TABLE IF NOT EXISTS question_views (
     PRIMARY KEY (question_id, user_id, day)
 );
 CREATE INDEX IF NOT EXISTS idx_question_views_day ON question_views(day);
--- 질답 게시판 신고: 학생이 다른 학생의 글을 신고한다. 조교와 선생님이 보고 숨기거나(hidden) 문제 없음(dismissed)으로 닫는다
+-- Q&A 게시판 신고: 학생이 다른 학생의 글을 신고한다. 조교와 선생님이 보고 숨기거나(hidden) 문제 없음(dismissed)으로 닫는다
 CREATE TABLE IF NOT EXISTS question_reports (
     question_id INTEGER NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
     student_id  INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
@@ -724,7 +730,7 @@ CREATE TABLE IF NOT EXISTS question_reports (
     created_at  TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
     PRIMARY KEY (question_id, student_id)
 );
--- 질답 게시판 차단: 차단한 학생의 글은 내 화면에 나오지 않는다
+-- Q&A 게시판 차단: 차단한 학생의 글은 내 화면에 나오지 않는다
 CREATE TABLE IF NOT EXISTS question_blocks (
     student_id  INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
     blocked_id  INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
@@ -739,7 +745,7 @@ CREATE TABLE IF NOT EXISTS room_reports (
     created_at  TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
     PRIMARY KEY (kind, item_id, user_id)
 );
--- 질답 게시판 스크랩: 다시 보고 싶은 질문을 모아 둔다 (본인만 본다)
+-- Q&A 게시판 스크랩: 다시 보고 싶은 질문을 모아 둔다 (본인만 본다)
 CREATE TABLE IF NOT EXISTS question_scraps (
     user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     question_id INTEGER NOT NULL REFERENCES questions(id) ON DELETE CASCADE,

@@ -152,13 +152,13 @@ def t_paper(pid):
         notify_student(p["student_id"], "복습 테스트 첨삭 완료", exams.exam_title(rep["mock"]),
                        url_for("books.analysis_home", mock=p["mock_id"]) + "#paper")
         flash(f"{p['name']} 학생 복습 테스트 첨삭을 저장했어요.", "ok")
-        nxt = query("SELECT id FROM exam_papers WHERE status = 'submitted' AND id != ? ORDER BY submitted_at LIMIT 1", (pid,), one=True)
-        return redirect(url_for("care.t_paper", pid=nxt["id"]) if nxt else url_for("care.t_papers"))
+        return redirect(url_for("care.t_paper", pid=pid))        # 등록은 등록만. 이전, 다음, 닫기는 따로 누른다
     _, files, marks = paper_of(p["mock_id"], p["student_id"])
     fb = query("""SELECT t.id, t.status FROM feedback_threads t JOIN users u ON u.id = t.user_id
                   WHERE t.mock_id = ? AND u.student_id = ?""", (p["mock_id"], p["student_id"]), one=True)
-    has_next = query("SELECT 1 FROM exam_papers WHERE status = 'submitted' AND id != ? LIMIT 1", (pid,), one=True) is not None
-    return render_template("care/t_paper.html", has_next=has_next, fb=fb, p=p, rep=rep, files=files, marks=marks, err_types=ERR_TYPES,
+    from views.teacher import queue_around
+    prev_id, next_id = queue_around([r["id"] for r in query("SELECT id FROM exam_papers WHERE status = 'submitted' ORDER BY submitted_at, id")], pid)
+    return render_template("care/t_paper.html", prev_id=prev_id, next_id=next_id, fb=fb, p=p, rep=rep, files=files, marks=marks, err_types=ERR_TYPES,
                            title=exams.exam_title(rep["mock"]), reviewer=_staff_name(p["reviewed_by"]), pct1=exams.pct1)
 
 

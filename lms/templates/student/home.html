@@ -3,7 +3,7 @@
 {% block content %}
 <header class="ed-head ed-head-split home-head">
   <div>
-    <h1>{{ me.name }}님</h1>
+    <h1>{{ me.name }} 학생</h1>
     <p class="ed-lede">{{ me.class_name }}<span class="sep" aria-hidden="true"></span>{{ g.user.nickname }}</p>
   </div>
   <a class="btn" href="{{ url_for('student.questions', ask=1) }}#ask">질문 작성</a>

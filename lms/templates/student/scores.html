@@ -3,7 +3,7 @@
 {% block title %}내 성적 | 정태혁 통합과학 lab{% endblock %}
 {% block content %}
 {% set exam_tab = 'trend' %}{% include "student/_exam_tabs.html" %}
-<div class="page-head"><h1>추이</h1><a class="btn" href="{{ url_for('study.s_report') }}">리포트 인쇄</a></div>
+<div class="page-head"><h1>성적 변화</h1><a class="btn" href="{{ url_for('study.s_report') }}">리포트 인쇄</a></div>
 {% if not code %}{% include "sys/_link_box.html" %}{% endif %}
 
 {% if sys_scores %}
@@ -20,7 +20,7 @@
       </div>
       <div class="ss-num">
         <span class="ss-score"><b>{{ fmt(r.score) }}</b>{% if r.full %}<small> / {{ fmt(r.full) }}</small>{% endif %}</span>
-        {% if r.avg is not none %}<span class="small muted">반 평균 {{ fmt(r.avg) }}{% if r.vs is not none %}<span class="sep" aria-hidden="true"></span><span class="{{ 'ss-up' if r.vs > 0 else 'ss-down' if r.vs < 0 else '' }}">{{ '+' if r.vs > 0 }}{{ fmt(r.vs) }}</span>{% endif %}</span>{% endif %}
+        {% if r.avg is not none %}<span class="small muted">반 평균 {{ fmt(r.avg) }}</span>{% endif %}
       </div>
       {% if r.pct is not none %}<span class="ss-bar" aria-hidden="true"><i class="pg-fill w-{{ ((r.pct // 10) * 10)|int }}"></i>{% if r.avg_pct is not none %}<em class="ss-avg w-{{ ((r.avg_pct // 10) * 10)|int }}"></em>{% endif %}</span>{% endif %}
     </li>

@@ -1,5 +1,5 @@
 """교재 분석실.
-학생: 분석실(가채점 입력, 예상 등급컷, 점수 분포, 문항별 오답률, 선지별 선택 비율).
+학생: 분석실(가채점 입력, 추정 등급컷, 점수 분포, 문항별 오답률, 선지별 선택 비율).
 강사: 교재·회차(정답·배점) 관리, 회차별 통계 보기.
 정답과 배점은 서버에만 있고, 학생 화면에는 채점 결과와 통계만 나간다."""
 import csv
@@ -280,15 +280,18 @@ MOCK_FIELDS = ("round_no", "title", "n_items", "full_score", "answer_key", "high
 @bp.route("/t/books/<int:bid>/mocks", methods=["POST"])
 @staff_required
 def add_mock(bid):
-    _book_or_404(bid)
+    book = _book_or_404(bid)
+    quiz = book["kind"] == "복습 테스트"                        # 복습 테스트는 문항당 1점 고정 (2026-11-30 운영자 결정)
     try:
         round_no = int(request.form.get("round_no", ""))
         n_items = int(request.form.get("n_items", analysis.DEFAULT_ITEMS))
-        full = float(request.form.get("full_score", analysis.DEFAULT_FULL))
+        full = float(n_items) if quiz else float(request.form.get("full_score", analysis.DEFAULT_FULL))
         if not (1 <= n_items <= 60 and 0 < full <= 200 and round_no >= 1):
             raise ValueError("문항 수(1~60), 만점(0~200), 회차(1 이상)를 확인해 주세요.")
         key = analysis.parse_key(request.form.get("answer_key"), n_items)
-        if request.form.get("points", "").strip():
+        if quiz:
+            points = analysis.parse_points(",".join(["1"] * n_items), n_items, full)
+        elif request.form.get("points", "").strip():
             points = analysis.parse_points(request.form.get("points"), n_items, full)
         elif request.form.get("high_items", "").strip() or request.form.get("low_items", "").strip():
             points = analysis.points_from_levels(request.form.get("high_items"), request.form.get("low_items"),
@@ -539,17 +542,28 @@ def mock_sms(mid):
         return dict(head(r), text=text, bytes=exams.sms_bytes(text))
 
     if request.args.get("csv"):
+        # 엑셀 한 파일: '전체' 시트와 반마다 한 시트 (2026-11-30 운영자 결정)
         out = [full(r) for r in cs["rows"]]
-        buf = io.StringIO()
-        w = csv.writer(buf)
-        w.writerow(["반", "이름", "학부모연락처", "상태", "문자"])
+        from openpyxl import Workbook
         from views.teacher import _csv_cell
-        for x in out:
-            w.writerow(map(_csv_cell, [x["r"]["cls"], x["r"]["name"], x["phone"], x["state"] or "발송 가능", x["text"]]))
+        wb = Workbook(); head_row = ["반", "이름", "학부모연락처", "상태", "문자"]
+
+        def fill(ws, rows):
+            ws.append(head_row)
+            for x in rows:
+                ws.append([_csv_cell(v) for v in (x["r"]["cls"], x["r"]["name"], x["phone"], x["state"] or "발송 가능", x["text"])])
+            for col, wd in zip("ABCDE", (16, 10, 16, 12, 80)):
+                ws.column_dimensions[col].width = wd
+
+        ws = wb.active; ws.title = "전체"; fill(ws, out)
+        for cls_name in sorted({x["r"]["cls"] for x in out}):
+            safe = "".join(ch for ch in cls_name if ch not in "[]:*?/" + chr(92))[:31] or "반"
+            fill(wb.create_sheet(safe), [x for x in out if x["r"]["cls"] == cls_name])
+        buf = io.BytesIO(); wb.save(buf)
         audit("sms_csv", f"mock:{mid}")
         from urllib.parse import quote
-        return Response("\ufeff" + buf.getvalue(), mimetype="text/csv",
-                        headers={"Content-Disposition": f"attachment; filename=sms.csv; filename*=UTF-8''{quote('문자_' + exams.exam_title(m) + '.csv')}"})
+        return Response(buf.getvalue(), mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        headers={"Content-Disposition": f"attachment; filename=sms.xlsx; filename*=UTF-8''{quote('문자_' + exams.exam_title(m) + '.xlsx')}"})
     # 화면: 학생을 찾아 한 명씩 연다. 예전에는 전원의 문자를 한 화면에 펼쳐 179명이면 높이가 27만 px 이었다.
     word, cls = request.args.get("q", "").strip()[:20], request.args.get("cls", "")
     rows = [r for r in cs["rows"] if (not cls or r["cls"] == cls)

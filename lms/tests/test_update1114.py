@@ -58,7 +58,7 @@ class Update1114(unittest.TestCase):
         self.assertEqual(tasks.status_code, 200); self.assertNotIn('type="file"', tasks.data.decode())
         self.assertEqual(self.t.get("/t/tasks").status_code, 404)
         home = self.s.get("/s/").data.decode()
-        self.assertIn("공지", home); self.assertIn("질답 게시판", home)
+        self.assertIn("공지", home); self.assertIn("Q&amp;A 게시판", home)
         self.assertNotIn("교재 구매", home)                                   # 구매 링크가 하나도 없으면 메뉴에서 숨긴다
         with self.app.app_context():
             execute("INSERT INTO settings (key, value) VALUES ('buy_concept', 'https://example.com/buy')")
@@ -126,7 +126,7 @@ class Update1114(unittest.TestCase):
             execute("INSERT INTO users (role, username, password_hash, student_id) VALUES ('student', 'other', ?, NULL)", (hash_password("Other!2026xx"),))
         page = self.s.get(f"/s/analysis?mock={mid}").data.decode()
         self.assertIn('aria-label="시험"', page); self.assertIn("Full 모의고사 피드백", page)
-        for u, tab in (("/s/analysis", "회차별"), ("/s/wrong", "오답 기록"), ("/s/scores", "추이")):       # 시험 하나 안의 세 탭
+        for u, tab in (("/s/analysis", "회차별"), ("/s/wrong", "오답 기록"), ("/s/scores", "성적 변화")):       # 시험 하나 안의 세 탭
             p2 = self.s.get(u).data.decode()
             self.assertIn('aria-label="시험"', p2); self.assertRegex(p2, r'class="is-on" aria-current="page">' + tab)
         self.assertLess(page.index('id="h-report"'), page.index('id="h-omr"'))                              # 점수가 답안표보다 먼저
@@ -226,7 +226,7 @@ class Update1114(unittest.TestCase):
         self.assertIn("월별 질문 답변 수", page); self.assertIn("최조교", page)
         csv_ = self.t.get("/t/staff/answers.csv").data.decode("utf-8-sig")
         self.assertIn("최조교,ta2,1,2,3", csv_)
-        self.assertIn(">Main<", self.t.get(f"/t/questions/{q1}").data.decode())
+        self.assertIn(">첫 답변<", self.t.get(f"/t/questions/{q1}").data.decode())
         self.assertNotEqual(ta.get("/t/staff/answers.csv").status_code, 200)        # 조교는 못 봄
 
     def test_consult_pick_ta_and_count_per_case(self):

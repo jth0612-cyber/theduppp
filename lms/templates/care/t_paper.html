@@ -23,7 +23,12 @@
     {% else %}<p class="muted">틀린 문항이 없어요.</p>{% endif %}
     <div class="field mt"><label for="rv-comment">코멘트</label><textarea id="rv-comment" name="comment" rows="3" maxlength="1500" placeholder="학생 화면과 학부모 리포트에 보여요">{{ p.comment }}</textarea></div>
     {% if p.status != 'done' and rep.wrongs %}<p class="small muted">'자동 분류'는 수정하지 않으면 그대로 학생에게 보여요. 보내면 학생에게 알림이 가요.</p>{% endif %}
-    <button class="btn primary">{{ '저장' if p.status == 'done' else ('보내고 다음' if has_next else '보내고 마치기') }}</button>
+    <button class="btn primary">{{ '저장' if p.status == 'done' else '등록' }}</button>
+    <nav class="queue-nav" aria-label="대기 첨삭">
+      {% if prev_id %}<a class="btn" href="{{ url_for('care.t_paper', pid=prev_id) }}">이전</a>{% else %}<span class="btn is-off" aria-disabled="true">이전</span>{% endif %}
+      {% if next_id %}<a class="btn" href="{{ url_for('care.t_paper', pid=next_id) }}">다음</a>{% else %}<span class="btn is-off" aria-disabled="true">다음</span>{% endif %}
+      <a class="btn" href="{{ url_for('care.t_papers') }}">닫기</a>
+    </nav>
   </form>
 </div>
 {% endblock %}

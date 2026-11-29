@@ -94,7 +94,7 @@ class LinkTest(unittest.TestCase):
         s = self.signup("k7qm-3xpa")                         # 하이픈·소문자도 같은 코드
         page = s.get("/s/scores").data.decode()
         self.assertIn("S1 6주차 주간테스트", page)
-        self.assertIn("+7.8", page)                          # 평균 대비: 44 − 36.2
+        self.assertIn("반 평균 36.2", page); self.assertNotIn("+7.8", page)   # 반 평균만 보이고 평균 대비 숫자는 없다
         self.assertNotIn("1,2,3", page)                      # 다른 학생의 틀린 문항
         wrong = s.get("/s/wrong").data.decode()
         self.assertIn("그래프 축을 거꾸로", wrong)
@@ -124,7 +124,7 @@ class LinkTest(unittest.TestCase):
         s.post("/login", data={"username": "young", "password": "Young!2026xx"})
         self.assertIn("학생코드 연결", s.get("/s/scores").data.decode())
         s.post("/s/link", data={"code": "ABCD-EFGH"})
-        self.assertIn("-6.2", s.get("/s/scores").data.decode())
+        page = s.get("/s/scores").data.decode(); self.assertIn("반 평균", page); self.assertNotIn("-6.2", page)
         # 이미 쓰인 코드로는 다른 사람이 연결할 수 없다
         other = self.signup("ABCD-EFGH", no="thief01")
         self.assertNotIn("-6.2", other.get("/s/scores").data.decode())

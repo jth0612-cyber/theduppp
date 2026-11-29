@@ -247,7 +247,7 @@ class Care(unittest.TestCase):
             p = query("SELECT * FROM exam_papers", one=True)
             fid = query("SELECT file_id FROM exam_paper_files", one=True)["file_id"]
         self.assertEqual(p["status"], "submitted")
-        self.assertIn("검사 중", self.c1.get(f"/s/analysis?mock={mid}").data.decode())
+        self.assertIn("첨삭 대기", self.c1.get(f"/s/analysis?mock={mid}").data.decode())
         self.assertNotEqual(self.c2.get(f"/s/file/{fid}").status_code, 200)
         page = self.ta.get(f"/t/papers/{p['id']}").data.decode()
         self.assertIn("4번 풀이 봐 주세요", page); self.assertIn('name="r3"', page); self.assertNotIn('name="r1"', page)  # 틀린 문항만

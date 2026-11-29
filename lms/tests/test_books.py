@@ -356,13 +356,13 @@ class BooksTest(unittest.TestCase):
         with self.app.app_context():
             self.assertEqual(query("SELECT views FROM notices WHERE id = ?", (nid,), one=True)["views"], 3)
             self.assertEqual(query("SELECT COUNT(*) AS c FROM notice_likes", one=True)["c"], 1)
-        s2.post(f"/s/notices/{nid}/like")                                           # 다시 누르면 취소
+        s2.post(f"/s/notices/{nid}/like")                                           # 확인은 한 번 누르면 끝 (다시 눌러도 취소되지 않는다)
         with self.app.app_context():
-            self.assertEqual(query("SELECT COUNT(*) AS c FROM notice_likes", one=True)["c"], 0)
+            self.assertEqual(query("SELECT COUNT(*) AS c FROM notice_likes", one=True)["c"], 1)
         # 로그인 전 첫 화면은 공개, 공지는 로그인 필요
         anon = self.app.test_client()
         home = anon.get("/").data.decode()
-        self.assertIn("질문 게시판", home)
+        self.assertIn("Q&amp;A 게시판", home)
         self.assertNotIn("온라인", home)
         self.assertEqual(anon.get("/s/notices").status_code, 302)
 

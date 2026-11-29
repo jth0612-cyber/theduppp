@@ -484,7 +484,7 @@ def _issue_account(student):
     else:
         if query("SELECT 1 FROM users WHERE username = ?", (student["student_no"],), one=True):
             raise ValueError(f"아이디 {student['student_no']} 가 이미 사용 중이에요.")
-        # 닉네임은 가입 시 자동으로 정해진다 (질답 게시판에서 실명 대신 표시)
+        # 닉네임은 가입 시 자동으로 정해진다 (Q&A 게시판에서 실명 대신 표시)
         execute("""INSERT INTO users (role, username, nickname, password_hash, student_id, must_change_pw)
                    VALUES ('student', ?, ?, ?, ?, 1)""",
                 (student["student_no"], generate_nickname(nickname_taken), hash_password(temp), student["id"]))
@@ -638,16 +638,14 @@ def _question_detail(qid):
                     (qid, g.user["id"], body))
             execute("UPDATE questions SET status = 'answered' WHERE id = ?", (qid,))
             audit("question_answer", f"question:{qid}")
-            flash("답변을 보냈어요.", "ok")
+            flash("답변을 등록했어요.", "ok")
             from views.pwa import notify_student
             notify_student(q["sid"], "질문에 답변이 달렸어요", q["title"], url_for("student.question_detail", qid=qid))
-            if q["status"] == "answered":                          # 끝난 질문에 덧붙인 답변은 그 자리에
-                return redirect(url_for("teacher.question_detail", qid=qid))
-            nxt = _next_open(qid)
-            return redirect(url_for("teacher.question_detail", qid=nxt["id"]) if nxt else url_for("teacher.questions"))
+            return redirect(url_for("teacher.question_detail", qid=qid))   # 등록은 등록만. 이전, 다음, 닫기는 따로 누른다
     reports = query("""SELECT r.reason, r.state, r.created_at, s.name FROM question_reports r JOIN students s ON s.id = r.student_id
                        WHERE r.question_id = ? ORDER BY r.created_at""", (qid,))
-    return render_template("teacher/question_detail.html", q=q, thread=question_thread(qid), has_next=_next_open(qid) is not None, reports=reports)
+    prev_id, next_id = queue_around(_open_ids(), qid)
+    return render_template("teacher/question_detail.html", q=q, thread=question_thread(qid), prev_id=prev_id, next_id=next_id, reports=reports)
 
 
 @bp.route("/questions/<int:qid>/moderate", methods=["POST"])
@@ -672,11 +670,55 @@ def question_moderate(qid):
     return redirect(url_for("teacher.question_detail", qid=qid))
 
 
-def _next_open(qid):
-    """이 질문 다음에 답할 대기 질문 (다른 조교를 지정한 학습상담은 건너뛴다)."""
-    return query("""SELECT id FROM questions WHERE status = 'open' AND id != ? AND NOT (? = 'assistant' AND qtype = '학습상담'
-                    AND assignee_id IS NOT NULL AND assignee_id != ?) ORDER BY created_at LIMIT 1""",
-                 (qid, g.user["role"], g.user["id"]), one=True)
+def queue_around(ids, cur):
+    """대기 줄(ids, 오래된 것부터)에서 지금 글의 이전과 다음. 지금 글이 줄에 없으면(이미 끝난 글) 다음은 줄의 첫 글."""
+    if cur in ids:
+        i = ids.index(cur)
+        return (ids[i - 1] if i > 0 else None), (ids[i + 1] if i + 1 < len(ids) else None)
+    return None, (ids[0] if ids else None)
+
+
+def _open_ids():
+    """답할 대기 질문의 줄 (다른 조교를 지정한 학습상담은 건너뛴다)."""
+    return [r["id"] for r in query("""SELECT id FROM questions WHERE status = 'open' AND NOT (? = 'assistant' AND qtype = '학습상담'
+                    AND assignee_id IS NOT NULL AND assignee_id != ?) ORDER BY created_at, id""", (g.user["role"], g.user["id"]))]
+
+
+def _answer_mine_or_404(aid):
+    """수정하거나 삭제할 답변. 강사는 모든 답변, 조교는 자기가 쓴 답변만 (2026-11-30 운영자 결정: 조교도 수정과 삭제)."""
+    a = query("SELECT * FROM answers WHERE id = ?", (aid,), one=True)
+    if a is None:
+        abort(404)
+    if g.user["role"] != "teacher" and a["author_id"] != g.user["id"]:
+        abort(403)
+    return a
+
+
+@bp.route("/answers/<int:aid>/edit", methods=["POST"])
+@staff_required
+def answer_edit(aid):
+    a = _answer_mine_or_404(aid)
+    try:
+        body = _text("body", 5000)
+    except ValueError as e:
+        flash(str(e), "error")
+    else:
+        execute("UPDATE answers SET body = ? WHERE id = ?", (body, aid))
+        audit("answer_edit", f"answer:{aid}")
+        flash("답변을 수정했어요.", "ok")
+    return redirect(url_for("teacher.question_detail", qid=a["question_id"]))
+
+
+@bp.route("/answers/<int:aid>/delete", methods=["POST"])
+@staff_required
+def answer_delete(aid):
+    a = _answer_mine_or_404(aid)
+    execute("DELETE FROM answers WHERE id = ?", (aid,))
+    if not query("SELECT 1 FROM answers WHERE question_id = ?", (a["question_id"],), one=True):   # 답변이 하나도 안 남으면 다시 대기
+        execute("UPDATE questions SET status = 'open' WHERE id = ?", (a["question_id"],))
+    audit("answer_delete", f"answer:{aid}")
+    flash("답변을 삭제했어요.", "ok")
+    return redirect(url_for("teacher.question_detail", qid=a["question_id"]))
 
 
 @bp.route("/questions/<int:qid>/reopen", methods=["POST"])
@@ -871,7 +913,7 @@ def staff_answers_csv():
     cons = consult.consult_counts(month)
     from views.care import paper_review_counts
     hw = paper_review_counts(month)
-    w.writerow(["월", "조교", "아이디", "Main 답변", "부가 답변", "질문 답변 합계", "학습상담(건)", "복습 테스트 첨삭(건)"])
+    w.writerow(["월", "조교", "아이디", "첫 답변", "추가 답변", "질문 답변 합계", "학습상담(건)", "복습 테스트 첨삭(건)"])
     for a in query("SELECT * FROM users WHERE role = 'assistant' ORDER BY display_name"):
         c = counts.get(a["id"], {"main": 0, "extra": 0})
         w.writerow(map(_csv_cell, [month, a["display_name"], a["username"], c["main"], c["extra"], c["main"] + c["extra"], cons.get(a["id"], 0), hw.get(a["id"], 0)]))

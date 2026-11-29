@@ -283,8 +283,10 @@ class Upload(unittest.TestCase):
         self.assertIn("반 학생 50%가 같은 3번을 골라, 많은 학생이 보기 ㄴ에서 헷갈린 문항입니다.", text)
         page = self.ta.get(f"/t/mocks/{self.mid}/sms").data.decode()
         self.assertIn("학생00", page); self.assertIn("010-1234-5600", page)
-        csv = self.ta.get(f"/t/mocks/{self.mid}/sms?csv=1").data.decode("utf-8-sig")
-        self.assertIn("학부모연락처", csv)
+        from openpyxl import load_workbook                                # 문자 내려받기: 전체 시트와 반별 시트가 든 엑셀
+        wb = load_workbook(io.BytesIO(self.ta.get(f"/t/mocks/{self.mid}/sms?csv=1").data))
+        self.assertEqual(wb.sheetnames[0], "전체"); self.assertGreater(len(wb.sheetnames), 1)
+        self.assertIn("학부모연락처", [c.value for c in wb["전체"][1]])
         s = self.app.test_client(); s.post("/login", data={"username": "270000", "password": PW})
         page = s.get("/s/analysis").data.decode()
         self.assertIn("오답 분석", page); self.assertIn("자료 해석", page); self.assertIn("반 선택 비율", page)

@@ -272,3 +272,17 @@ td.dist::before { word-spacing: normal; }
 @media (max-width: 720px) { .rs-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rs-sum > div:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 @media print { .rs-sum > div { box-shadow: none; border: 1px solid #ccc; } }
 .learn-facts dd small { font-size: 12.5px; font-weight: 500; color: var(--muted); margin-left: 2px; }
+
+/* ---- 확인 목록의 답 ---- */
+/* 답변 화면의 버튼: 등록(등록만) 아래에 이전, 다음, 닫기 */
+.queue-nav { display: flex; gap: 8px; margin-top: 12px; }
+.queue-nav .btn { flex: 1 1 0; min-height: 44px; justify-content: center; }
+.btn.is-off { opacity: .4; pointer-events: none; }
+.answer-acts { display: flex; gap: 10px; align-items: flex-start; margin-top: 8px; }
+.answer-acts details { flex: 1 1 auto; } .answer-acts details[open] summary { margin-bottom: 8px; }
+.static-val { display: flex; align-items: center; min-height: 48px; margin: 0; font-weight: 600; }
+/* 표의 글 정렬(app.js가 열마다 붙인다): 짧은 글의 열은 가운데, 긴 글의 열은 왼쪽. 폰의 줄 묶음에는 걸지 않는다 */
+@media (min-width: 721px) {
+  main table td.al-center.al-center.al-center.al-center { text-align: center !important; }
+  main table td.al-left.al-left.al-left.al-left { text-align: left !important; }
+}

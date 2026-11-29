@@ -52,7 +52,7 @@
   {% if k.lines %}<section class="pr-card"><h2>요약</h2>{% for l in k.lines %}<p>{{ l }}</p>{% endfor %}</section>{% endif %}
 
   {% if chart.pts|length > 1 %}
-  <section class="pr-card"><h2>점수 변화</h2>
+  <section class="pr-card"><h2>성적 변화</h2>
     {% with label = kind, me_word = r.s.name %}{% include "_rate_chart.html" %}{% endwith %}
   </section>
   {% endif %}

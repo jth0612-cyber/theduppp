@@ -1,17 +1,22 @@
 {% extends "base.html" %}
 {% from "_macros.html" import pagination, status_badge, qtype_badge %}
-{% block title %}질문답변 | 정태혁 통합과학 lab{% endblock %}
+{% block title %}Q&amp;A 게시판 | 정태혁 통합과학 lab{% endblock %}
 {% from "_macros.html" import help %}
 {% block content %}
 {% set inbox = 'q' %}{% include "teacher/_inbox_tabs.html" %}
-<header class="ed-head"><h1>질문답변</h1></header>
+<header class="ed-head"><h1>Q&amp;A 게시판</h1></header>
 <nav class="chip-links" aria-label="답변 상태">
-  <a href="{{ url_for('teacher.questions', status='open', qtype=qtype or None, unit=unit or None, q=word or None) }}" class="{{ 'active' if status == 'open' }}">답변 대기</a>
-  <a href="{{ url_for('teacher.questions', status='answered', qtype=qtype or None, unit=unit or None, q=word or None) }}" class="{{ 'active' if status == 'answered' }}">답변 완료</a>
+  <a href="{{ url_for('teacher.questions', status='open', qtype=qtype or None, unit=unit or None, q=word or None) }}" class="{{ 'active' if status == 'open' and not mine }}">답변 대기</a>
+  <a href="{{ url_for('teacher.questions', status='answered', qtype=qtype or None, unit=unit or None, q=word or None) }}" class="{{ 'active' if status == 'answered' and not mine }}">답변 완료</a>
   <a href="{{ url_for('teacher.questions', status='all', qtype=qtype or None, unit=unit or None, q=word or None) }}" class="{{ 'active' if status == 'all' and not mine and not faq }}">전체</a>
   <a href="{{ url_for('teacher.questions', status='all', faq=1) }}" class="{{ 'active' if faq }}">자주 묻는 질문</a>
   {% if g.user.role == 'assistant' %}<a href="{{ url_for('teacher.questions', status='all', mine=1) }}" class="{{ 'active' if mine }}">나를 지정한 상담</a>{% endif %}
 </nav>
+{% if mine %}{# 나를 지정한 상담: 답변 대기, 답변 완료, 전체를 다 고를 수 있게 (2026-11-30 운영자 결정) #}
+<nav class="chip-links" aria-label="나를 지정한 상담의 상태">
+  {% for st, label in (('open', '답변 대기'), ('answered', '답변 완료'), ('all', '전체')) %}<a href="{{ url_for('teacher.questions', status=st, mine=1) }}" class="{{ 'active' if status == st }}">{{ label }}</a>{% endfor %}
+</nav>
+{% endif %}
 <details class="filter-fold">
 <summary><b>필터</b><span>{{ qtype or '모든 유형' }}{% if qtype in ('', '학습질문') %}<span class="sep" aria-hidden="true"></span>{{ unit or '모든 단원' }}{% endif %}</span>{% set wait_n = waiting.values()|sum %}{% if wait_n and not qtype %}<em>대기 {{ wait_n }}</em>{% endif %}</summary>
 <p class="chip-links" aria-label="질문 유형">

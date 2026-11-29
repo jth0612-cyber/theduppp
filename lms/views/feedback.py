@@ -173,11 +173,8 @@ def t_detail(tid):
             execute("""UPDATE feedback_threads SET status = 'done', unread = 1, staff_id = ?, updated_at = datetime('now', 'localtime')
                        WHERE id = ?""", (g.user["id"], tid))
             audit("feedback_reply", f"feedback:{tid}")
-            flash("답변을 보냈어요.", "ok")
-            if was_done:                                          # 끝난 건에 덧붙인 답변은 그 자리에
-                return redirect(url_for("feedback.t_detail", tid=tid))
-            nxt = query("SELECT id FROM feedback_threads WHERE status = 'wait' AND id != ? ORDER BY updated_at LIMIT 1", (tid,), one=True)
-            return redirect(url_for("feedback.t_detail", tid=nxt["id"]) if nxt else url_for("feedback.t_list"))
+            flash("답변을 등록했어요.", "ok")
+            return redirect(url_for("feedback.t_detail", tid=tid))   # 등록은 등록만. 이전, 다음, 닫기는 따로 누른다
     entry = query("SELECT * FROM mock_entries WHERE mock_id = ? AND user_id = ?", (t["mock_id"], t["user_id"]), one=True)
     key, points = json.loads(t["answer_key"]), json.loads(t["points"])
     wrong = []
@@ -186,8 +183,9 @@ def t_detail(tid):
     # 같은 학생·같은 회차의 시험지 첨삭 (둘이 따로 쌓여 한쪽을 놓치지 않게)
     paper = query("""SELECT p.id, p.status FROM exam_papers p JOIN users u ON u.student_id = p.student_id
                      WHERE p.mock_id = ? AND u.id = ?""", (t["mock_id"], t["user_id"]), one=True)
-    has_next = query("SELECT 1 FROM feedback_threads WHERE status = 'wait' AND id != ? LIMIT 1", (tid,), one=True) is not None
-    return render_template("teacher/feedback_detail.html", has_next=has_next, paper=paper, t=t, msgs=messages(tid), entry=entry, wrong=wrong,
+    from views.teacher import queue_around
+    prev_id, next_id = queue_around([r["id"] for r in query("SELECT id FROM feedback_threads WHERE status = 'wait' ORDER BY updated_at, id")], tid)
+    return render_template("teacher/feedback_detail.html", prev_id=prev_id, next_id=next_id, paper=paper, t=t, msgs=messages(tid), entry=entry, wrong=wrong,
                            points=points, key=key, fmt=analysis._fmt)
 
 

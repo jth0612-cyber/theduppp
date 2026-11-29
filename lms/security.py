@@ -197,6 +197,11 @@ def load_current_user():
             return
     session["last_seen"] = datetime.now().isoformat(timespec="seconds")
     g.user = user
+    if user["role"] == "student":                           # 접속한 날을 하루에 한 번만 적는다 (연속 접속 일수)
+        today = datetime.now().date().isoformat()
+        if session.get("vd") != today:
+            execute("INSERT OR IGNORE INTO visit_days (user_id, day) VALUES (?, ?)", (user["id"], today))
+            session["vd"] = today
 
 
 def login_required(role=None):

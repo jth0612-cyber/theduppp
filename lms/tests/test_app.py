@@ -145,7 +145,7 @@ class AppTest(unittest.TestCase):
         qid = self.ask(s1, "비밀", "x")
         with self.app.app_context():
             fid = query("SELECT image_id FROM questions WHERE id=?", (qid,), one=True)["image_id"]
-        # 질답 게시판은 공개: 다른 학생도 질문과 사진을 볼 수 있다
+        # Q&A 게시판은 공개: 다른 학생도 질문과 사진을 볼 수 있다
         self.assertEqual(s2.get(f"/s/file/{fid}").status_code, 200)
         self.assertEqual(s1.get(f"/s/file/{fid}").status_code, 200)
         # 하지만 남의 질문은 삭제할 수 없다
@@ -761,7 +761,7 @@ class FeatureTest(AppTest):
         page = self.c.get(f"/t/students/{sid}").data.decode()
         self.assertIn("복테/모의고사", page)
         self.assertIn("학부모 리포트 코멘트", page)
-        self.assertIn("성적 추이", page)
+        self.assertIn("성적 변화", page)
 
     def test_student_feedback_list(self):
         _, s1, _ = self._students()

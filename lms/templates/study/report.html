@@ -3,7 +3,7 @@
 {% block body_class %}print-page{% endblock %}
 {% block content %}
 <div class="row no-print mb">
-  {% if teacher %}<a class="small" href="{{ url_for('teacher.student_detail', sid=r.s.id) }}">← {{ r.s.name }}</a>{% else %}<a class="small" href="{{ url_for('student.scores') }}">← 추이</a>{% endif %}
+  {% if teacher %}<a class="small" href="{{ url_for('teacher.student_detail', sid=r.s.id) }}">← {{ r.s.name }}</a>{% else %}<a class="small" href="{{ url_for('student.scores') }}">← 성적 변화</a>{% endif %}
   <button class="btn primary" type="button" data-print>인쇄<span class="sep" aria-hidden="true"></span>PDF 저장</button>
 </div>
 <article class="report-sheet">
@@ -20,13 +20,13 @@
   {% endif %}
 
   <section class="rs-sec">
-    <h2>점수 변화</h2>
+    <h2>성적 변화</h2>
     {% if not r.sys_scores and r.kinds %}
     {% for kd in r.kinds %}{% if kd.chart.pts|length > 1 %}<h3 class="rs-sub">{{ kd.kind }}</h3>
     {% with chart = kd.chart, label = kd.kind %}{% include "_rate_chart.html" %}{% endwith %}{% endif %}{% endfor %}
     {% elif r.chart %}
     {% set chart = r.chart %}
-    <svg class="chart" viewBox="0 0 {{ chart.w }} {{ chart.h }}" role="img" aria-label="점수 추이">
+    <svg class="chart" viewBox="0 0 {{ chart.w }} {{ chart.h }}" role="img" aria-label="성적 변화">
       {% for pct in [0, 50, 100] %}{% set y = chart.pad + (chart.h - 2 * chart.pad) * (1 - pct / 100) %}
         <line class="grid-line" x1="{{ chart.pad }}" x2="{{ chart.w - chart.pad }}" y1="{{ y }}" y2="{{ y }}"></line><text x="2" y="{{ y + 4 }}">{{ pct }}</text>{% endfor %}
       <polyline class="line" points="{{ chart.polyline }}"></polyline>
@@ -95,7 +95,7 @@
     <h2>회차별 점수</h2>
     {% for kd in r.kinds %}
     <h3 class="rs-sub">{{ kd.kind }}</h3>
-    <table class="ledger compact cmp tl-4" data-rc-title="0"><thead><tr><th>회차</th><th class="num">{{ '정답 문항' if kd.kind == '복습 테스트' else '점수' }}</th><th class="num">예상 등급</th><th>틀린 문항</th></tr></thead>
+    <table class="ledger compact cmp tl-4" data-rc-title="0"><thead><tr><th>회차</th><th class="num">{{ '정답 문항' if kd.kind == '복습 테스트' else '점수' }}</th><th class="num">추정 등급</th><th>틀린 문항</th></tr></thead>
       <tbody>{% for m in kd.rows %}<tr><td class="nowrap">{{ m.title|replace(kd.kind ~ ' ', '') }}</td><td class="num nowrap">{% if kd.kind == '복습 테스트' and m.n_items %}{{ m.n_items - m.n_wrong }} / {{ m.n_items }}{% else %}{{ fmt(m.score) }} / {{ fmt(m.full) }}{% endif %}</td><td class="num">{{ m.grade or '–' }}</td><td class="small">{{ m.wrong|join(', ') or '없음' }}{% if m.unsure or m.guess %}<div class="muted">{% if m.unsure %}확신 없이 맞힘 {{ m.unsure|join(', ') }}번{% endif %}{% if m.unsure and m.guess %}<span class="sep" aria-hidden="true"></span>{% endif %}{% if m.guess %}찍어서 맞힘 {{ m.guess|join(', ') }}번{% endif %}</div>{% endif %}</td></tr>{% endfor %}</tbody></table>
     {% else %}<p class="muted">채점한 복테 및 모의고사가 없어요.</p>{% endfor %}
   </section>

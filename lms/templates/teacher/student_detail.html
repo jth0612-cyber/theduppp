@@ -15,7 +15,7 @@
 
 <div class="grid grid-2">
   <div class="card">
-    <h2>성적 추이 <span class="small muted">{{ kind }}</span></h2>
+    <h2>성적 변화 <span class="small muted">{{ kind }}</span></h2>
     {{ kind_tabs(kind, 'teacher.student_detail', kind_counts, sid=s.id) }}
     {% if chart.pts|length > 1 %}
     {% with label = kind %}{% include "_rate_chart.html" %}{% endwith %}

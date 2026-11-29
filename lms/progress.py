@@ -90,7 +90,7 @@ def today_summary(uid):
              ("소도시 명상", 60 * one("SELECT SUM(minutes) AS s FROM focus_logs WHERE user_id = ? AND ended_at >= ?")),
              ("통과 Quiz", game["quiz"]), ("영단어", game["vocab"])]
     return {"minutes": day["total"], "seconds": sum(s for _, s in parts), "parts": parts,
-            "running": timer_elapsed(uid), "timer_max": TIMER_MAX_SEC, "solved": solved, "streak": streak(uid)}
+            "running": timer_elapsed(uid), "timer_max": TIMER_MAX_SEC, "solved": solved, "streak": streak(uid), "visit": visit_streak(uid)}
 
 
 # ---------------------------------------------------------------- 직접 재는 타이머 (서버가 잰 시간만 인정)
@@ -121,8 +121,29 @@ def timer_stop(uid):
     return sec
 
 
+def _run(days):
+    """오늘(오늘이 없으면 어제)부터 거꾸로 끊기지 않고 이어진 일수."""
+    d = date.today()
+    if d.isoformat() not in days:
+        d -= timedelta(days=1)
+    n = 0
+    while d.isoformat() in days:
+        n += 1
+        d -= timedelta(days=1)
+    return n
+
+
+def visit_streak(uid):
+    """연속 접속: 접속한 날(visit_days)이 이어진 일수. 공부 기록이 있는 날도 접속한 날로 친다(이 표를 만들기 전의 날들)."""
+    days = {r["day"] for r in query("SELECT day FROM visit_days WHERE user_id = ?", (uid,))}
+    days |= {r["d"] for r in query("SELECT DISTINCT date(ended_at) AS d FROM focus_logs WHERE user_id = ?", (uid,))}
+    days |= {r["d"] for r in query("SELECT DISTINCT date(ended_at) AS d FROM timer_logs WHERE user_id = ?", (uid,))}
+    days |= {r["d"] for r in query("SELECT DISTINCT date(started_at) AS d FROM game_rounds WHERE user_id = ?", (uid,))}
+    return _run(days)
+
+
 def streak(uid):
-    """오늘(오늘 기록이 없으면 어제)부터 거꾸로, 공부 기록이 있는 날이 끊기지 않고 이어진 일수."""
+    """연속 공부: 오늘(오늘 기록이 없으면 어제)부터 거꾸로, 공부 기록이 있는 날이 끊기지 않고 이어진 일수."""
     days = {r["d"] for r in query("SELECT DISTINCT date(ended_at) AS d FROM focus_logs WHERE user_id = ?", (uid,))}
     days |= {r["d"] for r in query("SELECT DISTINCT date(ended_at) AS d FROM timer_logs WHERE user_id = ?", (uid,))}
     days |= {r["d"] for r in query("""SELECT DISTINCT date(started_at) AS d FROM game_rounds

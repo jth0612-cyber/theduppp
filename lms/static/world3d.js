@@ -1035,7 +1035,7 @@ function render() {
   if (state !== "focus" && !ids.includes("hi")) ids.splice(Math.max(1, ids.length - (state === "sitting" ? 1 : 0)), 0, "hi");   // 누구에게나 하이!
   ids = ids.filter((id) => id !== "focus");                                  // 집중 시작은 따로 큰 버튼으로
   if (state === "free" && !ids.includes("jump")) ids.push("jump");          // 휴대폰·아이패드용 점프 버튼 (키보드는 스페이스)
-  if (state !== "focus" && CAIRN && CAIRN.hand() > 0) { LABEL.stone = "돌 올리기 " + CAIRN.hand(); ids.push("stone"); }   // 손에 돌이 있을 때만
+  if (state !== "focus" && CAIRN) { LABEL.stone = "돌 올리기"; ids.push("stone"); }   // 돌은 언제든 올린다 (집중 중에는 감춘다)
   if (state !== "focus") stopArmed = 0;
   html = ids.map((id, i) => btn(id, i === 0 && state === "free")).join("");
   actionsEl.innerHTML = html;
@@ -1161,7 +1161,7 @@ function finishFocus(complete) {
   post(root.dataset.done, { minutes: complete ? planMin : minutes }).then((d) => {
     state = "sitting"; me.focus = false; audio.duck(false); audio.sfx("bowl");
     seatCam(false); render(); if (window.THDnd) window.THDnd.set(false);
-    const stone = d.stone && CAIRN ? " 돌 하나가 생겼어요. 내 돌탑을 눌러 올려요." : "";
+    const stone = "";
     if (CAIRN && d.cairns) CAIRN.draw(d.cairns);
     const m = d.minutes >= 5 ? `${d.minutes}분 기록했어요. 오늘 모두 ${d.today}분.${stone}` : `5분이 안 돼서 기록하지 않았어요. 오늘 ${d.today}분`;
     whisper(m, 5000); msgEl.textContent = m;
@@ -1446,7 +1446,7 @@ CAIRN = (() => {
         st.userData.action = "stone"; st.userData.cairn = i; slabs.push(st); P.picks.unshift(st);
         if (c.me && drop === "wait" && k === c.n - 1) { drop = { m: st, to: st.position.y, t: 0 }; st.position.y += 1.3; }      // 방금 올린 돌은 위에서 내려앉는다
       }
-      const text = c.me ? "내 돌탑 " + c.n + "단" + (c.hand ? ", 돌 " + c.hand + "개" : "") : c.name + " " + c.n + "단";
+      const text = c.me ? "내 돌탑 " + c.n + "단" : c.name + " " + c.n + "단";
       const tag = label(text, !!c.me); tag.position.y = y + 0.42 + (i % 2) * 0.34; g.add(tag);
       const id = c.me ? "me" : c.id;
       if (!first && seenFalls.has(id) && c.falls > seenFalls.get(id)) {
@@ -1481,7 +1481,6 @@ CAIRN = (() => {
     const i = obj && obj.userData.cairn !== undefined ? obj.userData.cairn : 0, c = list[i];
     if (c && !c.me) return whisper(c.name + "님의 돌탑, " + c.n + "단");
     if (state === "focus") return whisper("집중 중이에요. 먼저 '집중 종료'를 눌러 주세요.");
-    if (mine().hand <= 0) return whisper("올릴 돌이 없어요. 여기서 5분 넘게 집중을 끝내면 돌이 하나 생겨요.", 4200);
     const [x, z] = at[0], near = Math.hypot(me.pos.x - x, me.pos.z - z) < 1.6;
     if (near) { E.face(x, z); return send(); }
     const a = Math.atan2(me.pos.x - x, me.pos.z - z), pts = P.planWalk(me.pos, { x: x + Math.sin(a) * 0.95, z: z + Math.cos(a) * 0.95 });

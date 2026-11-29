@@ -135,13 +135,12 @@ CAIRN_MAX = 10              # 10단까지. 열한 번째 돌을 올리면 무너
 
 
 def _cairn_mine(place, uid):
-    """내 돌탑: 지금 단 수, 손에 든 돌(이번 주 이 장소에서 끝낸 집중 수에서 이미 올린 돌을 뺀 것), 무너진 횟수."""
+    """내 돌탑: 지금 단 수, 무너진 횟수."""
     week = _since("week")
     row = query("SELECT * FROM cairns WHERE user_id = ? AND place = ?", (uid, place), one=True)
     fresh = row is not None and row["week"] == week          # 월요일이 지나면 새로 쌓는다
-    earned = query("SELECT COUNT(*) AS n FROM focus_logs WHERE user_id = ? AND place = ? AND ended_at >= ?", (uid, place, week), one=True)["n"]
-    used = row["used"] if fresh else 0
-    return {"name": "", "n": row["height"] if fresh else 0, "hand": max(0, earned - used), "falls": row["falls"] if row else 0, "me": True}
+    # 돌은 제한 없이 올린다 (2026-11-30 운영자 결정: 집중 횟수만큼만 주던 것을 없앰). hand 는 화면의 버튼을 늘 보이게 하는 값
+    return {"name": "", "n": row["height"] if fresh else 0, "hand": 1, "falls": row["falls"] if row else 0, "me": True}
 
 
 def _cairns(place, uid):
@@ -286,12 +285,10 @@ def beat(place):
 @bp.route("/s/rooms/<place>/stone", methods=["POST"])
 @member_required
 def stone(place):
-    """손에 든 돌 하나를 내 돌탑에 올린다. 10단에서 하나 더 올리면 무너져 0단이 된다 (같은 방의 모두에게 보인다)."""
+    """내 돌탑에 돌 하나를 올린다(횟수 제한 없음). 10단에서 하나 더 올리면 무너져 0단이 된다 (같은 방의 모두에게 보인다)."""
     _place_or_404(place)
     uid, week = g.user["id"], _since("week")
     mine = _cairn_mine(place, uid)
-    if mine["hand"] <= 0:
-        return jsonify(ok=False, error="올릴 돌이 없어요. 여기서 5분 넘게 집중을 끝내면 돌이 하나 생겨요.", cairns=_cairns(place, uid))
     fell = mine["n"] >= CAIRN_MAX
     db = get_db()
     db.execute("INSERT OR IGNORE INTO cairns (user_id, place, week) VALUES (?, ?, ?)", (uid, place, week))

@@ -5,8 +5,8 @@
 {% block content %}
 <div class="page-head">
   <div>
-    <p class="crumb"><a href="{{ url_for('teacher.questions') }}">← 질문답변</a></p>
-    <h1>{{ q.title }}{% call help('공개 범위') %}<p>{% if q.qtype == '학습질문' %}이 질문과 답변은 학생 질답 게시판에 닉네임으로 공개돼요.{% elif q.qtype == '학습상담' %}학습상담은 이 학생과 선생님, 지정한 조교만 볼 수 있어요.{% else %}행정문의는 이 학생과 선생님 및 조교만 볼 수 있어요.{% endif %}</p>{% endcall %}</h1>
+    <p class="crumb"><a href="{{ url_for('teacher.questions') }}">← Q&amp;A 게시판</a></p>
+    <h1>{{ q.title }}{% call help('공개 범위') %}<p>{% if q.qtype == '학습질문' %}이 질문과 답변은 학생 Q&amp;A 게시판에 닉네임으로 공개돼요.{% elif q.qtype == '학습상담' %}학습상담은 이 학생과 선생님, 지정한 조교만 볼 수 있어요.{% else %}행정문의는 이 학생과 선생님 및 조교만 볼 수 있어요.{% endif %}</p>{% endcall %}</h1>
     <p class="small">{{ status_badge(q.status) }} {{ qtype_badge(q.qtype) }}
       <span class="muted"><a href="{{ url_for('teacher.student_detail', sid=q.sid) }}">{{ q.name }}</a> (게시판 닉네임: {{ q.nickname or '없음' }})<span class="sep" aria-hidden="true"></span>{{ q.class_name }}<span class="sep" aria-hidden="true"></span>{{ q.created_at|dt }}{% if q.qtype == '학습상담' %}<span class="sep" aria-hidden="true"></span>상담 조교: {{ (q.assignee_name ~ ' 조교') if q.assignee_name else '누구나' }}{% if q.rating %}<span class="sep" aria-hidden="true"></span>학생 평가 {{ q.rating }}점{% endif %}{% endif %}</span></p>
   </div>
@@ -40,7 +40,14 @@
 <div class="work-do">
 {% for m in thread %}
   {% if m.kind == 'answer' %}
-  <div class="answer"><div class="small muted answer-by"><span class="cap">{{ '조교' if m.author_role == 'assistant' else '선생님' }}</span> {{ m.author_name or ('조교' if m.author_role == 'assistant' else '선생님') }} 답변<span class="sep" aria-hidden="true"></span>{{ m.created_at|dt }} <span class="badge {{ '' if m.is_main else 'gray' }}">{{ 'Main' if m.is_main else '부가' }}</span></div><div class="pre">{{ m.body }}</div></div>
+  <div class="answer"><div class="small muted answer-by"><span class="cap">{{ '조교' if m.author_role == 'assistant' else '선생님' }}</span> {{ m.author_name or ('조교' if m.author_role == 'assistant' else '선생님') }} 답변<span class="sep" aria-hidden="true"></span>{{ m.created_at|dt }} <span class="badge {{ '' if m.is_main else 'gray' }}">{{ '첫 답변' if m.is_main else '추가 답변' }}</span></div><div class="pre">{{ m.body }}</div>
+    {% if g.user.role == 'teacher' or m.author_id == g.user.id %}
+    <div class="answer-acts"><details><summary class="small">수정</summary>
+      <form method="post" action="{{ url_for('teacher.answer_edit', aid=m.id) }}">{{ csrf() }}
+        <div class="field"><textarea name="body" maxlength="5000" required rows="6" aria-label="답변 수정">{{ m.body }}</textarea></div>
+        <button class="btn small primary">저장</button></form></details>
+      <form method="post" action="{{ url_for('teacher.answer_delete', aid=m.id) }}" class="inline-form">{{ csrf() }}<button class="btn small danger" data-confirm="이 답변을 삭제할까요?">삭제</button></form></div>
+    {% endif %}</div>
   {% else %}
   <div class="followup"><div class="small muted">학생 추가 질문<span class="sep" aria-hidden="true"></span>{{ m.created_at|dt }}</div><div class="pre">{{ m.body }}</div>
     {% if m.image_id %}<p class="mt"><img class="question-img" src="{{ url_for('student.file', fid=m.image_id, inline=1) }}" alt="추가 질문 사진"></p>{% endif %}
@@ -53,9 +60,14 @@
     {{ csrf() }}
     {% if g.user.role == 'assistant' %}{% set tpl = "안녕하세요 :) " ~ shown_name(g.user) ~ " 조교예요.\n\n질문 남겨주셔서 고마워요.\n\n\n\n혹여나 더 궁금하신 게 있으시다면 편하게 질문 남겨주세요!\n\n고마워요 :)" %}{% endif %}
     <div class="field"><textarea name="body" maxlength="5000" required rows="{{ 13 if tpl else 6 }}"{% if tpl %} data-answer-tpl{% endif %}>{{ request.form.get('body') or tpl or '' }}</textarea></div>
-    <button class="btn primary">{{ '답변 보내기' if q.status == 'answered' else ('보내고 다음' if has_next else '보내고 마치기') }}</button>
+    <button class="btn primary">등록</button>
   </form>
   {% if q.status == 'answered' %}</details>{% endif %}
+  <nav class="queue-nav" aria-label="대기 질문">
+    {% if prev_id %}<a class="btn" href="{{ url_for('teacher.question_detail', qid=prev_id) }}">이전</a>{% else %}<span class="btn is-off" aria-disabled="true">이전</span>{% endif %}
+    {% if next_id %}<a class="btn" href="{{ url_for('teacher.question_detail', qid=next_id) }}">다음</a>{% else %}<span class="btn is-off" aria-disabled="true">다음</span>{% endif %}
+    <a class="btn" href="{{ url_for('teacher.questions') }}">닫기</a>
+  </nav>
 </div>
 </div>
 </div>

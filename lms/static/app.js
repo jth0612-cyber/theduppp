@@ -683,3 +683,30 @@ document.querySelectorAll(".is-staff main table:not(.sched):not(.sched-cal):not(
   };
   document.addEventListener("input", clear, true); document.addEventListener("change", clear, true);
 })();
+
+// ---------- 표의 글 정렬: 그 열의 글이 짧으면 가운데, 길면 왼쪽 (2026-11-30 운영자 결정) ----------
+// 숫자 열(.num)과 버튼이 든 칸은 건드리지 않는다. 열마다 가장 긴 글의 길이로 정해서 한 열 안에서는 정렬이 같다.
+(function () {
+  var LONG = 12;                                       // 이 글자 수를 넘는 글이 있으면 그 열은 왼쪽
+  document.querySelectorAll("main table").forEach(function (t) {
+    var rows = [].slice.call(t.querySelectorAll("tr")).filter(function (r) { return r.querySelector("td"); });
+    if (!rows.length) return;
+    var cols = {};
+    rows.forEach(function (r) {
+      var i = 0;
+      [].slice.call(r.children).forEach(function (c) {
+        var span = c.colSpan || 1;
+        if (c.tagName === "TD" && span === 1 && !c.classList.contains("num") && !c.querySelector("button, input, select, form")) {
+          var n = (c.textContent || "").replace(/\s+/g, " ").trim().length;
+          (cols[i] = cols[i] || { max: 0, cells: [] }).cells.push(c);
+          if (n > cols[i].max) cols[i].max = n;
+        }
+        i += span;
+      });
+    });
+    Object.keys(cols).forEach(function (k) {
+      var cls = cols[k].max > LONG ? "al-left" : "al-center";
+      cols[k].cells.forEach(function (c) { c.classList.add(cls); });
+    });
+  });
+})();

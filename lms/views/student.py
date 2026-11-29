@@ -1,5 +1,5 @@
-"""학생 화면: 홈, 공지, 자료, 강의 영상, 내 성적, 질답 게시판.
-성적·자료·공지·영상은 본인/본인 반으로 제한한다. 질답 게시판은 학습질문만 전체 공개(작성자는 닉네임)하고,
+"""학생 화면: 홈, 공지, 자료, 강의 영상, 내 성적, Q&A 게시판.
+성적·자료·공지·영상은 본인/본인 반으로 제한한다. Q&A 게시판은 학습질문만 전체 공개(작성자는 닉네임)하고,
 행정문의는 본인과 선생님만 본다."""
 import os
 import re
@@ -77,7 +77,7 @@ def app_home(me):
     today = sorted((s for s in slots if s["weekday"] == wd), key=lambda s: s["starts"])
     now = next((s for s in today if s["starts"] <= hm < s["ends"]), None)
     nxt = next((s for s in today if s["starts"] > hm), None)
-    focus = progress.daily(uid, 1)[0]["focus"]
+    focus = progress.daily(uid, 1)[0]["total"]              # 오늘 공부 시간: 명상, 직접 측정, 퀴즈, 영단어를 모두 더한 분
     code = sysdata.code_of_student(sid)
     tasks_left = sum(1 for t in sysdata.tasks(code) if t["submit"] not in ("O", "o", "제출", "완료", "1"))
     # 이번 주 오답: 종류마다 가장 최근 회차에서, 틀린 문항 중 이유를 아직 고르지 않은 것. 지난 회차는 세지 않는다
@@ -163,10 +163,9 @@ def notice_like(nid):
     me = _me()
     if query("SELECT 1 FROM notices WHERE id = ? AND class_id = ?", (nid, me["class_id"]), one=True) is None:
         abort(404)
-    if query("SELECT 1 FROM notice_likes WHERE notice_id = ? AND user_id = ?", (nid, g.user["id"]), one=True):
-        execute("DELETE FROM notice_likes WHERE notice_id = ? AND user_id = ?", (nid, g.user["id"]))
-    else:
-        execute("INSERT INTO notice_likes (notice_id, user_id) VALUES (?, ?)", (nid, g.user["id"]))
+    # 확인은 한 번 누르면 끝이다(취소 없음). 그 공지의 읽음 표시도 함께 남겨 알림 숫자에서 빠지게 한다 (2026-11-30 운영자 결정)
+    execute("INSERT OR IGNORE INTO notice_likes (notice_id, user_id) VALUES (?, ?)", (nid, g.user["id"]))
+    execute("INSERT OR IGNORE INTO notice_reads (notice_id, user_id) VALUES (?, ?)", (nid, g.user["id"]))
     return redirect(url_for("student.notice_detail", nid=nid))
 
 
@@ -227,7 +226,7 @@ def scores():
                            omr=[o for o in omr if o["kind"] == kind], kind=kind, kind_counts=counts, has_omr=bool(omr))
 
 
-# ---------- 질답 게시판 ----------
+# ---------- Q&A 게시판 ----------
 
 QUESTIONS_PER_PAGE = 30
 # 학습질문은 공개, 행정문의는 작성자 본인만 (선생님은 강사 화면에서 모두 봄)
@@ -393,7 +392,7 @@ def _get_visible_question(qid, me):
 def question_thread(qid):
     """선생님 답변과 학생 추가 질문을 시간순으로 합친 대화."""
     items = [dict(r, kind="answer") for r in
-             query("""SELECT a.body, a.created_at, NULL AS image_id, u.role AS author_role,
+             query("""SELECT a.id, a.author_id, a.body, a.created_at, NULL AS image_id, u.role AS author_role,
                              u.display_name AS author_name,
                              a.id = (SELECT MIN(x.id) FROM answers x WHERE x.question_id = a.question_id) AS is_main
                       FROM answers a LEFT JOIN users u ON u.id = a.author_id
@@ -492,7 +491,7 @@ def _scrapped(qid):
 @bp.route("/questions/<int:qid>/scrap", methods=["POST"])
 @student_required
 def question_scrap(qid):
-    """스크랩을 켜거나 끈다 (볼 수 있는 질문만). 질답 게시판의 스크랩 탭에 모인다."""
+    """스크랩을 켜거나 끈다 (볼 수 있는 질문만). Q&A 게시판의 스크랩 탭에 모인다."""
     _get_visible_question(qid, _me())
     if _scrapped(qid):
         execute("DELETE FROM question_scraps WHERE user_id = ? AND question_id = ?", (g.user["id"], qid))

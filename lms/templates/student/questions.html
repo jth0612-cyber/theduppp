@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% from "_macros.html" import csrf, status_badge, pagination %}
-{% block title %}질답 게시판 | 정태혁 통합과학 lab{% endblock %}
+{% block title %}Q&amp;A 게시판 | 정태혁 통합과학 lab{% endblock %}
 {% block content %}
 <header class="ed-head ed-head-split">
-  <h1>질답 게시판</h1>
+  <h1>Q&amp;A 게시판</h1>
   <a class="btn primary" href="{{ url_for('student.questions', ask=1) }}#ask">질문 작성</a>
 </header>
 

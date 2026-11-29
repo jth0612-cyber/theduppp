@@ -56,18 +56,18 @@
         <span class="k">원점수</span>
         <b>{% if my_score is not none %}{{ fmt(my_score) }}{% else %}-{% endif %}</b><span class="of">/ {{ fmt(mock.full_score) }}</span>
       </div>
-      <div class="report-grade" aria-label="{{ '예상 ' ~ my_grade ~ '등급' if my_grade else '예상 등급 없음' }}">
-        <span class="k">예상 등급</span>
+      <div class="report-grade" aria-label="{{ '추정 ' ~ my_grade ~ '등급' if my_grade else '추정 등급 없음' }}">
+        <span class="k">추정 등급</span>
         <b>{{ my_grade or '–' }}</b>
         <span class="k basis">학원 응시자 기준</span>
       </div>
     </div>
     <dl class="report-lines">
       {% if rep %}<div><dt>{{ rep.cls }} 평균</dt><dd>{{ fmt(rep.st.avg) }}점<span class="sep" aria-hidden="true"></span>응시 {{ rep.st.n }}명</dd></div>{% endif %}
-      {% if my_wrong %}<div><dt>틀린 문항</dt><dd class="nums">{% for n in my_wrong|sort %}<span class="nowrap">{{ n }}번<small>({{ fmt(points[n - 1]) }})</small>{% if not loop.last %}<span class="sep" aria-hidden="true"></span>{% endif %}</span> {% endfor %}</dd></div>{% else %}<div><dt>틀린 문항</dt><dd>없음</dd></div>{% endif %}{% if not stats.cuts %}<div><dt>예상 등급</dt><dd>응시 {{ min_for_cuts }}명부터 표시</dd></div>{% endif %}
+      {% if my_wrong %}<div><dt>틀린 문항</dt><dd class="nums">{% for n in my_wrong|sort %}<span class="nowrap">{{ n }}번<small>({{ fmt(points[n - 1]) }})</small>{% if not loop.last %}<span class="sep" aria-hidden="true"></span>{% endif %}</span> {% endfor %}</dd></div>{% else %}<div><dt>틀린 문항</dt><dd>없음</dd></div>{% endif %}{% if not stats.cuts %}<div><dt>추정 등급</dt><dd>응시 {{ min_for_cuts }}명부터 표시</dd></div>{% endif %}
       <div><dt>전체 응시자</dt><dd>{{ stats.n }}명</dd></div>
       {% if rec %}<div><dt>오답 기록</dt><dd><a href="{{ '#wr-board' if rec.state == 'ask' else '#wr' }}">{% if rec.state == 'left' %}이유 {{ rec.left|length }}문항 남음{% elif rec.state == 'ask' %}맞힌 문항 확인 남음{% else %}기록 완료{% endif %}</a></dd></div>{% endif %}
-      {% if mock.kind == '복습 테스트' %}<div><dt>첨삭</dt><dd><a href="#paper">{% if not paper %}미제출{% elif paper.status == 'done' %}첨삭 완료{% else %}검사 중{% endif %}</a></dd></div>{% endif %}
+      {% if mock.kind == '복습 테스트' %}<div><dt>첨삭</dt><dd><a href="#paper">{% if not paper %}미제출{% elif paper.status == 'done' %}첨삭 완료{% else %}첨삭 대기{% endif %}</a></dd></div>{% endif %}
       {% if rep and rep.unsure %}<div><dt>확신 없이 맞힘</dt><dd>{{ rep.unsure|join(', ') }}번</dd></div>{% endif %}
       {% if rep and rep.guess %}<div><dt>찍어서 맞힘</dt><dd>{{ rep.guess|join(', ') }}번</dd></div>{% endif %}
     </dl>
@@ -113,7 +113,7 @@
   <div class="sec-head"><h2 id="h-paper">복습 테스트 첨삭</h2></div>
   <ol class="hw-steps" aria-label="진행 상태">
     <li class="{{ 'on' if paper }}"><b>시험지 제출</b><span>{{ paper.submitted_at|dt if paper else '-' }}</span></li>
-    <li class="{{ 'on' if paper }}{{ ' now' if paper and paper.status != 'done' }}"><b>선생님 검사</b><span>{% if paper and paper.status != 'done' %}검사 중{% elif paper %}완료{% else %}-{% endif %}</span></li>
+    <li class="{{ 'on' if paper }}{{ ' now' if paper and paper.status != 'done' }}"><b>첨삭</b><span>{% if paper and paper.status != 'done' %}첨삭 대기{% elif paper %}완료{% else %}-{% endif %}</span></li>
     <li class="{{ 'on' if paper and paper.status == 'done' }}"><b>문항별 첨삭</b><span>{% if paper and paper.status == 'done' %}{{ paper.reviewed_at|dt }}<span class="sep" aria-hidden="true"></span>{{ paper.reviewer }}{% else %}-{% endif %}</span></li>
   </ol>
   {% if paper and paper.status == 'done' and paper.comment %}<section class="mock-review"><h2>첨삭 코멘트 <span>{{ paper.reviewer }}</span></h2><div class="pre">{{ paper.comment }}</div></section>{% endif %}

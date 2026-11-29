@@ -51,23 +51,13 @@ class RoomsTest(unittest.TestCase):
         return c.post(f"/s/rooms/{place}/done", data={"minutes": "15"}).get_json()
 
     def test_cairn_is_stacked_by_hand(self):
-        """집중을 끝내면 돌이 생기고, 직접 올려야 단이 는다. 세 장소 모두. 10단에서 하나 더 올리면 무너진다."""
+        """돌은 집중 횟수와 상관없이 언제든 직접 올린다. 세 장소 모두. 10단에서 하나 더 올리면 무너진다."""
         a, b = self.student(0), self.student(1)
         for place in ("sento", "eki", "kissa"):
             self.assertIn("data-stone", a.get(f"/s/rooms/{place}").data.decode())
-        r = a.post("/s/rooms/eki/stone").get_json()
-        self.assertFalse(r["ok"]); self.assertIn("올릴 돌이 없어요", r["error"])
-        r = self._focus_once(a, "eki")
-        self.assertEqual((r["stone"], r["cairns"][0]["me"], r["cairns"][0]["n"], r["cairns"][0]["hand"]), (True, True, 0, 1))   # 돌은 손에만 있다
-        r = a.post("/s/rooms/eki/stone").get_json()
-        self.assertEqual((r["ok"], r["fell"], r["cairns"][0]["n"], r["cairns"][0]["hand"]), (True, False, 1, 0))
-        self.assertEqual(a.post("/s/rooms/sento/stone").get_json()["ok"], False)                 # 돌은 그 장소에서만 쓴다
-        a.post("/s/rooms/eki/beat", data={"action": "start", "plan": "15"})
-        self.assertFalse(a.post("/s/rooms/eki/done", data={"minutes": "3"}).get_json()["stone"])   # 5분이 안 되면 돌이 안 생긴다
-        with self.app.app_context():                                                             # 돌 열 개를 더 번 것으로 해 둔다
-            uid = query("SELECT user_id FROM cairns", one=True)["user_id"]
-            for _ in range(10):
-                execute("INSERT INTO focus_logs (user_id, place, minutes) VALUES (?, 'eki', 10)", (uid,))
+        r = a.post("/s/rooms/eki/stone").get_json()                                              # 집중한 적이 없어도 올라간다
+        self.assertEqual((r["ok"], r["fell"], r["cairns"][0]["me"], r["cairns"][0]["n"]), (True, False, True, 1))
+        self.assertEqual(a.post("/s/rooms/sento/stone").get_json()["cairns"][0]["n"], 1)         # 장소마다 따로 쌓인다
         for n in range(2, 11):
             self.assertEqual(a.post("/s/rooms/eki/stone").get_json()["cairns"][0]["n"], n)
         seen = b.post("/s/rooms/eki/beat").get_json()["cairns"]                                   # 친구 화면: 내 것 0단, 옆에 친구의 10단
