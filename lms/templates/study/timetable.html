@@ -18,7 +18,7 @@
 {% endfor %}
 {% if class_has %}
 <form method="post" action="{{ url_for('study.timetable_import') }}" class="tt-import">
-  {{ csrf() }}<span>반 시간표 있음</span><button class="btn small">반 시간표로 시작하기</button>
+  {{ csrf() }}<span>반 시간표 있음</span><button class="btn small">반 시간표 가져오기</button>
 </form>
 {% endif %}
 

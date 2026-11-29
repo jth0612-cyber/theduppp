@@ -8,7 +8,7 @@ document.addEventListener("change", function (e) {
   if (!b.hasAttribute("data-base")) b.setAttribute("data-base", b.textContent);
   var n = inp.files ? inp.files.length : 0;
   if (inp.hasAttribute("data-photo-add")) return;            // 질문 폼은 아래에서 따로 쓴다 (이어 붙이기)
-  b.textContent = n ? "사진 " + n + "장 (다시 누르면 바꾸기)" : b.getAttribute("data-base");
+  b.textContent = n ? "사진 " + n + "장 (다시 누르면 변경)" : b.getAttribute("data-base");
 });
 // 확인 시트: window.confirm 대신 아래에서 올라오는 시트. ok() 는 '확인'을 눌렀을 때만 부른다.
 function askSheet(msg, ok, danger, label) {

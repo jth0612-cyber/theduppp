@@ -5,7 +5,7 @@
 {% set inbox = 'paper' %}{% include "teacher/_inbox_tabs.html" %}
 <div class="page-head"><div><h1>복습 테스트 첨삭{% call help('복습 테스트 첨삭') %}<p>학생이 제출한 시험지예요. 틀린 문항은 OMR 결과로 미리 표시돼요.</p>{% endcall %}</h1></div>
   {% set first = rows|first %}{% if status == 'submitted' and first %}<a class="btn primary" href="{{ url_for('care.t_paper', pid=first.id) }}">첨삭 시작</a>{% endif %}</div>
-<nav class="tabs">
+<nav class="chip-links" aria-label="첨삭 상태">
   <a href="{{ url_for('care.t_papers') }}" class="{{ 'active' if status == 'submitted' }}">첨삭 대기 {{ counts.get('submitted', 0) }}</a>
   <a href="{{ url_for('care.t_papers', status='done') }}" class="{{ 'active' if status == 'done' }}">첨삭 완료 {{ counts.get('done', 0) }}</a>
 </nav>

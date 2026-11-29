@@ -98,9 +98,9 @@
 {% endif %}
 
 <nav class="tabs" aria-label="질문 종류">
-  <a href="{{ url_for('student.questions') }}" class="{{ 'active' if view == 'all' and not qtype }}">전체</a>
+  <a href="{{ url_for('student.questions') }}" class="{{ 'active' if not qtype }}">전체</a>
   {% for t in qtypes %}
-  <a href="{{ url_for('student.questions', qtype=t) }}" class="{{ 'active' if qtype == t and view == 'all' }}">{{ t }}</a>
+  <a href="{{ url_for('student.questions', qtype=t) }}" class="{{ 'active' if qtype == t }}">{{ t }}</a>
   {% endfor %}
 </nav>
 <nav class="chip-links" aria-label="범위">{% for v, label in (('all', '모든 질문'), ('mine', '내 질문'), ('scrap', '스크랩')) %}<a href="{{ url_for('student.questions', view=v if v != 'all' else None) }}" class="{{ 'is-on' if view == v }}"{% if view == v %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>

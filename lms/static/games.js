@@ -315,7 +315,7 @@
         b.addEventListener("click", function () { if (typed.length < item.n) { typed.push({ c: c, k: k }); used.push(k); draw(); } });
         tiles.appendChild(b);
       });
-      var back = el("button", "btn small", "지우기"); back.type = "button";
+      var back = el("button", "btn small", "삭제"); back.type = "button";
       back.addEventListener("click", function () { var t = typed.pop(); if (t) used.splice(used.indexOf(t.k), 1); draw(); });
       var ok = el("button", "btn primary", "확인"); ok.type = "button";
       ok.addEventListener("click", function () {

@@ -78,7 +78,7 @@
     <form method="post" action="{{ url_for('teacher.class_codes', cid=cls.id) }}">
       {{ csrf() }}<input type="hidden" name="action" value="generate">
       <div class="field"><label for="codes-n">난수 코드 생성{% call help('난수 코드 생성') %}<p>생성한 코드는 'CSV 다운로드'로 받아 한 명에게 하나씩 나눠 주세요.</p>{% endcall %}</label>
-        <div class="row nowrap"><input id="codes-n" type="number" name="count" min="1" max="200" value="30" aria-label="생성 개수" class="num-in"><span class="small muted">개</span><button class="btn">추가</button></div></div>
+        <div class="row nowrap"><input id="codes-n" type="number" name="count" min="1" max="200" value="30" aria-label="생성 개수" class="num-in"><span class="small muted">개</span><button class="btn">생성</button></div></div>
     </form>
   </div>
   {% if codes %}

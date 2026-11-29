@@ -3,7 +3,7 @@
 {% block content %}
 {% set inbox = 'fb' %}{% include "teacher/_inbox_tabs.html" %}
 <div class="page-head"><h1>Full 모의고사 피드백</h1></div>
-<nav class="tabs">
+<nav class="chip-links" aria-label="답변 상태">
   <a href="{{ url_for('feedback.t_list', status='wait') }}" class="{{ 'active' if status == 'wait' }}">답변 대기 {{ counts.get('wait', 0) }}</a>
   <a href="{{ url_for('feedback.t_list', status='done') }}" class="{{ 'active' if status == 'done' }}">답변 완료 {{ counts.get('done', 0) }}</a>
 </nav>

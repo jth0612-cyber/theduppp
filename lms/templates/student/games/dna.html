@@ -33,7 +33,7 @@
     </div>
     <div class="base-pad">
       {% for b in ('AUGC' if mode == 'rna' else 'ATGC') %}<button type="button" class="base base-{{ b }}" data-base="{{ b }}">{{ b }}</button>{% endfor %}
-      <button type="button" class="base base-back" data-base="back" aria-label="지우기">⌫</button>
+      <button type="button" class="base base-back" data-base="back" aria-label="한 칸 삭제">⌫</button>
     </div>
   </div>
   <div class="hidden" data-role="result">
