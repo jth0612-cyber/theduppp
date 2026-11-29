@@ -603,6 +603,18 @@ document.querySelectorAll(".is-staff main table:not(.sched):not(.sched-cal):not(
     if (dEl) dEl.hidden = !n;
   };
   form.addEventListener("change", show);
+  // 고른 칸을 한 번 더 누르면 지운다 (누르기 전에 이미 골라져 있었는지 기억해 둔다)
+  var pressed = null, wasOn = false;
+  form.addEventListener("pointerdown", function (e) {
+    var l = e.target.closest(".ar-opt"); pressed = l ? l.querySelector("input") : null; wasOn = !!(pressed && pressed.checked);
+  });
+  form.addEventListener("click", function (e) {
+    var i = e.target.closest(".ar-opt input");
+    if (!i || i !== pressed || !wasOn) return;
+    var none = form.querySelector('input.ar-none[name="' + i.name + '"]');
+    if (none) { none.checked = true; show(); }
+    pressed = null;
+  });
   form.addEventListener("submit", function () { leaving = true; });
   document.addEventListener("submit", function (e) { if (e.target !== form && e.target.closest(".card") === form.closest(".card")) leaving = false; }, true);
   document.addEventListener("click", function (e) {

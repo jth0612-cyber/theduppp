@@ -18,7 +18,7 @@
 </div>
 
 <section class="card">
-  <h2>출석{% call help('출석') %}<p>조교 시스템(시트) 출결이 들어오면 같은 날 이 반 수업 칸에 자동으로 채워요 <span class="badge gray">시트</span>. 손으로 고친 칸은 시트가 바꾸지 않아요.</p>{% endcall %}</h2>
+  <h2>출석{% call help('출석') %}<p>조교 시스템(시트) 출결이 들어오면 같은 날 이 반 수업 칸에 자동으로 채워요 <span class="badge gray">시트</span>. 손으로 고친 칸은 시트가 바꾸지 않아요.</p><p>고른 칸을 한 번 더 누르면 지워져요.</p>{% endcall %}</h2>
   <div class="row">
     <form method="post" class="inline-form">{{ csrf() }}<input type="hidden" name="action" value="all_present"><button class="btn small">체크 안 한 학생 모두 출석</button></form>
     <form method="post" class="inline-form">{{ csrf() }}<input type="hidden" name="action" value="sys"><button class="btn small">시트 출결 다시 가져오기</button></form>
@@ -28,11 +28,9 @@
       {% for r in roster %}
       <li><span class="ar-name"><b>{{ r.name }}</b>{% if r.guest %} <span class="badge open">{{ r.from_class }}</span>{% endif %} <span class="small muted">{{ r.student_no }}</span>{% if r.src == '시트' %} <span class="badge gray">시트</span>{% endif %}</span>
         <span class="ar-pick" role="radiogroup" aria-label="{{ r.name }} 출석">
-          {% for v in states if v != '다른 반' %}<label class="ar-opt ar-{{ loop.index }}"><input type="radio" name="st_{{ r.id }}" value="{{ v }}" {{ 'checked' if r.state == v }}><span>{{ v }}</span></label>{% endfor %}
-          <details class="ar-more"><summary>기타</summary>
-            <label class="ar-opt"><input type="radio" name="st_{{ r.id }}" value="다른 반" {{ 'checked' if r.state == '다른 반' }}><span>다른 반</span></label>
-            <label class="ar-opt"><input type="radio" name="st_{{ r.id }}" value="" {{ 'checked' if not r.state }}><span>지우기</span></label>
-          </details>
+          {# 다섯 칸이 모두 같은 층위다. 고른 칸을 한 번 더 누르면 지워진다 (app.js) #}
+          {% for v in states %}<label class="ar-opt ar-{{ loop.index }}"><input type="radio" name="st_{{ r.id }}" value="{{ v }}" {{ 'checked' if r.state == v }}><span>{{ v }}</span></label>{% endfor %}
+          <input type="radio" name="st_{{ r.id }}" value="" class="ar-none" {{ 'checked' if not r.state }} hidden>
           {% if r.guest %}<button class="btn small" form="ug-{{ r.id }}">삭제</button>{% endif %}
         </span></li>
       {% endfor %}
