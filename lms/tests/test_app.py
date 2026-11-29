@@ -1033,6 +1033,22 @@ class FeatureTest(AppTest):
         codes = [self.login(self.app.test_client(), "nobody", "wrong-password").status_code for _ in range(21)]
         self.assertEqual(codes[-1], 429)
 
+    def test_hidden_question_photo_closed(self):
+        """B2: 숨김 처리된 학습질문의 사진은 다른 학생에게 열리지 않는다. 글쓴이에게는 열린다."""
+        cid = self.setup_class_with_students()
+        accounts = self.issue_accounts(cid)
+        a, b = self.student_client("A001", accounts["A001"]), self.student_client("A002", accounts["A002"])
+        a.post("/s/questions", data={"title": "사진", "body": "본문", "qtype": "학습질문",
+                                     "image": (io.BytesIO(PNG), "q.png")}, content_type="multipart/form-data")
+        with self.app.app_context():
+            q = query("SELECT id, image_id FROM questions ORDER BY id DESC LIMIT 1", one=True)
+            fid = q["image_id"] or query("SELECT file_id FROM question_images WHERE question_id = ?", (q["id"],), one=True)["file_id"]
+        self.assertEqual(b.get(f"/s/file/{fid}?inline=1").status_code, 200)
+        with self.app.app_context():
+            execute("UPDATE questions SET hidden = 1 WHERE id = ?", (q["id"],))
+        self.assertEqual(b.get(f"/s/file/{fid}?inline=1").status_code, 404)
+        self.assertEqual(a.get(f"/s/file/{fid}?inline=1").status_code, 200)
+
     def test_photo_location_removed(self):
         """B1: 올린 사진은 다시 저장되어 촬영 위치(EXIF)가 빠지고, 방향은 적용된다. 사진이 아닌 내용은 거른다."""
         from PIL import Image

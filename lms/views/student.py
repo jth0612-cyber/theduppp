@@ -573,18 +573,23 @@ def _can_access_file(file_id):
     if g.user["role"] == "teacher":
         return True
     if g.user["role"] == "assistant":
-        return True   # 조교도 반 자료·과제 제출물·질문 사진을 볼 수 있다
+        # 조교도 반 자료·과제 제출물·질문 사진을 볼 수 있다. 다른 조교에게 지정된 학습상담의 사진만 뺀다(consult.can_answer 와 같은 기준)
+        return query("""SELECT 1 FROM questions q WHERE q.qtype = '학습상담' AND COALESCE(q.assignee_id, 0) NOT IN (0, ?)
+                        AND (q.image_id = ? OR EXISTS (SELECT 1 FROM question_images i WHERE i.question_id = q.id AND i.file_id = ?)
+                             OR EXISTS (SELECT 1 FROM followups f WHERE f.question_id = q.id AND f.image_id = ?))""",
+                     (g.user["id"], file_id, file_id, file_id), one=True) is None
     sid = g.user["student_id"]
+    # 남의 학습질문 사진은 숨김 처리되지 않은 글의 것만
     return query("""SELECT 1 FROM materials m JOIN students s ON s.class_id = m.class_id
                     WHERE m.file_id = ? AND s.id = ? AND s.active = 1
                     UNION
-                    SELECT 1 FROM questions WHERE image_id = ? AND (qtype = '학습질문' OR student_id = ?)
+                    SELECT 1 FROM questions WHERE image_id = ? AND ((qtype = '학습질문' AND hidden = 0) OR student_id = ?)
                     UNION
                     SELECT 1 FROM question_images i JOIN questions q ON q.id = i.question_id
-                    WHERE i.file_id = ? AND (q.qtype = '학습질문' OR q.student_id = ?)
+                    WHERE i.file_id = ? AND ((q.qtype = '학습질문' AND q.hidden = 0) OR q.student_id = ?)
                     UNION
                     SELECT 1 FROM followups f JOIN questions q ON q.id = f.question_id
-                    WHERE f.image_id = ? AND (q.qtype = '학습질문' OR q.student_id = ?)
+                    WHERE f.image_id = ? AND ((q.qtype = '학습질문' AND q.hidden = 0) OR q.student_id = ?)
 """,
                  (file_id, sid, file_id, sid, file_id, sid, file_id, sid), one=True) is not None \
         or query("""SELECT 1 FROM exam_paper_files f JOIN exam_papers p ON p.id = f.paper_id

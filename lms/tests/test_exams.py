@@ -317,6 +317,9 @@ class Upload(unittest.TestCase):
         self.assertIn("보기 판단 근거를 한 줄로 적는 연습을 시작했습니다.", page)
         csv = self.ta.get("/t/feedback-notes.csv").data.decode("utf-8-sig")
         self.assertIn("TEST0", csv); self.assertIn("보기 판단 근거", csv)
+        # C2: -, = 로 시작하는 칸은 엑셀이 수식으로 읽지 않게 작은따옴표를 붙인다
+        self.ta.post(f"/t/mocks/{pm}/note/{sid}", data={"note": "=1+1 개념 보완"})
+        self.assertIn(",'=1+1 개념 보완,", self.ta.get("/t/feedback-notes.csv").data.decode("utf-8-sig"))
 
     def test_exam_evaluation_staff_equal_and_visible(self):
         """시험 평가: 조교도 쓰고, 학생은 내 결과가 없어도 그 회차를 열어 본다."""

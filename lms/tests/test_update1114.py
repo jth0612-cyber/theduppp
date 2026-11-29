@@ -246,6 +246,16 @@ class Update1114(unittest.TestCase):
             qid = query("SELECT id FROM questions WHERE qtype = '학습상담'", one=True)["id"]
         self.assertNotIn("상담QX7", ta_b.get("/t/questions?status=all").data.decode())   # 다른 조교에게는 안 보임
         self.assertEqual(ta_b.get(f"/t/questions/{qid}").status_code, 403)
+        self.s.post("/s/questions", data={"qtype": "학습질문", "title": "사진QX8", "body": "본문", "image": (io.BytesIO(PNG), "plan.png")},
+                    content_type="multipart/form-data")
+        with self.app.app_context():
+            fid = query("SELECT id FROM files ORDER BY id DESC LIMIT 1", one=True)["id"]
+            execute("DELETE FROM question_images WHERE file_id = ?", (fid,))
+            execute("UPDATE questions SET image_id = NULL WHERE image_id = ?", (fid,))
+            execute("UPDATE questions SET image_id = ? WHERE id = ?", (fid, qid))            # 상담 글에 붙은 사진으로 만든다
+        self.assertEqual(ta_b.get(f"/s/file/{fid}?inline=1").status_code, 404)   # B3: 사진도 지정된 조교와 강사만
+        self.assertEqual(ta_a.get(f"/s/file/{fid}?inline=1").status_code, 200)
+        self.assertEqual(self.t.get(f"/s/file/{fid}?inline=1").status_code, 200)
         self.assertIn("상담QX7", ta_a.get("/t/questions?mine=1").data.decode())
         ta_a.post(f"/t/questions/{qid}", data={"body": "아침 1시간은 개념서"})
         self.s.post(f"/s/questions/{qid}/followup", data={"body": "주말은요?"})

@@ -6,6 +6,7 @@ import json
 import os
 import sqlite3
 import threading
+from urllib.parse import urlsplit
 
 from flask import (Blueprint, Response, abort, current_app, g, jsonify, request,
                    send_from_directory)
@@ -23,6 +24,7 @@ except ImportError:  # pragma: no cover
     Vapid01 = None
 
 _vapid_lock = threading.Lock()
+_PUSH_HOSTS = (".fcm.googleapis.com", ".push.apple.com", ".push.services.mozilla.com", ".notify.windows.com")
 
 
 def _vapid_path():
@@ -99,7 +101,10 @@ def push_subscribe():
     data = request.get_json(silent=True) or {}
     endpoint = str(data.get("endpoint", ""))
     keys = data.get("keys") or {}
-    if not endpoint.startswith("https://") or len(endpoint) > 1000 or not keys.get("p256dh") or not keys.get("auth"):
+    # 브라우저 푸시 서버만 받는다(크롬·삼성 인터넷은 FCM, 사파리, 파이어폭스, 엣지). 아니면 서버가 아무 주소로나 요청을 보내게 된다
+    host = "." + (urlsplit(endpoint).hostname or "")
+    if not endpoint.startswith("https://") or not host.endswith(_PUSH_HOSTS) \
+            or len(endpoint) > 1000 or not keys.get("p256dh") or not keys.get("auth"):
         abort(400)
     execute("""INSERT INTO push_subs (user_id, endpoint, p256dh, auth) VALUES (?, ?, ?, ?)
                ON CONFLICT(endpoint) DO UPDATE SET user_id = excluded.user_id, p256dh = excluded.p256dh,

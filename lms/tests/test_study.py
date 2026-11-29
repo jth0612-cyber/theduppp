@@ -203,8 +203,10 @@ class StudyTest(unittest.TestCase):
         s = self.student(0)
         key = s.get("/push/key").get_json()["key"]
         self.assertGreater(len(key), 60)
-        sub = {"endpoint": "https://push.example.com/abc", "keys": {"p256dh": "x" * 80, "auth": "y" * 20}}
+        sub = {"endpoint": "https://fcm.googleapis.com/fcm/send/abc", "keys": {"p256dh": "x" * 80, "auth": "y" * 20}}
         self.assertEqual(s.post("/push/subscribe", json=sub).status_code, 200)
+        for bad in ("https://push.example.com/abc", "https://evilfcm.googleapis.com/abc", "https://fcm.googleapis.com.evil.kr/abc"):
+            self.assertEqual(s.post("/push/subscribe", json=dict(sub, endpoint=bad)).status_code, 400)   # E2: 푸시 서버가 아닌 주소
         self.assertEqual(self.q("SELECT COUNT(*) AS n FROM push_subs", one=True)["n"], 1)
         self.assertEqual(s.post("/push/subscribe", json={"endpoint": "http://x"}).status_code, 400)
         s.post("/push/unsubscribe", json={"endpoint": sub["endpoint"]})

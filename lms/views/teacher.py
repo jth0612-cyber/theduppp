@@ -854,7 +854,7 @@ def staff_answers_csv():
     w.writerow(["월", "조교", "아이디", "Main 답변", "부가 답변", "질문 답변 합계", "학습상담(건)", "복습 테스트 첨삭(건)"])
     for a in query("SELECT * FROM users WHERE role = 'assistant' ORDER BY display_name"):
         c = counts.get(a["id"], {"main": 0, "extra": 0})
-        w.writerow([month, a["display_name"], a["username"], c["main"], c["extra"], c["main"] + c["extra"], cons.get(a["id"], 0), hw.get(a["id"], 0)])
+        w.writerow(map(_csv_cell, [month, a["display_name"], a["username"], c["main"], c["extra"], c["main"] + c["extra"], cons.get(a["id"], 0), hw.get(a["id"], 0)]))
     audit("staff_answers_csv", month)
     return Response("\ufeff" + out.getvalue(), mimetype="text/csv",
                     headers={"Content-Disposition": f"attachment; filename=answers-{month}.csv"})

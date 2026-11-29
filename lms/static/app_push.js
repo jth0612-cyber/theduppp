@@ -20,7 +20,7 @@
   FM.addListener("tokenReceived", function (ev) { send(ev.token); });
   FM.addListener("notificationActionPerformed", function (ev) {
     var url = ev && ev.notification && ev.notification.data && ev.notification.data.url;
-    if (url && url.charAt(0) === "/") location.href = url;
+    if (url && url.charAt(0) === "/" && url.charAt(1) !== "/") location.href = url;
   });
   if (cap.getPlatform() === "android" && FM.createChannel) {
     FM.createChannel({ id: "default", name: "알림", importance: 4 }).catch(function () {});

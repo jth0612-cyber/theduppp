@@ -530,8 +530,9 @@ def mock_sms(mid):
         buf = io.StringIO()
         w = csv.writer(buf)
         w.writerow(["반", "이름", "학부모연락처", "상태", "문자"])
+        from views.teacher import _csv_cell
         for x in out:
-            w.writerow([x["r"]["cls"], x["r"]["name"], x["phone"], x["state"] or "발송 가능", x["text"]])
+            w.writerow(map(_csv_cell, [x["r"]["cls"], x["r"]["name"], x["phone"], x["state"] or "발송 가능", x["text"]]))
         audit("sms_csv", f"mock:{mid}")
         from urllib.parse import quote
         return Response("\ufeff" + buf.getvalue(), mimetype="text/csv",
@@ -597,10 +598,11 @@ def ta_notes_csv():
         if not rep:
             continue
         types = ", ".join(f"{a['no']}번 {a['type']}" for a in rep["wrongs"] if a["type"])
-        w.writerow([exams.exam_title(rep["mock"]), rep["mock"]["kind"], rep["mock"]["exam_date"], r["cls"], r["student_no"],
+        from views.teacher import _csv_cell
+        w.writerow(map(_csv_cell, [exams.exam_title(rep["mock"]), rep["mock"]["kind"], rep["mock"]["exam_date"], r["cls"], r["student_no"],
                     analysis._fmt(r["score"]), analysis._fmt(rep["mock"]["full_score"]), rep["st"]["avg"],
                     ", ".join(map(str, rep["wrong"])), types, r["ta_note"],
-                    r["display_name"] or ("정태혁 선생님" if r["role"] == "teacher" else ""), r["ta_at"] or ""])
+                    r["display_name"] or ("정태혁 선생님" if r["role"] == "teacher" else ""), r["ta_at"] or ""]))
     audit("ta_notes_csv", "")
     return Response("\ufeff" + buf.getvalue(), mimetype="text/csv",
                     headers={"Content-Disposition": "attachment; filename=feedback-notes.csv"})

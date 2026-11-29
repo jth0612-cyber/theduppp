@@ -31,6 +31,7 @@ def _ensure_secrets():
             fh.write(f"FIELD_ENCRYPTION_KEY={Fernet.generate_key().decode()}\n")
             fh.write("# HTTPS 로 배포할 때 1 로 바꾸세요\n")
             fh.write("SESSION_COOKIE_SECURE=0\n")
+        os.chmod(ENV_PATH, 0o600)   # 윈도우에서는 효과가 없다
     load_dotenv(ENV_PATH)
 
 
