@@ -46,11 +46,11 @@ class LegalTest(unittest.TestCase):
         p = c.get("/privacy")
         self.assertEqual(p.status_code, 200)
         page = p.data.decode()
-        for word in ("모으는 정보", "보관 기간", "lms_session", "만 14세 미만", "개인정보 보호책임자"):
+        for word in ("수집하는 개인정보", "보유 기간", "lms_session", "만 14세 미만", "개인정보 보호책임자"):
             self.assertIn(word, page)
         t = c.get("/terms")
         self.assertEqual(t.status_code, 200)
-        self.assertIn("요금을 받지 않고", t.data.decode())
+        self.assertIn("요금을 받지 않으며", t.data.decode())
         login = c.get("/login").data.decode()                      # 로그인 화면 아래에서 바로 갈 수 있다
         self.assertIn('href="/privacy"', login)
         self.assertIn('href="/terms"', login)
