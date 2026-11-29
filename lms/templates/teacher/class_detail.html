@@ -45,13 +45,13 @@
   </div>
   {% if students %}
   <div class="table-wrap"><table class="tl-2" data-rc-title="0">
-    <tr><th>이름</th><th>아이디</th><th>목표</th><th class="num">평균 득점률</th><th>질문</th><th>계정</th></tr>
+    <tr><th>이름</th><th>아이디</th><th>목표</th><th class="num">복습 테스트<br>평균 점수</th><th class="num">모의고사<br>평균 점수</th><th>질문</th><th>계정</th></tr>
     {% for s in students %}
     <tr class="{{ 'inactive' if not s.active }}">
       <td><a href="{{ url_for('teacher.student_detail', sid=s.id) }}">{{ s.name }}</a>{% if not s.active %} <span class="badge gray">퇴원</span>{% endif %}</td>
       <td>{{ s.student_no }}</td>
       <td class="muted">{{ s.target }}</td>
-      <td class="num">{{ s.avg_pct ~ '%' if s.avg_pct is not none else '-' }}</td>
+      <td class="num">{{ '%g'|format(s.test_avg) if s.test_avg is not none else '-' }}</td><td class="num">{{ '%g'|format(s.mock_avg) if s.mock_avg is not none else '-' }}</td>
       <td>{% if s.open_q %}<span class="badge open">대기 {{ s.open_q }}</span>{% endif %}</td>
       <td class="small muted">{% if s.account_id %}{{ '최근 ' ~ s.last_login_at|dt if s.last_login_at else '미접속' }}{% else %}없음{% endif %}</td>
     </tr>

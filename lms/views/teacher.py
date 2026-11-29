@@ -149,11 +149,13 @@ def classes():
             return redirect(url_for("teacher.class_detail", cid=cid))
     show_archived = request.args.get("archived") == "1"
     track = request.args.get("track") if request.args.get("track") in ("단과", "재종") else ""
-    # 반끼리 비교: OMR로 올린 복습 테스트·모의고사의 평균 득점률
-    rate = """(SELECT ROUND(AVG(r.score * 100.0 / m.full_score), 1) FROM exam_results r JOIN students x ON x.id = r.student_id
+    # 반끼리 비교: OMR로 올린 복습 테스트와 모의고사의 평균 점수를 종류별로 따로 (2026-11-30 운영자 지시: 득점률 대신 평균 점수)
+    rate = """(SELECT {} FROM exam_results r JOIN students x ON x.id = r.student_id
                  JOIN mocks m ON m.id = r.mock_id JOIN books b ON b.id = m.book_id
                  WHERE x.class_id = c.id AND b.kind = '{}' AND b.is_practice = 0 AND m.full_score > 0)"""
-    rows = query(f"""SELECT c.*, COUNT(s.id) AS student_count, {rate.format('복습 테스트')} AS exam_rate, {rate.format('모의고사')} AS mock_rate
+    avg, full = "ROUND(AVG(r.score), 1)", "MAX(m.full_score)"
+    rows = query(f"""SELECT c.*, COUNT(s.id) AS student_count, {rate.format(avg, '복습 테스트')} AS exam_avg, {rate.format(full, '복습 테스트')} AS exam_full,
+                           {rate.format(avg, '모의고사')} AS mock_avg, {rate.format(full, '모의고사')} AS mock_full
                     FROM classes c
                     LEFT JOIN students s ON s.class_id = c.id AND s.active = 1
                     WHERE c.archived = ? AND (? = '' OR c.track = ?) GROUP BY c.id ORDER BY c.is_test, c.track, c.name""",
@@ -180,8 +182,10 @@ def class_detail(cid):
         ctx["students"] = query(f"""
             SELECT s.id, s.name, s.student_no, s.target, s.active,
                    u.id AS account_id, u.last_login_at,
-                   (SELECT ROUND(AVG(r.score * 100.0 / m.full_score), 1) FROM exam_results r JOIN mocks m ON m.id = r.mock_id
-                      JOIN books b ON b.id = m.book_id WHERE r.student_id = s.id AND b.is_practice = 0 AND m.full_score > 0) AS avg_pct,
+                   (SELECT ROUND(AVG(r.score), 1) FROM exam_results r JOIN mocks m ON m.id = r.mock_id
+                      JOIN books b ON b.id = m.book_id WHERE r.student_id = s.id AND b.is_practice = 0 AND b.kind = '복습 테스트') AS test_avg,
+                   (SELECT ROUND(AVG(r.score), 1) FROM exam_results r JOIN mocks m ON m.id = r.mock_id
+                      JOIN books b ON b.id = m.book_id WHERE r.student_id = s.id AND b.is_practice = 0 AND b.kind = '모의고사') AS mock_avg,
                    (SELECT COUNT(*) FROM questions WHERE student_id = s.id AND status = 'open') AS open_q
             FROM students s LEFT JOIN users u ON u.student_id = s.id
             WHERE {where} ORDER BY s.active DESC, s.name LIMIT ? OFFSET ?""",

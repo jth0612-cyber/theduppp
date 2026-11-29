@@ -34,10 +34,10 @@
       {% if groups %}<div class="field"><label for="g-copy">진도 가져오기 (선택)</label><select id="g-copy" name="copy_from"><option value="">없음</option>{% for x in groups %}<option value="{{ x.id }}">{{ x.name }}</option>{% endfor %}</select></div>{% endif %}
     </div>
     <fieldset class="field"><legend>반 (같은 구분만)</legend>
-      <div class="check-grid">
+      <div class="check-grid cg-two">
       {% for c in classes %}
         <label class="{{ 'muted' if c.group_id }}"><input type="checkbox" name="class_id" value="{{ c.id }}" {{ 'disabled' if c.group_id }}>
-          {{ c.name }} <span class="small muted">{{ c.track }}<span class="sep" aria-hidden="true"></span>{{ c.n }}명{% if not c.n_slot %}<span class="sep" aria-hidden="true"></span>수업 시간 없음{% endif %}{% if c.group_id %}<span class="sep" aria-hidden="true"></span>{{ c.group_name }}{% endif %}</span></label>
+          <b class="cg-name">{{ c.name }}</b> <span class="small muted">{{ c.track }}<span class="sep" aria-hidden="true"></span>{{ c.n }}명{% if not c.n_slot %}<span class="sep" aria-hidden="true"></span>수업 시간 없음{% endif %}{% if c.group_id %}<span class="sep" aria-hidden="true"></span>{{ c.group_name }}{% endif %}</span></label>
       {% endfor %}
       </div>
     </fieldset>

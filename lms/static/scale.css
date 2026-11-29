@@ -230,3 +230,11 @@ form :is(input, textarea, select)[aria-invalid="true"], form :is(input, textarea
   .row > .field > .seg-pick { display: flex; width: 100%; } .row > .field > .seg-pick label { flex: 1; } .row > .field > .seg-pick span { width: 100%; justify-content: center; }
   .rank-enter .btn { display: flex; width: 100%; min-height: 52px; }
 }
+/* ---- 24차 ---- */
+/* 새 진도 그룹의 반 목록: 체크 칸, 그 옆 윗줄에 반 이름, 아랫줄에 구분과 인원 (이름과 설명이 줄마다 쪼개지던 것) */
+.check-grid.cg-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; }
+.check-grid.cg-two > label { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 8px; align-items: start; margin: 0; padding: 6px 0; min-height: 0; }
+.check-grid.cg-two > label > input { grid-row: 1 / 3; margin: 3px 0 0; }
+.check-grid.cg-two .cg-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.check-grid.cg-two > label > .small { grid-column: 2; }
+@media (max-width: 640px) { .check-grid.cg-two { grid-template-columns: minmax(0, 1fr); } }
