@@ -494,7 +494,7 @@ def build_report(student_id):
         st = _stats(m)
         score = h["r"]["score"]
         mocks.append({"title": f"{m['book_title']} {m['round_no']}회", "score": score, "full": m["full_score"],
-                      "grade": analysis.grade_for(score, st["cuts"]), "n": st["n"], "wrong": h["wrong"], "kind": m["kind"], "unsure": h["unsure"], "guess": h["guess"],
+                      "grade": analysis.grade_for(score, st["cuts"]), "n": st["n"], "n_items": m["n_items"], "n_wrong": len(h["wrong"]), "wrong": h["wrong"], "kind": m["kind"], "unsure": h["unsure"], "guess": h["guess"],
                       "rate": round(100 * score / m["full_score"]) if m["full_score"] else None, "date": m["exam_date"] or "",
                       "avg": h["st"]["avg"]})
     reasons = [{"reason": t, "n": n} for t, n in Counter(   # 대표 이유: 학생 선택 > 조교 첨삭 > 자동 분석 (exams.pick_reason)
@@ -520,12 +520,13 @@ def build_report(student_id):
     types = sysdata.type_counts(sysdata.wrong_notes(code))
     summary = []
     for kd in kinds:
+        from views.care import score_parts, change_text
         rows = kd["rows"]; last = rows[-1]; prev = rows[-2] if len(rows) > 1 else None
-        sub = f"평균 {analysis._fmt(round(sum(m['score'] for m in rows) / len(rows), 1))}점"
-        if prev and prev["full"] == last["full"] and last["score"] != prev["score"]:
-            d = last["score"] - prev["score"]
-            sub = f"직전보다 {analysis._fmt(abs(d))}점 {'올랐어요' if d > 0 else '내렸어요'}"
-        summary.append({"k": f"최근 {kd['kind']}", "v": f"{analysis._fmt(last['score'])}", "unit": f"/{analysis._fmt(last['full'])}점", "sub": sub})
+        v, top, unit = score_parts(last)                       # 복습 테스트는 맞힌 문항 수, 모의고사는 점수 (환산하지 않는다)
+        vals = [score_parts(m)[0] for m in rows]
+        ch = change_text(last, prev, head="직전보다")
+        sub = ch["text"] if ch else f"평균 {analysis._fmt(round(sum(vals) / len(vals), 1))}{unit}"
+        summary.append({"k": f"최근 {kd['kind']}", "v": f"{analysis._fmt(v)}", "unit": f"/{analysis._fmt(top)}{unit}", "sub": sub})
     top = (types[0] if types else None) or ((reasons[0]["reason"], reasons[0]["n"]) if reasons else None)
     if top:
         summary.append({"k": "가장 많이 틀린 이유", "v": top[0], "unit": "", "sub": f"{top[1]}문항", "text": True})

@@ -154,7 +154,8 @@ def classes():
                  JOIN mocks m ON m.id = r.mock_id JOIN books b ON b.id = m.book_id
                  WHERE x.class_id = c.id AND b.kind = '{}' AND b.is_practice = 0 AND m.full_score > 0)"""
     avg, full = "ROUND(AVG(r.score), 1)", "MAX(m.full_score)"
-    rows = query(f"""SELECT c.*, COUNT(s.id) AS student_count, {rate.format(avg, '복습 테스트')} AS exam_avg, {rate.format(full, '복습 테스트')} AS exam_full,
+    right, items = "ROUND(AVG(r.score * m.n_items * 1.0 / m.full_score), 1)", "MAX(m.n_items)"
+    rows = query(f"""SELECT c.*, COUNT(s.id) AS student_count, {rate.format(right, '복습 테스트')} AS exam_avg, {rate.format(items, '복습 테스트')} AS exam_full,
                            {rate.format(avg, '모의고사')} AS mock_avg, {rate.format(full, '모의고사')} AS mock_full
                     FROM classes c
                     LEFT JOIN students s ON s.class_id = c.id AND s.active = 1
@@ -182,8 +183,8 @@ def class_detail(cid):
         ctx["students"] = query(f"""
             SELECT s.id, s.name, s.student_no, s.target, s.active,
                    u.id AS account_id, u.last_login_at,
-                   (SELECT ROUND(AVG(r.score), 1) FROM exam_results r JOIN mocks m ON m.id = r.mock_id
-                      JOIN books b ON b.id = m.book_id WHERE r.student_id = s.id AND b.is_practice = 0 AND b.kind = '복습 테스트') AS test_avg,
+                   (SELECT ROUND(AVG(r.score * m.n_items * 1.0 / m.full_score), 1) FROM exam_results r JOIN mocks m ON m.id = r.mock_id
+                      JOIN books b ON b.id = m.book_id WHERE r.student_id = s.id AND b.is_practice = 0 AND b.kind = '복습 테스트' AND m.full_score > 0) AS test_avg,
                    (SELECT ROUND(AVG(r.score), 1) FROM exam_results r JOIN mocks m ON m.id = r.mock_id
                       JOIN books b ON b.id = m.book_id WHERE r.student_id = s.id AND b.is_practice = 0 AND b.kind = '모의고사') AS mock_avg,
                    (SELECT COUNT(*) FROM questions WHERE student_id = s.id AND status = 'open') AS open_q

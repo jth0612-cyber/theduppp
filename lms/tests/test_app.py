@@ -732,7 +732,7 @@ class FeatureTest(AppTest):
         self.assertIn("담당 반", main)
         self.assertNotIn("실장 TEST반", page.split("담당 반", 1)[0])         # 연습반은 요약 숫자에서 빠진다
         nav = self.c.get("/t/classes").data.decode()
-        self.assertIn("복습 테스트<br>평균 점수", nav)
+        self.assertIn("복습 테스트<br>평균 정답 수", nav)
         q_page = self.c.get("/t/questions").data.decode()
         self.assertIn("학습질문 <b>1</b>", q_page)                           # 유형 탭 옆 대기 수
         self.assertIn("42p 3번", self.c.get("/t/questions?status=all&q=42p").data.decode())   # 제목 검색

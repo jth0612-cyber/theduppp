@@ -45,7 +45,7 @@
   </div>
   {% if students %}
   <div class="table-wrap"><table class="tl-2" data-rc-title="0">
-    <tr><th>이름</th><th>아이디</th><th>목표</th><th class="num">복습 테스트<br>평균 점수</th><th class="num">모의고사<br>평균 점수</th><th>질문</th><th>계정</th></tr>
+    <tr><th>이름</th><th>아이디</th><th>목표</th><th class="num">복습 테스트<br>평균 정답 수</th><th class="num">모의고사<br>평균 점수</th><th>질문</th><th>계정</th></tr>
     {% for s in students %}
     <tr class="{{ 'inactive' if not s.active }}">
       <td><a href="{{ url_for('teacher.student_detail', sid=s.id) }}">{{ s.name }}</a>{% if not s.active %} <span class="badge gray">퇴원</span>{% endif %}</td>

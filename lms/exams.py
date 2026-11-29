@@ -723,10 +723,13 @@ def classify_profile(hist):
     by_kind = {}
     for h in hist:
         m = h["mock"]; kind = (m["kind"] if "kind" in m.keys() else "") or "시험"
-        by_kind.setdefault(kind, []).append((h["r"]["score"], h["full"]))
-    kind_avg = [(k, round(sum(s for s, _ in v) / len(v), 1), max(f for _, f in v)) for k, v in by_kind.items()]
-    basis = f"시험 {n}회" + "".join(f", {k} 평균 {a:g}점" for k, a, _ in kind_avg)
-    facts = [("시험", f"{n}회", "")] + [(f"{k} 평균", f"{a:g}점", f"{f:g}점 만점") for k, a, f in kind_avg]
+        if kind == "복습 테스트" and m["n_items"]:                 # 복습 테스트는 맞힌 문항 수 / 전체 문항 수
+            by_kind.setdefault(kind, []).append((m["n_items"] - len(h["wrong"]), m["n_items"], "문항"))
+        else:                                                   # 모의고사는 득점 / 만점
+            by_kind.setdefault(kind, []).append((h["r"]["score"], h["full"], "점"))
+    kind_avg = [(k, round(sum(s for s, _, _ in v) / len(v), 1), max(f for _, f, _ in v), v[0][2]) for k, v in by_kind.items()]
+    basis = f"시험 {n}회" + "".join(f", {k} 평균 {a:g}/{f:g}{u}" for k, a, f, u in kind_avg)
+    facts = [("시험", f"{n}회", "")] + [(f"{k} 평균", f"{a:g}", f"/{f:g}{u}") for k, a, f, u in kind_avg]
     if classified:
         top = max(((c, tp) for tp, c in counts.items()), default=(0, ""))
         basis += f", 분류된 오답 {len(classified)}개 중 {top[1]} {top[0]}개({round(100 * top[0] / len(classified))}%)"

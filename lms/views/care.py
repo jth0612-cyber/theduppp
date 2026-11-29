@@ -377,9 +377,11 @@ def parent_report(student_id, limit=6):
     att = sysdata.attendance(sysdata.code_of_student(student_id))
     lines = []                                                 # 요약: 숫자로만
     if last:
-        lines.append(f"{last['title']} {num_fmt(last['score'])}/{num_fmt(last['full'])}점, 반 평균 {last['avg']}점이에요.")
-        if delta:
-            lines.append(f"이전 {last['kind'] or '시험'}보다 100점 환산으로 {abs(delta)}점 {'올랐' if delta > 0 else '내려갔'}어요.")
+        v, top, unit = score_parts(last)
+        lines.append(f"{last['title']} {num_fmt(v)}/{num_fmt(top)}{unit}, 반 평균 {last['avg']}점이에요.")
+        ch = change_text(last, prev, head=f"이전 {last['kind'] or '시험'}보다")
+        if ch:
+            lines.append(ch["text"])
     if weak:
         low = [u["unit"] for u in units[:6] if u["pct"] == weak["unit"]["pct"]] or [weak["unit"]["unit"]]   # 아래 막대에 보이는 단원 중 같은 값은 모두
         lines.append(f"최근 시험에서 가장 많이 틀린 단원: {', '.join(low)} ({num_fmt(weak['unit']['total'])}점 중 {num_fmt(weak['unit']['got'])}점)")
@@ -402,30 +404,61 @@ def num_fmt(x):
     return analysis._fmt(x)
 
 
+def score_parts(e):
+    """그 시험을 적는 법: 복습 테스트는 (맞힌 문항 수, 전체 문항 수, '문항'), 그 밖에는 (득점, 만점, '점')."""
+    items = e.get("n_items") or (e.get("n") if "n_wrong" in e and "n_items" not in e else None)
+    if e.get("kind") == "복습 테스트" and items:
+        return items - e.get("n_wrong", 0), items, "문항"
+    return e["score"], e["full"], "점"
+
+
 def rate_chart(exams_out):
-    """득점률 꺾은선 (오래된 것부터): 세로축 0~100%, 가로축 회차, 반 평균 점선, 점마다 말풍선."""
+    """점수 꺾은선 (오래된 것부터). 세로축은 환산하지 않은 실제 값: 복습 테스트는 맞힌 문항 수, 모의고사는 점수. 반 평균 점선, 점마다 말풍선."""
     seq = [e for e in reversed(exams_out) if e["rate"] is not None]
     W, H, L, R, T, B = 640, 250, 46, 18, 26, 44
     if not seq:
         return {"pts": []}
+    parts = [score_parts(e) for e in seq]
+    unit = parts[0][2] if len({u for _, _, u in parts}) == 1 else "점"
+    if unit == "점":
+        parts = [(e["score"], e["full"], "점") for e in seq]
+    vmax = max(t for _, t, _ in parts) or 1
     pw, ph = W - L - R, H - T - B
     x = lambda i: L + pw * (i + 0.5) / len(seq)
-    y = lambda v: T + ph * (1 - v / 100)
+    y = lambda v: T + ph * (1 - min(v, vmax) / vmax)
     pts = []
-    mixed = len({e.get("kind") for e in seq}) > 1               # 학부모 리포트처럼 복테·모의고사가 섞이면 종류를 붙인다
+    mixed = len({e.get("kind") for e in seq}) > 1               # 학부모 리포트처럼 복테와 모의고사가 섞이면 종류를 붙인다
     for i, e in enumerate(seq):
-        avg = round(100 * e["avg"] / e["full"]) if e.get("avg") is not None and e["full"] else None
+        v, top, _ = parts[i]
+        avg = e.get("avg")
+        if avg is not None and unit == "문항" and e["full"]:
+            avg = round(avg * top / e["full"], 1)                # 반 평균 점수를 문항 수로 (복습 테스트는 문항마다 배점이 같다)
         m = re.search(r"(\d+)회", e["title"] or "")
         tx = min(max(x(i), L + 100), W - R - 100)               # 말풍선이 그림 밖으로 나가지 않게
-        pts.append({"x": round(x(i), 1), "y": round(y(e["rate"]), 1), "v": e["rate"], "avg": avg, "ay": round(y(avg), 1) if avg is not None else None,
-                    "lab": (("복테 " if e.get("kind") == "복습 테스트" else "모의 ") if mixed else "") + (f"{m.group(1)}회" if m else str(i + 1)), "title": e["title"], "date": (e["date"] or "")[5:].replace("-", "."),
+        pts.append({"x": round(x(i), 1), "y": round(y(v), 1), "v": v, "avg": avg, "ay": round(y(avg), 1) if avg is not None else None,
+                    "lab": (("복테 " if e.get("kind") == "복습 테스트" else "모의 ") if mixed else "") + (f"{m.group(1)}회" if m else str(i + 1)), "title": e["title"], "date": (e["date"] or ""),
                     "score": e["score"], "full": e["full"], "avg_score": e.get("avg"), "tx": round(tx, 1),
-                    "ty": round(y(e["rate"]) - 64 if y(e["rate"]) - 64 > 2 else y(e["rate"]) + 14, 1)})
-    return {"w": W, "h": H, "l": L, "r": W - R, "t": T, "b": H - B, "pts": pts,
+                    "tip": f"{num_fmt(v)}/{num_fmt(top)}{unit}", "avg_tip": f"반 평균 {num_fmt(avg)}{unit}" if avg is not None else "",
+                    "ty": round(y(v) - 64 if y(v) - 64 > 2 else y(v) + 14, 1)})
+    step = vmax / 5
+    return {"w": W, "h": H, "l": L, "r": W - R, "t": T, "b": H - B, "pts": pts, "unit": unit, "name": "맞힌 문항" if unit == "문항" else "점수",
             "poly": " ".join(f"{p['x']},{p['y']}" for p in pts),
             "avg_poly": " ".join(f"{p['x']},{p['ay']}" for p in pts if p["ay"] is not None),
-            "yticks": [{"v": v, "y": round(y(v), 1)} for v in (0, 25, 50, 75, 100)],
+            "yticks": [{"v": k, "lab": num_fmt(round(step * k, 1)), "y": round(y(step * k), 1)} for k in range(6)],
             "every": max(1, -(-len(pts) // 10))}                # 가로축 글자가 겹치지 않게 (점 10개 넘으면 건너뛰기)
+
+
+def change_text(last, prev, head="지난 회차보다"):
+    """직전 같은 종류 시험과 견준 한 줄. 환산하지 않는다: 복습 테스트는 맞힌 문항 수, 모의고사는 점수. 견줄 수 없으면 None."""
+    if not (last and prev):
+        return None
+    (v, top, unit), (pv, ptop, _) = score_parts(last), score_parts(prev)
+    if top != ptop or v == pv:
+        return None
+    d = v - pv
+    if unit == "문항":
+        return {"up": d > 0, "text": f"{head} {num_fmt(abs(d))}문항 {'더 맞혔어요' if d > 0 else '덜 맞혔어요'}"}
+    return {"up": d > 0, "text": f"{head} {num_fmt(abs(d))}점 {'올랐어요' if d > 0 else '내려갔어요'}"}
 
 
 def kind_view(exams_out, kind, n=6):
@@ -434,13 +467,7 @@ def kind_view(exams_out, kind, n=6):
     last = ex[0] if ex else None
     prev = ex[1] if len(ex) > 1 else None
     delta = (last["rate"] - prev["rate"]) if last and prev and last["rate"] is not None and prev["rate"] is not None else None
-    # 위 카드에 적는 변화: 만점이 같으면 점수 차이로, 다르면 100점 환산 차이로 (학부모에게는 '%p'보다 점수가 읽힌다)
-    change = None
-    if last and prev and last["full"] == prev["full"] and last["score"] != prev["score"]:
-        d = last["score"] - prev["score"]
-        change = {"up": d > 0, "text": f"지난 회차보다 {num_fmt(abs(d))}점 {'올랐어요' if d > 0 else '내려갔어요'}"}
-    elif delta:
-        change = {"up": delta > 0, "text": f"지난 회차보다 100점 환산 {abs(delta)}점 {'올랐어요' if delta > 0 else '내려갔어요'}"}
+    change = change_text(last, prev)                          # 위 카드에 적는 변화 (환산 없이 문항 수나 점수로)
     return {"exams": ex, "last": last, "delta": delta, "change": change, "chart": rate_chart(ex), "lines": []}
 
 

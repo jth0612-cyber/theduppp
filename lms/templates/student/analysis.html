@@ -138,7 +138,7 @@
   <div class="sec-head"><h2 id="h-wa">오답 분석{% if rep and not rep.enough %}{% call help('오답 분석') %}<p>반 응시가 {{ rep.st.n }}명뿐이라 반 정답률은 보여 주지 않아요.</p>{% endcall %}{% endif %}</h2><span>{% if rep and rep.enough %}{{ rep.cls }} 기준{% endif %}</span></div>
   {% if rep and prof and prof.type != '판단 보류' %}
   <div class="learn-card"><h2>누적 학습 유형<span class="sep" aria-hidden="true"></span>{{ prof.type }}</h2>
-    <dl class="learn-facts">{% for k, v, sub in prof.facts %}<div><dt>{{ k }}</dt><dd>{{ v }}</dd>{% if sub %}<small>{{ sub }}</small>{% endif %}</div>{% endfor %}</dl></div>
+    <dl class="learn-facts">{% for k, v, sub in prof.facts %}<div><dt>{{ k }}</dt><dd>{{ v }}{% if sub and sub.startswith('/') %}<small>{{ sub }}</small>{% endif %}</dd>{% if sub and not sub.startswith('/') %}<small>{{ sub }}</small>{% endif %}</div>{% endfor %}</dl></div>
   {% endif %}
   {% if rec %}
   {# 오답 기록: 문항 카드마다 이유를 고르면 바로 저장된다 (static/wrong_record.js, views/study.py wrong_check) #}

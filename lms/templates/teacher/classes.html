@@ -34,15 +34,15 @@
 <div class="card">
   {% if classes %}
   <div class="table-wrap"><table class="cmp tl-3" data-rc-title="1">
-    <tr><th>구분</th><th>반</th><th>설명</th><th class="num">학생 수</th><th class="num">복습 테스트<br>평균 점수</th><th class="num">모의고사<br>평균 점수</th><th>개설일</th></tr>
+    <tr><th>구분</th><th>반</th><th>설명</th><th class="num">학생 수</th><th class="num">복습 테스트<br>평균 정답 수</th><th class="num">모의고사<br>평균 점수</th><th>개설일</th></tr>
     {% for c in classes %}
     <tr>
       <td><span class="badge {{ 'type' if c.track == '단과' else 'gray' }}">{{ c.track }}</span></td>
       <td><a href="{{ url_for('teacher.class_detail', cid=c.id) }}">{{ c.name }}</a></td>
       <td class="muted">{{ c.description }}</td>
       <td class="num">{{ c.student_count }}</td>
-      <td class="num">{% if c.exam_avg is not none %}{{ '%g'|format(c.exam_avg) }}<small class="muted">/{{ '%g'|format(c.exam_full) }}</small>{% else %}-{% endif %}</td>
-      <td class="num">{% if c.mock_avg is not none %}{{ '%g'|format(c.mock_avg) }}<small class="muted">/{{ '%g'|format(c.mock_full) }}</small>{% else %}-{% endif %}</td>
+      <td class="num">{% if c.exam_avg is not none %}{{ '%g'|format(c.exam_avg) }}<small class="muted">/{{ '%g'|format(c.exam_full) }}문항</small>{% else %}-{% endif %}</td>
+      <td class="num">{% if c.mock_avg is not none %}{{ '%g'|format(c.mock_avg) }}<small class="muted">/{{ '%g'|format(c.mock_full) }}점</small>{% else %}-{% endif %}</td>
       <td class="small muted">{{ c.created_at|d }}</td>
     </tr>
     {% endfor %}

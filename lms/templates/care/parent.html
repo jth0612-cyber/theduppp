@@ -21,7 +21,7 @@
   <h2 class="pr-sec">{% if week.no %}{{ week.no }}주차 {% endif %}상세 피드백</h2>
   {% for e in week.exams %}
   <section class="pr-card">
-    <div class="pr-big"><span>{{ e.title }}{% if e.date %} <small>{{ e.date|d }}</small>{% endif %}</span><b>{{ fmt(e.score) }}<small>/{{ fmt(e.full) }}점</small></b></div>
+    <div class="pr-big"><span>{{ e.title }}{% if e.date %} <small>{{ e.date|d }}</small>{% endif %}</span><b>{% if e.kind == '복습 테스트' and e.n %}{{ e.n - e.n_wrong }}<small>/{{ e.n }}문항</small>{% else %}{{ fmt(e.score) }}<small>/{{ fmt(e.full) }}점</small>{% endif %}</b></div>
     <dl class="pr-tiles{{ '' if e.grade else ' two' }}">
       <div><dt>전체 평균</dt><dd>{{ e.all_avg }}<small>점</small></dd></div>
       <div><dt>틀린 문항</dt><dd>{{ e.n_wrong }}<small>/{{ e.n }}문항</small></dd></div>
@@ -52,7 +52,7 @@
   {% if k.lines %}<section class="pr-card"><h2>요약</h2>{% for l in k.lines %}<p>{{ l }}</p>{% endfor %}</section>{% endif %}
 
   {% if chart.pts|length > 1 %}
-  <section class="pr-card"><h2>점수 변화 <small class="muted">100점 환산</small></h2>
+  <section class="pr-card"><h2>점수 변화</h2>
     {% with label = kind, me_word = r.s.name %}{% include "_rate_chart.html" %}{% endwith %}
   </section>
   {% endif %}
