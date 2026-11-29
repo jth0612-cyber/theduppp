@@ -38,16 +38,41 @@
   {% if o.chart.pts|length > 1 %}
   {% with chart = o.chart, label = o.kind %}{% include "_rate_chart.html" %}{% endwith %}
   {% endif %}
+  {% if prof and prof.type != '판단 보류' %}
+  <div class="learn-card" id="h-learn"><h2>누적 학습 유형<span class="sep" aria-hidden="true"></span>{{ prof.type }}</h2>
+    <dl class="learn-facts">{% for k, v, sub in prof.facts %}<div><dt>{{ k }}</dt><dd>{{ v }}{% if sub and sub.startswith('/') %}<small>{{ sub }}</small>{% endif %}</dd>{% if sub and not sub.startswith('/') %}<small>{{ sub }}</small>{% endif %}</div>{% endfor %}</dl></div>
+  {% endif %}
   <ul class="ss-list">
     {% for e in o.exams %}
     <li class="ss-row">
       <div class="ss-main"><a class="ss-go" href="{{ url_for('books.analysis_home', mock=e.mock_id) }}"><b>{{ e.title }}</b></a><span class="small muted">{{ (e.date or '')|d }}<span class="sep" aria-hidden="true"></span>틀린 문항 {{ e.n_wrong }}개{% if e.wrong_nos %}<span class="sep" aria-hidden="true"></span>{{ e.wrong_nos|join(', ') }}{% endif %}</span></div>
-      <div class="ss-num"><span class="ss-score"><b>{{ fmt(e.score) }}</b><small> / {{ fmt(e.full) }}</small></span><span class="small muted">반 평균 {{ fmt(e.avg) }}</span></div>
+      <div class="ss-num"><span class="ss-score"><b>{{ fmt(e.score) }}</b><small> / {{ fmt(e.full) }}{{ '문항' if e.kind == '복습 테스트' else '점' }}</small></span><span class="small muted">반 평균 {{ fmt(e.avg) }}</span></div>
     </li>
     {% endfor %}
   </ul>
 </section>
 {% endfor %}
+
+{% if units %}
+<details class="fold-sec unit-sec" id="h-unit">
+  <summary>단원별 정답률 <span class="small muted">최근 6회</span></summary>
+  <div class="card">
+{% set wk = namespace(cut=-1, n=0, stop=false) %}{% for p, g in units[:8]|groupby('pct') %}{% if not wk.stop and p < 50 and (wk.n == 0 or wk.n + g|length <= 3) %}{% set wk.cut = p %}{% set wk.n = wk.n + g|length %}{% else %}{% set wk.stop = true %}{% endif %}{% endfor %}
+  <ul class="unit-bars">{% for u in units[:8] %}<li class="{{ 'weak' if u.pct <= wk.cut }}"><span>{{ u.unit }}<small class="muted"> {{ u.got }}/{{ u.total }}문항</small></span>
+    <svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="8" rx="4" class="pb-bg"></rect><line class="pb-fg" x1="2" y1="4" x2="{{ [u.pct, 3]|max }}" y2="4"></line></svg>
+    <b>{{ u.pct }}%</b></li>{% endfor %}</ul>
+  {% if weak %}
+  <div class="weak-card">
+    <p><b>{{ weak.unit.unit }}</b> {{ weak.unit.got }}/{{ weak.unit.total }}문항<span class="sep" aria-hidden="true"></span>{{ weak.unit.pct }}%</p>
+    {% if weak.wrongs %}<p class="small">틀린 문항: {% for t, no in weak.wrongs[:8] %}{{ t }} {{ no }}번{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
+    <div class="row">
+      {% if weak.topic %}<a class="btn small primary" href="{{ url_for('games.quiz', topic=weak.topic.code) }}">TOPIC {{ weak.topic.code }} {{ weak.topic.title }} Quiz</a>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+</details>
+{% endif %}
 
 {% if not sys_scores and not has_omr %}<div class="card"><p class="muted">아직 성적이 없어요.</p></div>{% endif %}
 {% endblock %}

@@ -205,6 +205,10 @@ def videos():
     return render_template("student/videos.html", me=me, videos=_visible_videos(me["class_id"]))
 
 
+def has_kind(omr, kind):
+    return any(o["kind"] == kind for o in omr)
+
+
 @bp.route("/scores")
 @student_required
 def scores():
@@ -222,7 +226,12 @@ def scores():
     import analysis
     kind = analysis.kind_arg(request.args.get("kind"), omr[0]["kind"] if omr else "복습 테스트")   # 탭: 복습 테스트 / 모의고사
     counts = {o["kind"]: len(o["exams"]) for o in omr}
-    return render_template("student/scores.html", me=me, code=code, sys_scores=sysdata.scores(code), fmt=sysdata.fmt,
+    # 누적 학습 유형(같은 종류의 시험끼리)과 최근 6회 단원별 정답률: 한 회차의 것이 아니라 여기에 둔다 (27차)
+    import exams
+    from views.care import weak_card
+    prof = exams.classify_profile([h for h in exams.history(me["id"]) if h["mock"].get("kind") == kind]) if has_kind(omr, kind) else None
+    units, weak = weak_card(me["id"])
+    return render_template("student/scores.html", me=me, code=code, prof=prof, units=units, weak=weak, sys_scores=sysdata.scores(code), fmt=sysdata.fmt,
                            wrong_nos=lambda s: re.findall(r"\d+", s or ""),      # 조교 시스템의 '틀린문항' 글에서 번호만
                            omr=[o for o in omr if o["kind"] == kind], kind=kind, kind_counts=counts, has_omr=bool(omr))
 

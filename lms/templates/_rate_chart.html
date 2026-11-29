@@ -25,5 +25,5 @@
   </g>
   {% endfor %}
 </svg>
-<figcaption class="rc-legend"><span class="rc-key rc-key-me"></span>{{ me_word or '내 점수' }}{% if chart.avg_poly %}<span class="rc-key rc-key-avg"></span>반 평균{% endif %}</figcaption>
+<figcaption class="rc-legend"><span class="rc-key rc-key-me"></span>{{ me_word or ('내 정답 문항' if chart.unit == '문항' else '내 점수') }}{% if chart.avg_poly %}<span class="rc-key rc-key-avg"></span>반 평균{% endif %}</figcaption>
 </figure>

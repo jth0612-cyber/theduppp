@@ -460,8 +460,8 @@ class Care(unittest.TestCase):
 
     def test_parent_report_and_weak_unit(self):
         mid = self._exam()
-        page = self.c1.get(f"/s/analysis?mock={mid}").data.decode()
-        self.assertIn("단원별 성취도", page); self.assertIn("산과 염기", page)
+        page = self.c1.get("/s/scores").data.decode()                           # 단원별 정답률은 성적 변화 화면에 있다 (27차)
+        self.assertIn("단원별 정답률", page); self.assertIn("산과 염기", page)
         self.assertIn("TOPIC 24", page)                                         # 같은 단원 Quiz 로 연결
         self.c1.post(f"/s/analysis/{mid}/paper", data={"image": [(io.BytesIO(PNG), "a.png")]}, content_type="multipart/form-data")
         with self.app.app_context():

@@ -18,7 +18,7 @@
     <h2>성적 변화 <span class="small muted">{{ kind }}</span></h2>
     {{ kind_tabs(kind, 'teacher.student_detail', kind_counts, sid=s.id) }}
     {% if chart.pts|length > 1 %}
-    {% with label = kind %}{% include "_rate_chart.html" %}{% endwith %}
+    {% with label = kind, me_word = s.name %}{% include "_rate_chart.html" %}{% endwith %}
     {% else %}<p class="muted">올라온 OMR 결과가 없어요.</p>{% endif %}
   </div>
 

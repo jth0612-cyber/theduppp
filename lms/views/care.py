@@ -261,7 +261,7 @@ def t_lesson_delete(lid):
 
 # ================================================================== 취약 단원
 def unit_scores(student_id, limit=6):
-    """최근 복테·모의(문항정보에 단원이 있는 시험)에서 단원별 득점률. [{unit, got, total, pct}] 낮은 순."""
+    """최근 복테·모의(문항정보에 단원이 있는 시험)에서 단원별 정답률(문항 수 기준). [{unit, got 맞힌 문항, total 문항, pct}] 낮은 순."""
     import exams
     tot, got = {}, {}
     rows = query("""SELECT r.mock_id FROM exam_results r JOIN mocks m ON m.id = r.mock_id JOIN books b ON b.id = m.book_id
@@ -276,8 +276,8 @@ def unit_scores(student_id, limit=6):
             u = (m["info"].get(i + 1, {}) or {}).get("unit")
             if not u:
                 continue
-            tot[u] = tot.get(u, 0) + p
-            got[u] = got.get(u, 0) + (0 if (i + 1) in rep["wrong"] else p)
+            tot[u] = tot.get(u, 0) + 1
+            got[u] = got.get(u, 0) + (0 if (i + 1) in rep["wrong"] else 1)
     out = [{"unit": u, "got": got[u], "total": tot[u], "pct": round(100 * got[u] / tot[u]) if tot[u] else 0} for u in tot]
     return sorted(out, key=lambda x: (x["pct"], -x["total"]))
 
@@ -295,7 +295,7 @@ def topic_for_unit(unit):
 
 def weak_card(student_id):
     us = unit_scores(student_id)
-    weak = next((u for u in us if u["total"] >= 4 and u["pct"] < 80), None)
+    weak = next((u for u in us if u["total"] >= 2 and u["pct"] < 80), None)   # 두 문항 이상 나온 단원만
     if not weak:
         return us, None
     import exams
@@ -381,7 +381,7 @@ def parent_report(student_id, limit=6):
         lines.append(f"{last['title']} {num_fmt(v)}/{num_fmt(top)}{unit}, 반 평균 {last['avg']}점이에요.")
     if weak:
         low = [u["unit"] for u in units[:6] if u["pct"] == weak["unit"]["pct"]] or [weak["unit"]["unit"]]   # 아래 막대에 보이는 단원 중 같은 값은 모두
-        lines.append(f"최근 시험에서 가장 많이 틀린 단원: {', '.join(low)} ({num_fmt(weak['unit']['total'])}점 중 {num_fmt(weak['unit']['got'])}점)")
+        lines.append(f"최근 시험에서 가장 많이 틀린 단원: {', '.join(low)} ({weak['unit']['total']}문항 중 {weak['unit']['got']}문항 정답)")
     # 이번 주차 상세 피드백: 가장 최근 시험과 같은 주차(진도 일정표)에 본 시험들
     # 주차별 상세 피드백: 같은 주차(진도 일정표)에 본 시험끼리 묶는다. 최근 주차가 먼저, 주차 안에서는 복습 테스트가 먼저
     weeks = {}
@@ -438,7 +438,7 @@ def rate_chart(exams_out):
                     "tip": f"{num_fmt(v)}/{num_fmt(top)}{unit}", "avg_tip": f"반 평균 {num_fmt(avg)}{unit}" if avg is not None else "",
                     "ty": round(y(v) - 64 if y(v) - 64 > 2 else y(v) + 14, 1)})
     step = vmax / 5
-    return {"w": W, "h": H, "l": L, "r": W - R, "t": T, "b": H - B, "pts": pts, "unit": unit, "name": "맞힌 문항" if unit == "문항" else "점수",
+    return {"w": W, "h": H, "l": L, "r": W - R, "t": T, "b": H - B, "pts": pts, "unit": unit, "name": "정답 문항" if unit == "문항" else "점수",
             "poly": " ".join(f"{p['x']},{p['y']}" for p in pts),
             "avg_poly": " ".join(f"{p['x']},{p['ay']}" for p in pts if p["ay"] is not None),
             "yticks": [{"v": k, "lab": num_fmt(round(step * k, 1)), "y": round(y(step * k), 1)} for k in range(6)],

@@ -23,11 +23,11 @@
   <section class="pr-card">
     <div class="pr-big"><span>{{ e.title }}{% if e.date %} <small>{{ e.date|d }}</small>{% endif %}</span><b>{% if e.kind == '복습 테스트' and e.n %}{{ e.n - e.n_wrong }}<small>/{{ e.n }}문항</small>{% else %}{{ fmt(e.score) }}<small>/{{ fmt(e.full) }}점</small>{% endif %}</b></div>
     <dl class="pr-tiles{{ '' if e.grade else ' two' }}">
-      <div><dt>전체 평균</dt><dd>{{ e.all_avg }}<small>점</small></dd></div>
+      <div><dt>전체 평균</dt><dd>{% if e.kind == '복습 테스트' and e.n and e.full %}{{ fmt((e.all_avg|float * e.n / e.full)|round(1)) }}<small>/{{ e.n }}문항</small>{% else %}{{ e.all_avg }}<small>/{{ fmt(e.full) }}점</small>{% endif %}</dd></div>
       <div><dt>틀린 문항</dt><dd>{{ e.n_wrong }}<small>/{{ e.n }}문항</small></dd></div>
       {% if e.grade %}<div><dt>추정 등급</dt><dd>{{ e.grade }}<small>등급</small></dd></div>{% endif %}
     </dl>
-    {% if e.cuts %}<p class="pr-cuts"><span class="muted">추정 등급 컷</span> {% for c in e.cuts %}{{ loop.index }}등급 {{ fmt(c) }}점{% if not loop.last %} / {% endif %}{% endfor %}</p>{% endif %}
+    {% if e.cuts %}<dl class="pr-tiles pr-cut-tiles" aria-label="추정 등급 컷">{% for c in e.cuts %}<div><dt>{{ loop.index }}등급 컷</dt><dd>{{ fmt(c) }}<small>점</small></dd></div>{% endfor %}</dl>{% endif %}
     {% if e.whys %}
     <details class="pr-fold"><summary>틀린 문항 {{ e.whys|length }}개 보기</summary>
     <ul class="pr-items">{% for a in e.whys %}<li>
@@ -60,7 +60,7 @@
   {% if r.units %}
   <section class="pr-card"><h2>단원별 정답률 <small class="muted">최근 시험, 낮은 순</small></h2>
 {% set wk = namespace(cut=-1, n=0, stop=false) %}{% for p, g in r.units|groupby('pct') %}{% if not wk.stop and p < 50 and (wk.n == 0 or wk.n + g|length <= 3) %}{% set wk.cut = p %}{% set wk.n = wk.n + g|length %}{% else %}{% set wk.stop = true %}{% endif %}{% endfor %}
-    <ul class="pr-units">{% for u in r.units %}<li class="{{ 'weak' if u.pct <= wk.cut }}"><span>{{ u.unit }}<small class="muted"> {{ fmt(u.got) }}/{{ fmt(u.total) }}점</small></span>
+    <ul class="pr-units">{% for u in r.units %}<li class="{{ 'weak' if u.pct <= wk.cut }}"><span>{{ u.unit }}<small class="muted"> {{ u.got }}/{{ u.total }}문항</small></span>
       <svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="8" rx="4" class="pb-bg"></rect>{% if u.pct %}<line class="pb-fg" x1="2" y1="4" x2="{{ [u.pct, 3]|max }}" y2="4"></line>{% endif %}</svg>
       <b>{{ u.pct }}%</b></li>{% endfor %}</ul>
   </section>

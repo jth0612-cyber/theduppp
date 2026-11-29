@@ -330,3 +330,12 @@ td.dist::before { word-spacing: normal; }
 @media (max-width: 560px) { .tabs.inbox-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; } .tabs.inbox-tabs a { justify-content: center; text-align: center; } }
 
 .tp-thumb::after, td:has(> .tp-thumb)::after { content: none !important; }
+
+/* 27차: 학부모 리포트의 등급 컷은 줄글 대신 칸 */
+.pr-cut-tiles { margin-top: 8px; }
+.pr-cut-tiles dd { font-size: 16px; }
+
+/* 27차: 성적 변화로 옮긴 누적 학습 유형 */
+.sys-scores .learn-card { margin: 14px 0 6px; padding: 14px; border-radius: 14px; background: var(--raised); }
+.sys-scores .learn-card h2 { font-size: 16px; margin: 0; }
+@media (max-width: 560px) { .sys-scores .learn-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
