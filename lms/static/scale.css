@@ -161,3 +161,5 @@ div.qz-review { cursor: default; }
 @media (max-width: 720px) { main table.rowcards td.rc-title > a:only-child { display: flex; justify-content: space-between; gap: 8px; } }
 /* 조교 답변 수 표는 폰에서 옆으로 밀어 본다 */
 .table-wrap { overflow-x: auto; }
+/* 소도시 명상 입장 카드: 들어가기와 취소 두 버튼은 같은 너비 */
+.w3-enter-card { gap: 10px; min-width: 260px; } .w3-enter-card .btn.big { width: 100%; margin-top: 0; } .w3-enter-card h1 { margin-bottom: 10px; }

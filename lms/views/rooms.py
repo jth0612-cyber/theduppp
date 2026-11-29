@@ -20,7 +20,6 @@ PLACES = {
 # 장소 카드의 여행 포스터: 세로 일본어 이름, 영어 이름
 POSTER = {"sento": ("露天風呂", "OPEN-AIR BATH"), "eki": ("汐見浜駅", "SEASIDE STATION"),
           "kissa": ("喫茶 雨音", "ALLEY CAFÉ")}
-ENTER_TEXT = {"sento": "온천에 들어가기", "eki": "역으로 올라가기", "kissa": "찻집 문 열기"}
 # 노천탕 화롯가 방석 번호 (화롯가 오두막 3채 × 방석 4장, 탕 자리 8개 다음)
 SENTO_HEARTH = set(range(8, 20))
 # 3D 장소 안 판(칠판·역 노트)에 학생 글을 띄우는 곳
@@ -228,7 +227,6 @@ def room(place):
                            members=[_member_json(m, g.user["id"], king) for m in _members(place)],
                            rank=_ranking(place, _since("week"), limit=5), my_rank=_my_rank(place, _since("week"), g.user["id"]),
                            today=_my_today(g.user["id"]), plans=PLAN_CHOICES, plan_default=PLAN_DEFAULT,
-                           enter_text=ENTER_TEXT.get(place, "들어가기"),
                            board_on=place in BOARDS, cairns=_cairns(place, g.user["id"]))
 
 

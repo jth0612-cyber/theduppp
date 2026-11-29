@@ -48,10 +48,8 @@
     <div class="w3-enter" data-enter>
       <div class="w3-enter-card">
         <h1>{{ info[0] }}</h1>
-        <p>{{ info[1] }}</p>
-        <button type="button" class="btn primary big" data-enter-btn>{{ enter_text }}</button>
-        <p class="fine">소리 있음</p>
-        <p class="small"><a href="{{ url_for('rooms.rooms') }}">← 장소</a></p>
+        <button type="button" class="btn primary big" data-enter-btn>들어가기</button>
+        <a class="btn big" href="{{ url_for('rooms.rooms') }}">취소</a>
       </div>
     </div>
     <noscript><p class="w3-fallback">자바스크립트를 켜야 보여요. <a href="{{ url_for('rooms.room', place=key, flat=1) }}">그림 버전으로 보기</a></p></noscript>
