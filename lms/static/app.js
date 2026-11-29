@@ -667,7 +667,9 @@ document.querySelectorAll(".is-staff main table:not(.sched):not(.sched-cal):not(
     var el = e.target, form = el.form;
     if (!form || form.noValidate || !boxOf(el)) return;
     e.preventDefault();
-    var box = boxOf(el), p = box.querySelector("[data-auto-err]");
+    var box = boxOf(el), p = box.querySelector("[data-auto-err]"), row = box.closest(".row");
+    el.setAttribute("aria-invalid", "true");
+    if (!p && row && row.querySelector("[data-auto-err]")) return;      // 한 줄에는 글을 하나만 (좁은 칸에서 옆 글과 겹친다). 나머지는 빨간 테두리로
     if (!p) { p = document.createElement("p"); p.className = "field-err"; p.setAttribute("data-auto-err", ""); p.setAttribute("role", "alert"); box.appendChild(p); }
     p.textContent = textOf(el); el.setAttribute("aria-invalid", "true");
     if (!first) {
