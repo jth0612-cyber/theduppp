@@ -27,7 +27,6 @@
       <div><dt>틀린 문항</dt><dd>{{ k.last.n_wrong }}<small>/{{ k.last.n }}문항</small></dd></div>
       <div><dt>100점 환산</dt><dd>{{ k.last.rate }}<small>점</small></dd></div>
     </dl>
-    {% if k.last.unsure or k.last.guess %}<p class="small muted">{% if k.last.unsure %}확신 없이 맞힘 {{ k.last.unsure|join(', ') }}번{% endif %}{% if k.last.unsure and k.last.guess %}<span class="sep" aria-hidden="true"></span>{% endif %}{% if k.last.guess %}찍어서 맞힘 {{ k.last.guess|join(', ') }}번{% endif %}</p>{% endif %}
   </section>
   {% else %}<section class="pr-card"><p>아직 올라온 {{ kind }} 결과가 없어요.</p></section>{% endif %}
 
@@ -43,9 +42,11 @@
 
   {% if k.last and k.last.whys %}
   <section class="pr-card"><h2>틀린 문항 <small class="muted">{{ k.last.title }}</small></h2>
-    <ul class="pr-why">{% for a in k.last.whys %}<li><span class="pr-no">{{ a.no }}번</span><span><b>{{ {'찍음': '추측해서 풂'}.get(a.type, a.type) or '오답' }}</b>{% if a.unit %} <small class="muted">{{ a.unit }}</small>{% endif %}
+    <ul class="pr-why">{% for a in k.last.whys %}<li><span class="pr-no">{{ a.no }}번</span><span><b>{{ a.type or '오답' }}</b>{% if a.unit %} <small class="muted">{{ a.unit }}</small>{% endif %}
       {% if a.mine or a.key %}<br><small class="muted">{% if a.mine %}학생 답 {{ a.mine }}<span class="sep" aria-hidden="true"></span>{% endif %}정답 <u class="ans-key">{{ a.key }}</u></small>{% endif %}
-      {% if a.text %}<br><small>{{ a.text }}</small>{% endif %}</span></li>{% endfor %}</ul>
+      {% if a.text %}<br><small>{{ a.text }}</small>{% endif %}
+      <br><small><span class="muted">학생이 선택한 오답 사유</span> {{ a.picked|join(', ') or '미입력' }}</small>
+      {% if a.common %}<br><small><span class="muted">이 문항을 틀린 수강생들이 가장 많이 고른 오답 사유</span> {{ a.common|join(', ') }}</small>{% endif %}</span></li>{% endfor %}</ul>
   </section>
   {% endif %}
 

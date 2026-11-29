@@ -22,6 +22,7 @@
   var btns = document.querySelectorAll("[data-dnd]");
   function paint(granted) {
     var on = want() && granted;
+    document.querySelectorAll("[data-dnd-note]").forEach(function (p) { p.hidden = false; });
     btns.forEach(function (b) { b.hidden = false; b.setAttribute("aria-pressed", on ? "true" : "false"); b.textContent = on ? "방해 금지 켜짐" : "방해 금지 꺼짐"; });
   }
   function refresh() {

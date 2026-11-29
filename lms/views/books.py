@@ -146,10 +146,14 @@ SHOP_ALT = {"lineup": "LINE UP 통합과학 II(빨강)와 I 두 권", "framing":
             "squeeze": "Squeeze Season 1과 Season 2 주간지 두 권", "sweep": "SWEEP 주간지 앞표지와 보라색 뒤표지"}
 
 
+def _in_app():
+    return "THeduApp/" in (request.user_agent.string or "")
+
+
 @bp.app_context_processor
 def _shop_ready():
     """구매 링크를 하나라도 넣었을 때만 학생 메뉴에 '교재 구매'를 보인다 (전부 '준비 중'인 화면은 숨긴다. 운영자 결정 2026-11-27)."""
-    if g.get("user") is None:
+    if g.get("user") is None or _in_app():      # 앱에서는 구매 링크를 숨긴다 (스토어 심사. 운영자 결정 2026-11-29)
         return {}
     return {"shop_ready": bool(query("SELECT 1 FROM settings WHERE substr(key, 1, 4) = 'buy_' AND value != '' LIMIT 1", one=True))}
 
@@ -195,6 +199,8 @@ def shop_save():
 @bp.route("/s/books/buy")
 @member_required
 def shop():
+    if _in_app():
+        return redirect(url_for("student.home"))
     links = shop_links()
     return render_template("student/shop.html", books=[{"key": k, "name": n, "sub": sub, "url": links[k], "alt": SHOP_ALT[k]} for k, n, sub in SHOP_BOOKS])
 
@@ -503,9 +509,14 @@ def mock_sms(mid):
         phone = decrypt(r["parent_phone_enc"])
         return {"r": r, "phone": phone, "state": "수신미동의" if not r["sms_ok"] else ("연락처없음" if not phone else "")}
 
-    def full(r):                                   # 한 명의 문자 원문 (문안 형식은 exams.compose_sms 그대로)
-        text = exams.sms_for(mid, r["student_id"], cs)
-        text += f"\n\n학생 리포트: {root}{url_for('care.parent_page', token=parent_token(r['student_id']))}"
+    kind = request.args.get("type") if request.args.get("type") in ("detail", "full") else "result"
+
+    def full(r):                                   # 한 명의 문자 원문. result·detail: exams.weekly_sms, full: 예전 분석 문자(exams.compose_sms)
+        link = f"{root}{url_for('care.parent_page', token=parent_token(r['student_id']))}"
+        if kind == "full":
+            text = exams.sms_for(mid, r["student_id"], cs) + f"\n\n학생 리포트: {link}"
+        else:
+            text = exams.weekly_sms(mid, r["student_id"], kind, link)
         return dict(head(r), text=text, bytes=exams.sms_bytes(text))
 
     if request.args.get("csv"):
@@ -523,17 +534,17 @@ def mock_sms(mid):
     word, cls = request.args.get("q", "").strip()[:20], request.args.get("cls", "")
     rows = [r for r in cs["rows"] if (not cls or r["cls"] == cls)
             and (not word or word in r["name"] or word in (r["student_no"] or ""))]
-    keep = {"q": word or None, "cls": cls or None}
+    keep = {"q": word or None, "cls": cls or None, "type": kind if kind != "result" else None}
     sid = request.args.get("sid", type=int)
     if sid:
         r = next((x for x in cs["rows"] if x["student_id"] == sid), None) or abort(404)
         i = next((k for k, x in enumerate(rows) if x["student_id"] == sid), None)
         nxt = rows[i + 1] if i is not None and i + 1 < len(rows) else None
         audit("sms_view", f"mock:{mid} student:{sid}")
-        return render_template("teacher/mock_sms.html", m=m, one=full(r), nxt=nxt, keep=keep, title=exams.exam_title(m))
+        return render_template("teacher/mock_sms.html", m=m, kind=kind, one=full(r), nxt=nxt, keep=keep, title=exams.exam_title(m))
     n = max(20, min(request.args.get("n", 20, type=int), 2000))
     audit("sms_view", f"mock:{mid}")
-    return render_template("teacher/mock_sms.html", m=m, one=None, rows=[head(r) for r in rows[:n]], total=len(rows), all_n=len(cs["rows"]), n=n,
+    return render_template("teacher/mock_sms.html", m=m, kind=kind, one=None, rows=[head(r) for r in rows[:n]], total=len(rows), all_n=len(cs["rows"]), n=n,
                            classes=sorted({r["cls"] for r in cs["rows"]}), word=word, cls=cls, keep=keep, title=exams.exam_title(m))
 
 
@@ -561,7 +572,8 @@ def ta_note(mid, sid):
             (text, g.user["id"], mid, sid))
     audit("ta_note", f"mock:{mid} student:{sid}")
     flash("피드백을 저장했어요. 문자에 바로 들어가요." if text else "피드백을 삭제했어요.", "ok")
-    return redirect(url_for("books.mock_sms", mid=mid, sid=sid, q=request.form.get("q") or None, cls=request.form.get("cls") or None))
+    return redirect(url_for("books.mock_sms", mid=mid, sid=sid, q=request.form.get("q") or None, cls=request.form.get("cls") or None,
+                            type=request.form.get("type") or None))
 
 
 @bp.route("/t/feedback-notes.csv")

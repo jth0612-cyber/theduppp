@@ -813,6 +813,55 @@ def sms_for(mid, student_id, cs=None):
     return compose_sms(rep, rep["r"]["name"], overall=(rep["r"].get("ta_note") or "").strip(), extra=extra)
 
 
+# ---------------------------------------------------------------- 주차 문자 두 종 (운영자 문안 2026-11-29)
+def week_tests(mid, student_id):
+    """이 회차와 같은 주차(진도 일정표의 복테·모의고사 회차)에 본 시험들. (주차 번호 또는 None, [회차 id]) 복습 테스트가 먼저."""
+    m = load_mock(mid)
+    review = m["kind"] == "복습 테스트"
+    w = query(f"""SELECT w.week_no, w.review_round, w.mock_round FROM group_weeks w JOIN classes c ON c.group_id = w.group_id
+                  JOIN students s ON s.class_id = c.id WHERE s.id = ? AND w.{'review_round' if review else 'mock_round'} = ?
+                  ORDER BY w.week_no DESC LIMIT 1""", (student_id, m["round_no"]), one=True)
+    if w is None:
+        return None, [mid]
+    o = query("""SELECT m.id FROM mocks m JOIN books b ON b.id = m.book_id JOIN exam_results r ON r.mock_id = m.id AND r.student_id = ?
+                 WHERE b.kind = ? AND b.is_practice = ? AND m.round_no = ? AND m.n_items > 0 ORDER BY m.id DESC LIMIT 1""",
+              (student_id, "모의고사" if review else "복습 테스트", m["is_practice"], w["mock_round"] if review else w["review_round"]), one=True)
+    ids = [mid] + ([o["id"]] if o else [])
+    return w["week_no"], ids if review else ids[::-1]
+
+
+def weekly_sms(mid, student_id, kind, link=""):
+    """kind 'result': 수업 직후 결과 문자 (반 평균, 반 상위 10% 평균).
+    kind 'detail': 모든 반이 시험을 본 뒤의 상세 피드백 문자 (전체 평균, 추정 등급 컷, 리포트 주소)."""
+    import math
+    week, ids = week_tests(mid, student_id)
+    lines, name = [], ""
+    for i in ids:
+        cs = class_stats(i)
+        rep = student_report(i, student_id, cs)
+        if rep is None:
+            continue
+        m, name = rep["mock"], rep["r"]["name"]
+        lines.append(f"{m['book_title']} {m['round_no']}회: {num(rep['r']['score'])} / {num(m['full_score'])}점")
+        if kind == "result":
+            lines.append(f"반 평균: {num(rep['st']['avg'])}점")
+            mine = sorted((r["score"] for r in cs["rows"] if r["cls"] == rep["cls"]), reverse=True)
+            lines.append(f"상위 10% 평균: {num(avg1(mine[:max(1, math.ceil(len(mine) / 10))]))}점")
+        else:
+            lines.append(f"전체 수강생 평균: {num(rep['all']['avg'])}점")
+            cuts = analysis.grade_cuts([r["score"] for r in cs["rows"]]) if m["kind"] == "모의고사" else []
+            if cuts:
+                lines.append("추정 1·2·3등급 컷: " + " / ".join(f"{num(c['raw'])}점" for c in cuts[:3]))
+    if not lines:
+        return None
+    wk = f"{week}주차 " if week else ""
+    if kind == "result":
+        head, tail = "테스트/모의고사 결과", ["상세 피드백 문자는 다음주 수요일에 발송됩니다.", "오늘도 수고 많으셨습니다. :)"]
+    else:
+        head, tail = "상세 피드백", ([f"상세 리포트 확인하기: {link}"] if link else []) + ["지난 한 주 수고 많으셨습니다. 앞으로도 학생 분들과 함께 최선을 다하겠습니다. :)"]
+    return "\n".join([f"{SET['sign']} {name} 학생 {wk}{head}"] + lines + tail)
+
+
 # ---------------------------------------------------------------- 연습반 (실장 TEST반)
 _SURNAMES = "김이박최정강조윤장임한오서신권황안송류홍"
 _GIVEN = ["민준", "서연", "도윤", "하은", "시우", "지유", "주원", "서윤", "예준", "지민", "하준", "수아", "지호", "채원", "준서",

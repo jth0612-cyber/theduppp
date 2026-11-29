@@ -201,9 +201,13 @@ def wrong_check(mid):
             def right(name):                                 # 맞힌 문항 번호만 받는다
                 ns = {int(x) for x in request.form.getlist(name) if x.isdigit()} if lucky == "1" else set()
                 return ",".join(str(n) for n in sorted(ns) if 1 <= n <= gr["n_items"] and n not in wrong)
+            unsure = right("unsure")
+            guess = ",".join(n for n in right("guess").split(",") if n and n not in unsure.split(","))   # 둘 다 고르면 '확신 없음'만
             execute("""INSERT INTO wrong_checks (user_id, mock_id, unsure, guess) VALUES (?, ?, ?, ?)
                        ON CONFLICT(user_id, mock_id) DO UPDATE SET unsure = excluded.unsure, guess = excluded.guess,
-                       done_at = datetime('now', 'localtime')""", (uid, mid, right("unsure"), right("guess")))
+                       done_at = datetime('now', 'localtime')""", (uid, mid, unsure, guess))
+        if request.form.get("auto"):                          # 문항을 넘길 때의 자동 저장
+            return "", 204
         flash(f"{gr['title']} 오답 체크를 저장했어요.", "ok")
         return redirect(url_for("study.wrong_notes", kind="mock" if gr["kind"] == "모의고사" else "review"))
     chk = query("SELECT * FROM wrong_checks WHERE user_id = ? AND mock_id = ?", (uid, mid), one=True)

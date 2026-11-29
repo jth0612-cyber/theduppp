@@ -334,18 +334,30 @@ def parent_report(student_id, limit=6):
             continue
         _, _, marks = paper_of(r["mock_id"], student_id)
         whys = []
+        # 문항별 오답 사유: 이 학생이 오답 체크에서 고른 것, 이 문항을 틀린 다른 수강생들이 많이 고른 것(최대 3개)
+        from collections import Counter
+        from views.study import WRONG_REASONS
+        short = {key: name for key, _, name, _ in WRONG_REASONS}
+        mine_why, others = {}, {}
+        for n in query("""SELECT w.item_no, w.reasons, u.student_id FROM wrong_notes w JOIN users u ON u.id = w.user_id
+                           WHERE w.mock_id = ? AND w.reasons != ''""", (r["mock_id"],)):
+            keys = [x for x in n["reasons"].split(",") if x in short]
+            if n["student_id"] == student_id:
+                mine_why[n["item_no"]] = [short[x] for x in keys]
+            else:
+                others.setdefault(n["item_no"], Counter()).update(keys)
         for a in rep["wrongs"]:
             k = marks.get(a["no"], {})
-            if k.get("reason") or k.get("memo") or a["type"]:
-                # 번호·유형은 앞에 따로 나오니 분석 문장의 '4번은 ○○ 오류입니다(…)' 머리는 떼고 고른 선지 설명만 남긴다
-                text = k.get("memo") or re.sub(r"^\d+번은 (?:\S+ )*?오류(?:입니다|로,)\s*\(?", "", a["analysis"] or "").rstrip(").")
-                whys.append({"no": a["no"], "type": a["type"], "text": "" if text == f"{a['no']}번" or text.endswith("분류한 문항입니다") else text,
-                             "unit": a.get("unit") or "", "mine": a.get("mine") or "", "key": a.get("key") or ""})
+            # 번호·유형은 앞에 따로 나오니 분석 문장의 '4번은 ○○ 오류입니다(…)' 머리는 떼고 고른 선지 설명만 남긴다
+            text = k.get("memo") or re.sub(r"^\d+번은 (?:\S+ )*?오류(?:입니다|로,)\s*\(?", "", a["analysis"] or "").rstrip(").")
+            whys.append({"no": a["no"], "type": a["type"], "text": "" if text == f"{a['no']}번" or text.endswith("분류한 문항입니다") else text,
+                         "unit": a.get("unit") or "", "mine": a.get("mine") or "", "key": a.get("key") or "",
+                         "picked": mine_why.get(a["no"], []),
+                         "common": [short[x] for x, _ in others.get(a["no"], Counter()).most_common(3)]})
         full = rep["mock"]["full_score"]
         exams_out.append({"mock_id": r["mock_id"], "title": exams.exam_title(rep["mock"]), "kind": rep["mock"].get("kind") or "", "score": rep["r"]["score"], "full": full, "avg": rep["st"]["avg"],
                           "date": rep["mock"]["exam_date"], "rate": round(100 * rep["r"]["score"] / full) if full else None,
-                          "n_wrong": len(rep["wrong"]), "wrong_nos": list(rep["wrong"]), "n": rep["mock"]["n_items"], "whys": whys,
-                          "unsure": rep["unsure"], "guess": rep["guess"]})
+                          "n_wrong": len(rep["wrong"]), "wrong_nos": list(rep["wrong"]), "n": rep["mock"]["n_items"], "whys": whys})
     last = exams_out[0] if exams_out else None
     prev = next((e for e in exams_out[1:] if e["kind"] == last["kind"]), None) if last else None   # 같은 종류끼리 비교
     delta = (last["rate"] - prev["rate"]) if last and prev and last["rate"] is not None and prev["rate"] is not None else None

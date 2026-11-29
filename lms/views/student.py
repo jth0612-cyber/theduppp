@@ -55,7 +55,8 @@ def home():
            WHERE q.student_id = ? AND a.created_at >= {week}) AS answers,
         (SELECT COUNT(*) FROM lessons WHERE class_id = ? AND created_at >= {week}) AS lessons""",
                  (g.user["id"], me["id"], me["id"], me["class_id"]), one=True)
-    if "THeduApp/" in (request.user_agent.string or "") or request.args.get("view") == "app":
+    # 앱과 휴대폰 브라우저는 같은 홈을 본다 (운영자 결정 2026-11-29). PC 는 넓은 화면용 홈
+    if re.search(r"THeduApp/|Mobi|Android|iPhone", request.user_agent.string or "") or request.args.get("view") == "app":
         return render_template("student/app_home.html", me=me, a=app_home(me), news=news)
     return render_template("student/home.html", me=me, notices=notices, questions=questions, cast=cast, news=news)
 

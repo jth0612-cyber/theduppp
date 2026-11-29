@@ -146,6 +146,9 @@ class LinkTest(unittest.TestCase):
         self.assertNotIn("smartstore", home)
         self.assertEqual(self.app.test_client().get("/s/books/buy").status_code, 302)   # 로그인 전에는 막힘
         s = self.signup("K7QM-3XPA") if self.push(self.tables()) else None
+        app = {"User-Agent": "Mozilla/5.0 Mobile THeduApp/1.0"}                              # 앱에서는 구매 링크를 숨긴다
+        self.assertEqual(s.get("/s/books/buy", headers=app).status_code, 302)
+        self.assertNotIn("교재 구매", s.get("/", headers=app).data.decode() + self.app.test_client().get("/", headers=app).data.decode())
         page = s.get("/s/books/buy").data.decode()
         self.assertIn('href="https://smartstore.naver.com/thedu/products/1"', page)
         self.assertIn('href="https://example.com/sweep"', page)

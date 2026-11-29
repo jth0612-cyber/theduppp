@@ -4,7 +4,7 @@
 {% block content %}
 <header class="ed-head ed-head-split">
   <div>
-    <h1>소도시 명상{% call help('소도시 명상') %}<p>자리에 앉으면 집중 시간이 재어져요. 5분 이상 집중한 시간만 기록돼요.</p><p>안드로이드 앱에서 방해 금지를 켜 두면 집중하는 동안 휴대폰이 방해 금지로 바뀌고, 끝나면 돌아와요.</p><p>노천탕에서는 집중을 한 번 끝낼 때마다 내 돌탑에 돌이 하나 올라가요. 돌탑은 월요일마다 새로 쌓아요.</p>{% endcall %}</h1>
+    <h1>소도시 명상{% call help('소도시 명상') %}<p>자리에 앉으면 집중 시간이 재어져요. 5분 이상 집중한 시간만 기록돼요.</p><p data-dnd-note hidden>방해 금지를 켜 두면 집중하는 동안 휴대폰이 방해 금지로 바뀌고, 끝나면 돌아와요.</p><p>노천탕에서는 집중을 한 번 끝낼 때마다 내 돌탑에 돌이 하나 올라가요. 돌탑은 월요일마다 새로 쌓아요.</p>{% endcall %}</h1>
     <p class="ed-lede">오늘 <b>{{ today }}분</b><span class="sep" aria-hidden="true"></span>이번 주 <b>{{ week }}분</b></p>
   </div>
   <div class="ed-acts"><button type="button" class="btn" data-dnd hidden aria-pressed="false">방해 금지 꺼짐</button>

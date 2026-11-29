@@ -62,6 +62,14 @@ class StudyTest(unittest.TestCase):
             return query(sql, args, one)
 
     # 1
+    def parent_page(self, sid):
+        from views import care
+        with self.app.app_context():
+            tok = care.parent_token(sid)
+        r = self.app.test_client().get(f"/p/{tok}")
+        self.assertEqual(r.status_code, 200)
+        return r.data.decode()
+
     def test_guide_removed(self):
         s = self.student(0)
         self.assertEqual(s.get("/s/guide").status_code, 404)
@@ -98,6 +106,15 @@ class StudyTest(unittest.TestCase):
         self.assertEqual((c["unsure"], c["guess"]), ("3,4", "5"))
         for page in (self.t.get("/t/students/1/report").data.decode(), s.get(f"/s/analysis?mock={mid}").data.decode()):
             self.assertIn("확신 없이 맞힘", page); self.assertIn("3, 4번", page); self.assertIn("찍어서 맞힘", page)
+        page = self.parent_page(1)
+        self.assertNotIn("맞힘", page)
+        self.assertIn("학생이 선택한 오답 사유</span> 조건 독해, 계산 실수", page)
+        r = s.post(f"/s/wrong/{mid}", data={"auto": "1", "r25": "calc"})                               # 문항을 넘길 때의 자동 저장
+        self.assertEqual(r.status_code, 204)
+        self.assertEqual(self.q("SELECT reasons FROM wrong_notes WHERE item_no = 25", one=True)["reasons"], "calc")
+        s.post(f"/s/wrong/{mid}", data={"lucky": "1", "unsure": ["3"], "guess": ["3", "5"]})          # 한 문항은 한쪽에만
+        c = self.q("SELECT * FROM wrong_checks", one=True)
+        self.assertEqual((c["unsure"], c["guess"]), ("3", "5"))                 # 학부모 리포트에는 내지 않는다 (운영자 결정 2026-11-29)
         s.post(f"/s/wrong/{mid}", data={"r25": "time", "lucky": "0"})                                  # X: 번호를 비운다
         self.assertNotIn("확신 없이 맞힘", self.t.get("/t/students/1/report").data.decode())
         c = self.q("SELECT * FROM wrong_checks", one=True)

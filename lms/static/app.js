@@ -514,7 +514,11 @@ document.querySelectorAll(".is-staff main table:not(.sched):not(.sched-cal):not(
   var bar = document.querySelector("[data-pick-bar]");
   if (!bar) return;
   var form = bar.closest("form"), n = bar.querySelector("[data-pick-n]");
-  var count = function () { if (n) n.textContent = form.querySelectorAll('input[name="sid"]:checked').length; };
+  var count = function () {
+    var c = form.querySelectorAll('input[name="sid"]:checked').length;
+    if (n) { n.textContent = c; n.closest("button").disabled = !c; }   // 0명이면 결시 확인을 누를 수 없다
+  };
+  count();
   form.addEventListener("change", function (e) {
     var g = e.target.closest("[data-pick-group]");
     if (g && e.target.hasAttribute("data-pick-all")) g.querySelectorAll('input[name="sid"]').forEach(function (c) { c.checked = e.target.checked; });

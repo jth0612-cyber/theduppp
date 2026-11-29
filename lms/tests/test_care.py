@@ -469,7 +469,7 @@ class Care(unittest.TestCase):
         self.assertEqual(anon.get("/p/short").status_code, 404)
         lst = self.ta.get(f"/t/mocks/{mid}/sms").data.decode()                      # 목록에는 문자 원문이 없고, 학생을 눌러야 열린다
         self.assertIn(f"sid={self.s1}", lst); self.assertNotIn(f"/p/{tok}", lst)
-        sms = self.ta.get(f"/t/mocks/{mid}/sms?sid={self.s1}").data.decode()
+        sms = self.ta.get(f"/t/mocks/{mid}/sms?sid={self.s1}&type=detail").data.decode()
         self.assertIn(f"/p/{tok}", sms); self.assertIn("문자 복사", sms)
         self.assertIn("찾는 학생이 없어요", self.ta.get(f"/t/mocks/{mid}/sms?q=없는이름").data.decode())
         self.assertEqual(self.ta.get(f"/t/mocks/{mid}/sms?sid=99999").status_code, 404)

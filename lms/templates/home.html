@@ -124,9 +124,9 @@
     <li><a href="{{ url_for('books.analysis_home') }}">
       <span class="g-body"><b>시험 분석</b></span>
       <span class="g-go" aria-hidden="true">→</span></a></li>
-    <li><a href="{{ url_for('books.shop') }}">
+    {% if 'THeduApp/' not in (request.user_agent.string or '') %}    <li><a href="{{ url_for('books.shop') }}">
       <span class="g-body"><b>교재 구매</b></span>
-      <span class="g-go" aria-hidden="true">→</span></a></li>
+      <span class="g-go" aria-hidden="true">→</span></a></li>{% endif %}
   </ul>
 </section>
 {% endblock %}

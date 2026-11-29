@@ -119,6 +119,7 @@ input.score { width: 90px; text-align: right; }
 .btn:hover { text-decoration: none; background: var(--raised); border-color: var(--ink); }
 .btn.primary { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
 .btn.primary:hover { background: color-mix(in srgb, var(--ink) 86%, var(--sheet)); }
+.btn:disabled { opacity: .4; cursor: default; pointer-events: none; }
 .btn.danger { color: var(--danger); border-color: var(--danger); }
 .btn.small { min-height: 30px; padding: 0 10px; font-size: 13px; }
 .btn.link { border: none; background: none; color: var(--accent-ink); padding: 0; min-height: 0; }

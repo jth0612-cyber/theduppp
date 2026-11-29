@@ -135,7 +135,7 @@ def callback():
         flash("가입 승인 대기 중이에요. 선생님이 승인하면 이 Google 계정으로 로그인할 수 있어요.", "error")
         return redirect(url_for("auth.login"))
     if user is None:
-        flash("이 Google 계정과 연결된 계정이 없어요. 수험번호로 로그인한 뒤 '내 계정'에서 Google 계정을 연결해 주세요.",
+        flash("이 Google 계정과 연결된 계정이 없어요. 아이디로 로그인한 뒤 '내 계정'에서 Google 계정을 연결해 주세요.",
               "error")
         return redirect(url_for("auth.login"))
     if user["disabled"]:
@@ -159,5 +159,5 @@ def unlink():
         return redirect(url_for("auth.login"))
     execute("UPDATE users SET google_sub = NULL, google_email = NULL WHERE id = ?", (g.user["id"],))
     audit("google_unlinked", f"user:{g.user['username']}")
-    flash("Google 계정 연결을 해제했어요. 이제 수험번호와 비밀번호로만 로그인할 수 있어요.", "ok")
+    flash("Google 계정 연결을 해제했어요. 이제 아이디와 비밀번호로만 로그인할 수 있어요.", "ok")
     return redirect(url_for("auth.change_password"))
