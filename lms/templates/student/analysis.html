@@ -144,7 +144,7 @@
   <div class="wr-head">
     <p class="wr-state"><b data-wr-state>{% if rec.state == 'left' %}이유 {{ rec.left|length }}문항 남음{% elif rec.state == 'ask' %}맞힌 문항 확인 남음{% else %}기록 완료{% endif %}</b><a class="small" href="#wr-{{ rec.left[0] if rec.left else '' }}" data-wr-first{{ '' if rec.left else ' hidden' }}>남은 문항으로</a>{% if rec.right %}<a class="small" href="#wr-board" data-wr-toboard{{ '' if rec.state == 'ask' else ' hidden' }}>맞힌 문항 확인</a>{% endif %}{% if rec.state == 'done' %}<a class="small" href="{{ url_for('study.wrong_notes', view='open') }}">남은 회차 보기</a>{% endif %}</p>
     {% if rec.state == 'done' and rec.top %}
-    <p class="small">많이 선택한 이유{% for t in rec.top %}<span class="sep" aria-hidden="true"></span><b>{{ t.reason }}</b> {% for no in t.nos %}<a href="#wr-{{ no }}">{{ no }}번</a>{{ ', ' if not loop.last }}{% endfor %}{% endfor %}</p>
+    <p class="small">많이 선택한 이유{% for t in rec.top %}<span class="sep" aria-hidden="true"></span><span class="keep"><b>{{ t.reason }}</b> {% for no in t.nos %}<a href="#wr-{{ no }}">{{ no }}번</a>{{ ', ' if not loop.last }}{% endfor %}</span>{% endfor %}</p>
     {% endif %}
     {% if my_wrong %}<p class="small muted"><span data-wr-hint>{% if rec.left %}틀린 문항마다 이유를 선택해 주세요. 여러 개 선택할 수 있어요.{% elif rec.state == 'ask' %}이유를 모두 선택했어요. 맞힌 문항만 확인하면 끝나요.{% endif %}</span> 선택한 이유는 학부모 리포트에도 보여요.</p>{% endif %}
   </div>

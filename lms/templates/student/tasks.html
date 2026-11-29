@@ -16,13 +16,13 @@
 {% else %}
 <section class="card todo-rows" aria-labelledby="h-todo">
   <h2 id="h-todo">미제출 과제 <b class="{{ 'txt-danger' if left }}">{{ left }}개</b></h2>
-  {% if ns.todo %}<ul class="list-rows">{% for r in ns.todo %}{{ row(r, false) }}{% endfor %}</ul>
+  {% if ns.todo %}<ul class="list-rows lr-subwrap">{% for r in ns.todo %}{{ row(r, false) }}{% endfor %}</ul>
   {% else %}<p class="muted">모두 제출했어요.</p>{% endif %}
 </section>
 {% if ns.done %}
 <section class="card" aria-labelledby="h-done">
   <h2 id="h-done">제출한 과제 {{ ns.done|length }}개</h2>
-  <ul class="list-rows">{% for r in ns.done %}{{ row(r, true) }}{% endfor %}</ul>
+  <ul class="list-rows lr-subwrap">{% for r in ns.done %}{{ row(r, true) }}{% endfor %}</ul>
 </section>
 {% endif %}
 {% endif %}

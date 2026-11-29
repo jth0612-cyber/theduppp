@@ -240,3 +240,17 @@ form :is(input, textarea, select)[aria-invalid="true"], form :is(input, textarea
 @media (max-width: 640px) { .check-grid.cg-two { grid-template-columns: minmax(0, 1fr); } }
 /* 학부모 리포트의 요약 칸: 이름이 두 줄이 돼도 숫자는 같은 줄에 선다 */
 .pr-tiles > div { display: grid; align-content: space-between; }
+/* ---- 25차 ---- */
+/* 과제 목록: 범위 글이 점수 앞에서 잘리지 않고 다음 줄로 이어진다 */
+.list-rows.lr-subwrap .lr-sub { white-space: normal; overflow: visible; }
+/* 이유 이름과 그 문항 번호들은 한 묶음으로 줄을 바꾼다 */
+.keep { display: inline-block; }
+/* 통과 Quiz 목록: TOPIC에 딸린 게임 이름의 첫 글자를 TOPIC 이름과 같은 줄에 */
+.qz-games { padding-left: 48px; }
+/* 폰: 받은 글 화면의 "첨삭 시작"은 두 탭 줄 사이에 홀로 뜨지 않게 본문 너비로 */
+@media (max-width: 720px) { .inbox-tabs ~ .page-head > a.btn.primary { display: flex; width: 100%; min-height: 48px; margin: 0 0 12px; } .inbox-tabs ~ .page-head { display: block; } }
+td.dist::before { word-spacing: normal; }
+/* 성적표 상단: "원점수"와 "예상 등급"의 이름은 같은 줄에서 시작하고, 두 숫자는 같은 밑선에 선다 */
+.report-score, .report-grade { align-self: flex-start; }
+.report-grade b { display: flex; align-items: flex-end; justify-content: flex-end; height: 64px; padding-bottom: 6px; }
+@media (max-width: 720px) { .report-grade b { height: 52px; padding-bottom: 5px; } }
