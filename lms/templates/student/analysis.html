@@ -182,7 +182,7 @@
   {# 맞힌 문항: 맞힌 번호만 있는 판 하나. 위에서 켜 둔 쪽으로 칠해진다 #}
   <form method="post" action="{{ url_for('study.wrong_check', mid=mock.id) }}" class="wr-board" id="wr-board" data-wr-board>
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <h3>정답 문항 중에서도 확신을 가지지 못했거나 찍어서 맞힌 문항이 있었나요?</h3>
+    <h3>맞힌 문항 중 헷갈렸거나 찍은 문항이 있나요?</h3>
     <div class="seg wr-brush" role="group" aria-label="표시할 종류">
       <button type="button" class="is-on" data-brush="unsure" aria-pressed="true">확신이 없었어요</button>
       <button type="button" data-brush="guess" aria-pressed="false">찍어서 맞혔어요</button>

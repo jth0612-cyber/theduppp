@@ -3,7 +3,7 @@
 {% from "_macros.html" import csrf %}
 {% block title %}소도시 명상 현황 | 정태혁 통합과학 lab{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>소도시 명상 현황{% call help('소도시 명상 현황') %}<p>지금 있음 = 1분 안에 신호가 온 학생</p>{% endcall %}</h1></div></div>
+<div class="page-head"><div><h1>소도시 명상 현황{% call help('소도시 명상 현황') %}<p>지금 있음: 최근 1분 안에 접속이 확인된 학생</p>{% endcall %}</h1></div></div>
 <div class="grid room-now">
   {% for key, p in places.items() %}
   <div class="card"><h2>{{ p[0] }}</h2>

@@ -39,7 +39,7 @@
     </div>
     <fieldset class="field ta-pick" data-consult {{ '' if dq == '학습상담' else 'hidden' }}>
       <legend>상담 조교</legend>
-      <label class="ta-card"><input type="radio" name="assignee" value="" {{ 'checked' if not (draft and draft.assignee) }}><span><b>담당 조교 무관</b><small>먼저 확인한 조교가 답해요</small></span></label>
+      <label class="ta-card"><input type="radio" name="assignee" value="" {{ 'checked' if not (draft and draft.assignee) }}><span><b>지정 안 함</b><small>먼저 확인한 조교가 답해요</small></span></label>
       {% for t in tas %}
       <label class="ta-card"><input type="radio" name="assignee" value="{{ t.id }}"><span><b>{{ t.name }} 조교</b>
         {% if t.intro %}<small>{{ t.intro }}</small>{% endif %}

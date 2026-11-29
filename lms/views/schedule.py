@@ -412,7 +412,7 @@ def session(sid):
             st = (query("SELECT id, class_id, name FROM students WHERE active = 1 AND student_no = ?", (key,))
                   or query("SELECT id, class_id, name FROM students WHERE active = 1 AND name = ?", (key,))) if key else []
             if len(st) != 1:
-                flash("동명이인이 있어요. 아이디(출결 번호)로 검색해 주세요." if st else "학생을 찾지 못했어요.", "error")
+                flash("동명이인이 있어요. 아이디(출결 번호)로 검색해 주세요." if st else "학생을 찾지 못했어요. 이름이나 아이디를 확인해 주세요.", "error")
             elif st[0]["class_id"] == row["class_id"]:
                 flash(f"{st[0]['name']} 학생은 이 반 학생이에요.", "error")
             else:

@@ -71,7 +71,7 @@ class Items(unittest.TestCase):
         page = self.s.get(f"/s/analysis?mock={self.mid}").data.decode()
         self.assertIn(f"/s/analysis/{self.mid}/items/2", page); self.assertIn("번호를 누르면 그 문항을 볼 수 있어요", page)
         view = self.s.get(f"/s/analysis/{self.mid}/items/2").data.decode()
-        self.assertIn("모의고사 1회 2번", view); self.assertIn("이 문항에 필기해서 질문", view)
+        self.assertIn("모의고사 1회 2번", view); self.assertIn("필기해서 질문", view)
         q = self.s.get(f"/s/questions?ask=1&mock={self.mid}&item=2").data.decode()
         self.assertIn("data-ink", q); self.assertIn("[모의고사 1회 2번]", q); self.assertIn("ink.js", q)
         self.assertNotIn("data-ink ", self.s.get(f"/s/questions?ask=1&mock={self.other}&item=1").data.decode())

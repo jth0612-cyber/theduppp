@@ -472,7 +472,7 @@ def omr_upload(mid):
         return redirect(url_for("books.teacher_mock", mid=mid, tab="omr") + "#omr")
     data = f.read(10 * 1024 * 1024 + 1)
     if len(data) > 10 * 1024 * 1024:
-        flash("파일이 10MB를 넘어요.", "error")
+        flash("파일이 10MB를 넘어요. 10MB 이하 파일을 선택해 주세요.", "error")
         return redirect(url_for("books.teacher_mock", mid=mid, tab="omr") + "#omr")
     try:
         res = exams.apply_upload(mid, data, f.filename, g.user["id"])

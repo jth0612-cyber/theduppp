@@ -49,7 +49,7 @@
   <form method="post" class="row">{{ csrf() }}<input type="hidden" name="action" value="status">
     <div class="field shrink"><div class="seg-pick" role="radiogroup" aria-label="수업 상태">
       {% for v in ['수업', '휴강', '보강'] %}<label><input type="radio" name="status" value="{{ v }}" {{ 'checked' if s.status == v }}><span>{{ v }}</span></label>{% endfor %}</div></div>
-    <div class="field"><label for="ss-note">메모</label><input type="text" id="ss-note" name="note" value="{{ s.note }}" maxlength="100" placeholder="예: 리클래스로 제공"></div>
+    <div class="field"><label for="ss-note">메모</label><input type="text" id="ss-note" name="note" value="{{ s.note }}" maxlength="100" placeholder="예: 강의 영상으로 대체"></div>
     <div class="field shrink"><button class="btn">저장</button></div>
   </form>
 </section>

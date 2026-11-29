@@ -354,3 +354,7 @@ td.dist::before { word-spacing: normal; }
 .dash-tiles dd { font-size: 22px; }
 .dash-tiles dd small { font-size: 13px; font-weight: 500; color: var(--muted); margin-left: 2px; }
 @media (min-width: 1100px) { .att-rows { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; } }
+
+/* 30차: 내 계정의 학습상담 소개는 좁은 카드 안이라 이름표를 한 줄로 올리고 입력 칸이 너비를 다 쓴다 */
+.account-form ~ .intro-form, form.intro-form { flex-wrap: wrap; margin-top: 16px; box-shadow: none; }
+.intro-form label { flex: 0 0 100

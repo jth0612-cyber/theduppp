@@ -374,7 +374,7 @@ def write(place):
     if not body:
         return fail("한 줄을 입력해 주세요.")
     if bad_word(body):
-        return fail("사용할 수 없는 말이 들어 있어요.")
+        return fail("사용할 수 없는 말이 들어 있어요. 바꿔서 다시 써 주세요.")
     if b["kind"] == "chat":
         me = query(f"""SELECT seat FROM room_presence WHERE user_id = ? AND place = ?
                        AND last_seen >= datetime('now', 'localtime', '-{PRESENT_SECONDS} seconds')""", (uid, place), one=True)
@@ -385,7 +385,7 @@ def write(place):
             return fail("너무 빨라요. 잠시 뒤에 작성해 주세요.")
         if query("""SELECT COUNT(*) AS n FROM room_chat WHERE user_id = ?
                     AND date(created_at) = date('now', 'localtime')""", (uid,), one=True)["n"] >= CHAT_DAY_MAX:
-            return fail("하루 다섯 줄 제한을 모두 사용했어요.")
+            return fail("오늘 다섯 줄을 모두 썼어요. 내일 다시 쓸 수 있어요.")
         execute("INSERT INTO room_chat (place, user_id, body, board) VALUES (?, ?, ?, ?)",
                 (place, uid, body, _board_of_seat(place, me["seat"])))
     else:

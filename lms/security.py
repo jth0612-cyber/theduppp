@@ -314,7 +314,7 @@ def save_upload(file_storage, allowed_exts):
     if len(data) > current_app.config["MAX_CONTENT_LENGTH"]:
         raise ValueError("파일이 너무 커요.")
     if not data:
-        raise ValueError("빈 파일이에요.")
+        raise ValueError("빈 파일이에요. 다른 파일을 선택해 주세요.")
     mime, signatures = ALLOWED_UPLOADS[ext]
     if not any(data.startswith(sig) for sig in signatures):
         raise ValueError("파일 형식이 달라요.")
