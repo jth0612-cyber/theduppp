@@ -20,7 +20,7 @@ from security import (audit, decrypt, delete_file, encrypt, generate_temp_passwo
 
 bp = Blueprint("teacher", __name__, url_prefix="/t")
 
-PAGE_SIZE = 50
+PAGE_SIZE = 25
 MATERIAL_EXTS = {"pdf", "pptx", "ppt", "docx", "hwp", "png", "jpg", "jpeg"}
 NOTE_CATEGORIES = ["학습", "상담", "성적", "생활", "기타"]
 
@@ -598,7 +598,7 @@ def my_intro():
     """조교 소개 한 줄: 학생이 학습상담 조교를 고를 때 보인다."""
     execute("UPDATE users SET ta_intro = ? WHERE id = ?", (request.form.get("intro", "").strip()[:80], g.user["id"]))
     flash("소개를 저장했어요.", "ok")
-    return redirect(url_for("teacher.questions"))
+    return redirect(url_for("auth.change_password"))
 
 
 @bp.route("/questions/<int:qid>", methods=["GET", "POST"])

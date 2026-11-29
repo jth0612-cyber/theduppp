@@ -78,7 +78,7 @@ class Care(unittest.TestCase):
         with self.app.app_context():
             s3 = execute("INSERT INTO students (class_id, name, student_no) VALUES (?, '박세나', '270003')", (self.a,))
         page = self.ta.get(f"/t/mocks/{mid}").data.decode()
-        self.assertIn("누락 학생 1명 확인", page); self.assertNotIn("학부모 문자 보기", page)
+        self.assertIn("결과 없는 학생 1명 확인", page); self.assertNotIn("학부모 문자 보기", page)
         omr = self.ta.get(f"/t/mocks/{mid}?tab=omr").data.decode()
         self.assertIn("박세나", omr); self.assertNotIn("이두리", omr)                      # 결과가 없는 B반 학생은 누락이 아니다
         self.assertNotIn(f'name="sid" value="{s3}" checked', omr)                        # 수업 출석 기록이 결석이 아니면 미리 고르지 않는다
@@ -88,7 +88,7 @@ class Care(unittest.TestCase):
         page = self.ta.get(f"/t/mocks/{mid}").data.decode()
         self.assertIn("학부모 문자 보기", page); self.assertNotIn("명 확인", page)
         self.ta.post(f"/t/mocks/{mid}/absent", data={"undo": "1"})
-        self.assertIn("누락 학생 1명 확인", self.ta.get(f"/t/mocks/{mid}").data.decode())
+        self.assertIn("결과 없는 학생 1명 확인", self.ta.get(f"/t/mocks/{mid}").data.decode())
         self.assertNotEqual(self.c1.post(f"/t/mocks/{mid}/absent", data={"sid": str(s3)}).status_code, 302)   # 학생은 못 한다
         # 보강 예정: 다른 반 수업에서 보기로 한 학생. 누락에서 빠지고, 결과가 올라오면 보강 예정에서도 사라진다
         # 한 명만 되돌린다: 그 학생만 누락으로 돌아온다
@@ -96,7 +96,7 @@ class Care(unittest.TestCase):
         self.ta.post(f"/t/mocks/{mid}/absent", data={"undo_sid": str(s3)})
         with self.app.app_context():
             self.assertEqual(query("SELECT COUNT(*) AS n FROM exam_absent WHERE mock_id = ?", (mid,), one=True)["n"], 0)
-        self.assertIn("누락 학생 1명 확인", self.ta.get(f"/t/mocks/{mid}").data.decode())
+        self.assertIn("결과 없는 학생 1명 확인", self.ta.get(f"/t/mocks/{mid}").data.decode())
         self.ta.post(f"/t/mocks/{mid}/absent", data={"sid": str(s3), "kind": "makeup"})
         omr = self.ta.get(f"/t/mocks/{mid}?tab=omr").data.decode()
         self.assertIn("보강 예정 1명", omr); self.assertIn("학부모 문자 보기", omr)

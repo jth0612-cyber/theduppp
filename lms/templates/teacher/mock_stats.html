@@ -6,11 +6,12 @@
 {% if m.is_practice %}<p class="aside-note"><span>연습</span>실장 TEST반 전용 연습 회차예요. 실제 학생 화면 및 통계에는 나가지 않아요.</p>{% endif %}
 <div class="page-head">
   <div><h1>{{ '[연습] ' if m.is_practice }}{{ m.kind }} {{ mock.round_no }}회{% if mock.title %}<span class="sep" aria-hidden="true"></span>{{ mock.title }}{% endif %}</h1>
-    <p class="muted small">{% if m.n_items %}{{ m.n_items }}문항<span class="sep" aria-hidden="true"></span>{{ fmt(m.full_score) }}점<span class="sep" aria-hidden="true"></span>응시 {{ cs.all.n }}명{% if cs.all.avg is not none %}<span class="sep" aria-hidden="true"></span>평균 {{ fmt(cs.all.avg) }}{% endif %}{% if m.exam_date %}<span class="sep" aria-hidden="true"></span>{{ m.exam_date|d }}{% endif %}{% else %}결과 없음<span class="sep" aria-hidden="true"></span>엑셀을 등록하면 문항 수, 정답, 배점이 정해져요{% endif %}</p></div>
-  {% if step == 'missing' and tab == 'omr' %}{% elif step == 'missing' %}<a class="btn primary" href="{{ url_for('books.teacher_mock', mid=mock.id, tab='omr') }}#missing">누락 학생 {{ missing|length }}명 확인</a>
+    {% if not m.n_items %}<p class="muted small">결과 없음<span class="sep" aria-hidden="true"></span>엑셀을 등록하면 문항 수, 정답, 배점이 정해져요</p>{% endif %}</div>
+  {% if step == 'missing' and tab == 'omr' %}{% elif step == 'missing' %}<a class="btn primary" href="{{ url_for('books.teacher_mock', mid=mock.id, tab='omr') }}#missing">결과 없는 학생 {{ missing|length }}명 확인</a>
   {% elif step == 'sms' %}<a class="btn primary" href="{{ url_for('books.mock_sms', mid=mock.id) }}">학부모 문자 보기</a>
   {% elif tab != 'omr' %}<a class="btn primary" href="{{ url_for('books.teacher_mock', mid=mock.id, tab='omr') }}#omr">채점 파일 등록</a>{% endif %}
 </div>
+{% if m.n_items %}<dl class="rs-sum dash-tiles"><div><dt>문항</dt><dd>{{ m.n_items }}<small>문항</small></dd></div><div><dt>만점</dt><dd>{{ fmt(m.full_score) }}<small>점</small></dd></div><div><dt>응시</dt><dd>{{ cs.all.n }}<small>명</small></dd></div>{% if cs.all.avg is not none %}<div><dt>평균</dt><dd>{{ fmt(cs.all.avg) }}<small>점</small></dd></div>{% endif %}{% if m.exam_date %}<div><dt>시험일</dt><dd>{{ m.exam_date|d }}</dd></div>{% endif %}</dl>{% endif %}
 <nav class="tabs" aria-label="회차">
   {% for k, label in (('result', '결과'), ('omr', '채점'), ('eval', '시험 분석')) %}{% if k != 'result' or m.n_items %}<a href="{{ url_for('books.teacher_mock', mid=mock.id, tab=k) }}" class="{{ 'is-on' if tab == k }}"{% if tab == k %} aria-current="page"{% endif %}>{{ label }}{% if k == 'omr' and missing %} <span class="tag-n">{{ missing|length }}</span>{% endif %}</a>{% endif %}{% endfor %}
 </nav>
@@ -48,7 +49,7 @@
 {% elif tab == 'omr' %}
 {% if missing or absent or makeup %}
 <section class="card" id="missing" aria-labelledby="h-miss">
-  <h2 id="h-miss">누락 학생{% call help('누락 학생') %}<p>결과가 올라온 반의 재원생 중 이 회차 결과가 없는 학생이에요.</p><p>이름 옆은 시험 주의 출결이에요. 결석 학생만 미리 선택해 두었어요.</p><p>다른 반 수업에 와서 볼 학생은 보강 예정으로 두세요. 그 결과가 올라오면 목록에서 빠져요.</p>{% endcall %}</h2>
+  <h2 id="h-miss">결과 없는 학생{% call help('결과 없는 학생') %}<p>결과가 올라온 반의 재원생 중 이 회차 결과가 없는 학생이에요.</p><p>이름 옆은 시험 주의 출결이에요. 결석 학생만 미리 선택해 두었어요.</p><p>다른 반 수업에 와서 볼 학생은 보강 예정으로 두세요. 그 결과가 올라오면 목록에서 빠져요.</p>{% endcall %}</h2>
   {% if missing %}
   {% set came = missing|selectattr('att', 'in', ['출석', '지각', '조퇴'])|list|length %}
   <p class="small">{% if came %}<b>수업에 온 학생 {{ came }}명</b>은 결시가 아닐 수 있어요. 답안지를 먼저 확인해 주세요. {% endif %}<a href="#omr">채점 파일 등록</a></p>

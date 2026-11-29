@@ -57,7 +57,7 @@
 <section class="card" id="lesson">
   <h2>수업 기록{% call help('수업 기록') %}<p>이 날짜의 수업 기록으로 등록돼요.</p>{% endcall %}</h2>
   {% if lessons %}<ul class="plain-list">{% for l in lessons %}<li><a href="{{ url_for('care.t_lesson', lid=l.id) }}">{{ l.title }}</a><span class="small muted">{{ ('노트 ' ~ l.n_files ~ '장') if l.n_files else '사진 없음' }}</span></li>{% endfor %}</ul>{% endif %}
-  <details{{ '' if lessons else ' open' }}><summary>{{ '추가 등록' if lessons else '등록' }}</summary>
+  <details><summary>{{ '추가 등록' if lessons else '등록' }}</summary>
   <form method="post" action="{{ url_for('care.t_lessons') }}" enctype="multipart/form-data">{{ csrf() }}
     <input type="hidden" name="class_id" value="{{ class_id }}"><input type="hidden" name="day" value="{{ s.day }}"><input type="hidden" name="session" value="{{ sid }}">
     <div class="field"><label for="sl-title">주제</label><input type="text" id="sl-title" name="title" maxlength="120" required placeholder="예: TOPIC 24 산과 염기, 중화 반응"></div>

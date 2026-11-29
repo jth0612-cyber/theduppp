@@ -34,7 +34,7 @@
         {% for m in plans %}<label class="w3-chip"><input type="radio" name="plan" value="{{ m }}" {{ 'checked' if m == (me.plan_min if me.plan_min in plans else plan_default) }}><span>{{ m }}분</span></label>{% endfor %}
       </div>
       {% if board_on %}<form class="w3-chat" data-chat hidden>
-        <input type="text" name="body" maxlength="40" autocomplete="off" enterkeyhint="send" aria-label="판에 쓸 한 줄" placeholder="한 줄 쓰기">
+        <input type="text" name="body" maxlength="40" autocomplete="off" enterkeyhint="send" aria-label="칠판에 쓸 한 줄" placeholder="한 줄 쓰기">
         <button type="submit">쓰기</button>
       </form>{% endif %}
       <button type="button" class="w3-cta" data-cta hidden>

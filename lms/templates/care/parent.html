@@ -34,8 +34,8 @@
       <p class="pr-item-head"><b class="pr-no">{{ a.no }}번</b>{% if a.unit %}<span>{{ a.unit }}</span>{% endif %}{% if a.rate is not none %}<small class="muted">전체 정답률 {{ (100 - a.rate)|round|int }}%</small>{% endif %}</p>
       {% if a.mine or a.key %}<p class="small muted">{% if a.mine %}학생 답 {{ a.mine if a.mine != "0" else "무응답" }}<span class="sep" aria-hidden="true"></span>{% endif %}정답 <u class="ans-key">{{ a.key }}</u></p>{% endif %}
       <dl class="pr-reasons">
-        {% if a.picked %}<div><dt>학생이 선택한 오답 사유</dt><dd>{% for x in a.picked %}<span class="pr-chip">{{ x }}</span>{% endfor %}</dd></div>{% endif %}
-        {% if a.common %}<div><dt>이 문항을 틀린 수강생들이 가장 많이 선택한 오답 사유 <small class="muted">이유를 남긴 {{ a.common_n }}명</small></dt><dd>{% for x in a.common %}<span class="pr-chip other">{{ x }}</span>{% endfor %}</dd></div>{% endif %}
+        {% if a.picked %}<div><dt>학생이 선택한 틀린 이유</dt><dd>{% for x in a.picked %}<span class="pr-chip">{{ x }}</span>{% endfor %}</dd></div>{% endif %}
+        {% if a.common %}<div><dt>이 문항을 틀린 수강생들이 가장 많이 선택한 틀린 이유 <small class="muted">이유를 남긴 {{ a.common_n }}명</small></dt><dd>{% for x in a.common %}<span class="pr-chip other">{{ x }}</span>{% endfor %}</dd></div>{% endif %}
       </dl>
       {% if a.text %}<p class="small">{% if a.type %}<b>{{ a.type }}</b> {% endif %}{{ a.text }}</p>{% endif %}
     </li>{% endfor %}</ul>

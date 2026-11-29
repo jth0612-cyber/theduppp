@@ -3,14 +3,19 @@
 {% block title %}교재/모의고사 | 정태혁 통합과학 lab{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><h1>복테/모의고사{% call help('복테/모의고사') %}<p>회차를 눌러 채점기 엑셀을 등록하면 학생 화면과 학부모 문자에 바로 반영돼요.</p>{% endcall %}</h1></div>
+  <div><h1>복습 테스트 / 모의고사{% call help('복테/모의고사') %}<p>회차를 눌러 채점기 엑셀을 등록하면 학생 화면과 학부모 문자에 바로 반영돼요.</p>{% endcall %}</h1></div>
 </div>
 {% for k in kinds %}{% if rounds.get(k) %}
 <section class="card round-grid-card" aria-labelledby="h-{{ loop.index }}">
   <h2 id="h-{{ loop.index }}">{{ k }} <span class="small muted">1~{{ rounds[k]|length }}회<span class="sep" aria-hidden="true"></span>결과 있음 {{ rounds[k]|selectattr('n')|list|length }}회</span></h2>
+  {% set ns = namespace(last=0) %}{% for r in rounds[k] %}{% if r.n %}{% set ns.last = loop.index %}{% endif %}{% endfor %}{% set cut = ns.last + 2 %}
   <ol class="round-grid">
-    {% for r in rounds[k] %}<li><a href="{{ url_for('books.teacher_mock', mid=r.id) }}" class="{{ 'has' if r.n }}"><b>{{ r.round_no }}</b><span>{% if r.n %}{{ r.n }}명{% else %}–{% endif %}</span></a></li>{% endfor %}
+    {% for r in rounds[k][:cut] %}<li><a href="{{ url_for('books.teacher_mock', mid=r.id) }}" class="{{ 'has' if r.n }}"><b>{{ r.round_no }}</b><span>{% if r.n %}{{ r.n }}명{% else %}–{% endif %}</span></a></li>{% endfor %}
   </ol>
+  {% if rounds[k]|length > cut %}<details class="more-rows"><summary>{{ cut + 1 }}~{{ rounds[k]|length }}회</summary>
+  <ol class="round-grid">
+    {% for r in rounds[k][cut:] %}<li><a href="{{ url_for('books.teacher_mock', mid=r.id) }}" class="{{ 'has' if r.n }}"><b>{{ r.round_no }}</b><span>{% if r.n %}{{ r.n }}명{% else %}–{% endif %}</span></a></li>{% endfor %}
+  </ol></details>{% endif %}
 </section>
 {% endif %}{% endfor %}
 <h2 class="mt">교재</h2>

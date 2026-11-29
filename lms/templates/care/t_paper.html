@@ -3,7 +3,7 @@
 {% block content %}
 <p class="crumb"><a href="{{ url_for('care.t_papers') }}">← 복습 테스트 첨삭</a></p>
 <div class="page-head"><div><h1>{{ p.name }} <span class="small muted">{{ p.cls }}<span class="sep" aria-hidden="true"></span>{{ p.student_no }}</span></h1>
-  <p class="muted small">{{ title }}<span class="sep" aria-hidden="true"></span>{{ rep.r.score|round(1)|replace('.0', '') }}/{{ rep.full|round(1)|replace('.0', '') }}점<span class="sep" aria-hidden="true"></span>틀린 문항 {{ rep.wrong|length }}개<span class="sep" aria-hidden="true"></span>제출 {{ p.submitted_at|dt }}{% if p.status == 'done' %}<span class="sep" aria-hidden="true"></span>첨삭 {{ p.reviewed_at|dt }} {{ reviewer }}{% endif %}</p></div></div>
+  <p class="muted small">{{ title }}<span class="sep" aria-hidden="true"></span>{% if '복습 테스트' in title %}정답 {{ rep.r.score|round(1)|replace('.0', '') }} / {{ rep.full|round(1)|replace('.0', '') }}문항{% else %}점수 {{ rep.r.score|round(1)|replace('.0', '') }} / {{ rep.full|round(1)|replace('.0', '') }}점{% endif %}<span class="sep" aria-hidden="true"></span>틀린 문항 {{ rep.wrong|length }}개<span class="sep" aria-hidden="true"></span>제출 {{ p.submitted_at|dt }}{% if p.status == 'done' %}<span class="sep" aria-hidden="true"></span>첨삭 {{ p.reviewed_at|dt }} {{ reviewer }}{% endif %}</p></div></div>
 {% if rep.unsure or rep.guess %}<p class="small">{% if rep.unsure %}확신 없이 맞힘 {{ rep.unsure|join(', ') }}번{% endif %}{% if rep.unsure and rep.guess %}<span class="sep" aria-hidden="true"></span>{% endif %}{% if rep.guess %}찍어서 맞힘 {{ rep.guess|join(', ') }}번{% endif %}</p>{% endif %}
 {% if p.note %}<p class="aside-note"><span>학생</span>{{ p.note }}</p>{% endif %}
 {% if fb %}<p class="small">같은 회차 Full 모의고사 피드백: <a href="{{ url_for('feedback.t_detail', tid=fb.id) }}">{{ '답변 완료' if fb.status == 'done' else '답변 대기' }}</a></p>{% endif %}
@@ -24,7 +24,7 @@
     <div class="field mt"><label for="rv-comment">코멘트</label><textarea id="rv-comment" name="comment" rows="3" maxlength="1500" placeholder="학생 화면과 학부모 리포트에 보여요">{{ p.comment }}</textarea></div>
     {% if p.status != 'done' and rep.wrongs %}<p class="small muted">'자동 분류'는 수정하지 않으면 그대로 학생에게 보여요. 보내면 학생에게 알림이 가요.</p>{% endif %}
     <button class="btn primary">{{ '저장' if p.status == 'done' else '등록' }}</button>
-    <nav class="queue-nav" aria-label="대기 첨삭">
+    <nav class="queue-nav" aria-label="첨삭 대기">
       {% if prev_id %}<a class="btn" href="{{ url_for('care.t_paper', pid=prev_id) }}">이전</a>{% else %}<span class="btn is-off" aria-disabled="true">이전</span>{% endif %}
       {% if next_id %}<a class="btn" href="{{ url_for('care.t_paper', pid=next_id) }}">다음</a>{% else %}<span class="btn is-off" aria-disabled="true">다음</span>{% endif %}
       <a class="btn" href="{{ url_for('care.t_papers') }}">닫기</a>

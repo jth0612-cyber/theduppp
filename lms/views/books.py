@@ -429,7 +429,7 @@ def mock_absent(mid):
         st = query("SELECT name FROM students WHERE id = ?", (one,), one=True)
         execute("DELETE FROM exam_absent WHERE mock_id = ? AND student_id = ?", (mid, one))
         audit("mock_absent_undo", f"mock:{mid}")
-        flash(f"{st['name']} 학생을 누락 학생으로 되돌렸어요." if st else "되돌릴 학생을 찾지 못했어요.", "ok" if st else "error")
+        flash(f"{st['name']} 학생을 결과 없는 학생으로 되돌렸어요." if st else "되돌릴 학생을 찾지 못했어요.", "ok" if st else "error")
     elif request.form.get("undo") == "1":
         execute("DELETE FROM exam_absent WHERE mock_id = ?", (mid,))
         flash("결시와 보강 예정 표시를 되돌렸어요.", "ok")

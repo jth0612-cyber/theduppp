@@ -34,7 +34,7 @@
       {% if plink %}<p class="small plink"><a href="{{ plink }}" target="_blank" rel="noopener" id="plink">{{ plink }}</a></p>{% endif %}
       <div class="row">
       {% if plink %}<button type="button" class="btn small" data-copy="plink">복사</button>{% endif %}
-      <form method="post" action="{{ url_for('care.t_parent_link', sid=s.id) }}" class="inline-form"{% if plink %} data-confirm="이미 보낸 문자의 링크가 열리지 않아요. 링크를 재발급할까요?"{% endif %}>
+      <form method="post" action="{{ url_for('care.t_parent_link', sid=s.id) }}" class="inline-form"{% if plink %} data-confirm="재발급하면 이미 보낸 문자의 링크는 열리지 않아요. 재발급할까요?"{% endif %}>
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% if plink %}<input type="hidden" name="renew" value="1">{% endif %}
         <button class="btn small">{{ '링크 재발급' if plink else '링크 발급' }}</button></form></div></div>
     <h3 class="mt">로그인 계정</h3>
@@ -60,28 +60,11 @@
   </div>
 </div>
 
-<div class="card" id="mocks">
-  <h2>{{ kind }}</h2>
-  {{ kind_tabs(kind, 'teacher.student_detail', kind_counts, sid=s.id, _anchor='mocks') }}
-  {% if k.exams %}
-  <div class="table-wrap"><table class="cmp tl-5" data-rc-title="0">
-    <tr><th>시험</th><th class="num">{{ '정답 문항' if kind == '복습 테스트' else '점수' }}</th><th class="num">반 평균</th>{% if kind != '복습 테스트' %}<th class="num">틀린 문항</th>{% endif %}</tr>
-    {% for e in k.exams[:14] %}
-    <tr><td>{{ e.title }}{% if e.date %}<br><span class="small muted">{{ e.date|d }}</span>{% endif %}</td>
-      <td class="num">{% if kind == '복습 테스트' %}{{ e.n - e.n_wrong }} / {{ e.n }}{% else %}{{ '%g'|format(e.score) }} / {{ '%g'|format(e.full) }}{% endif %}</td><td class="num">{{ e.avg }}</td>
-      {% if kind != '복습 테스트' %}<td class="num">{{ e.n_wrong }} / {{ e.n }}</td>{% endif %}</tr>
-    {% endfor %}
-  </table></div>
-  {% else %}<p class="muted">올라온 {{ kind }} 결과가 없어요.</p>{% endif %}
+<div class="card">
   {% if rep.units %}
-  <h3 class="mt">단원별 성취도 <span class="small muted">최근 시험</span></h3>
+  <h2>단원별 정답률 <span class="small muted">최근 6회</span></h2>
   <p class="small">{% for u in rep.units %}<span class="{{ 'badge open' if u.pct < 80 else 'badge' }}">{{ u.unit }} {{ u.pct }}%</span> {% endfor %}</p>
   {% endif %}
-  <h3 class="mt">학부모 리포트 코멘트</h3>
-  {% if rep.comment %}
-  <p class="pre">{{ rep.comment.text }}</p>
-  <p class="small muted">{{ rep.comment.src }}<span class="sep" aria-hidden="true"></span>{{ (rep.comment.at or '')|dt }} / 수정하려면 {% if rep.comment.mock_id %}<a href="{{ url_for('books.teacher_mock', mid=rep.comment.mock_id) }}">그 회차 화면</a>{% else %}그 화면{% endif %}에서 수정</p>
-  {% else %}<div class="help-inline">아직 없음{% call help('학부모 리포트 코멘트') %}<p>회차 화면의 학생 메모나 복습 테스트 첨삭 코멘트 중 가장 최근 것이 나가요.</p>{% endcall %}</div>{% endif %}
 </div>
 
 <div class="card" id="notes">
@@ -107,6 +90,35 @@
     </div>
   {% else %}<p class="muted">메모가 없어요.</p>{% endfor %}
   </div>
+</div>
+
+<div class="card" id="mocks">
+  <h2>{{ kind }}</h2>
+  {{ kind_tabs(kind, 'teacher.student_detail', kind_counts, sid=s.id, _anchor='mocks') }}
+  {% if k.exams %}
+  <div class="table-wrap"><table class="cmp tl-5" data-rc-title="0">
+    <tr><th>시험</th><th class="num">{{ '정답 문항' if kind == '복습 테스트' else '점수' }}</th><th class="num">반 평균</th>{% if kind != '복습 테스트' %}<th class="num">틀린 문항</th>{% endif %}</tr>
+    {% for e in k.exams[:5] %}
+    <tr><td>{{ e.title }}{% if e.date %}<br><span class="small muted">{{ e.date|d }}</span>{% endif %}</td>
+      <td class="num">{% if kind == '복습 테스트' %}{{ e.n - e.n_wrong }} / {{ e.n }}{% else %}{{ '%g'|format(e.score) }} / {{ '%g'|format(e.full) }}{% endif %}</td><td class="num">{{ e.avg }}</td>
+      {% if kind != '복습 테스트' %}<td class="num">{{ e.n_wrong }} / {{ e.n }}</td>{% endif %}</tr>
+    {% endfor %}
+  </table></div>
+  {% if k.exams|length > 5 %}<details class="more-rows"><summary>이전 회차 {{ k.exams|length - 5 }}개</summary>
+  <div class="table-wrap"><table class="cmp tl-5" data-rc-title="0">
+    <tr><th>시험</th><th class="num">{{ '정답 문항' if kind == '복습 테스트' else '점수' }}</th><th class="num">반 평균</th>{% if kind != '복습 테스트' %}<th class="num">틀린 문항</th>{% endif %}</tr>
+    {% for e in k.exams[5:] %}
+    <tr><td>{{ e.title }}{% if e.date %}<br><span class="small muted">{{ e.date|d }}</span>{% endif %}</td>
+      <td class="num">{% if kind == '복습 테스트' %}{{ e.n - e.n_wrong }} / {{ e.n }}{% else %}{{ '%g'|format(e.score) }} / {{ '%g'|format(e.full) }}{% endif %}</td><td class="num">{{ e.avg }}</td>
+      {% if kind != '복습 테스트' %}<td class="num">{{ e.n_wrong }} / {{ e.n }}</td>{% endif %}</tr>
+    {% endfor %}
+  </table></div></details>{% endif %}
+  {% else %}<p class="muted">올라온 {{ kind }} 결과가 없어요.</p>{% endif %}
+  <h3 class="mt">학부모 리포트 코멘트</h3>
+  {% if rep.comment %}
+  <p class="pre">{{ rep.comment.text }}</p>
+  <p class="small muted">{{ rep.comment.src }}<span class="sep" aria-hidden="true"></span>{{ (rep.comment.at or '')|dt }} / 수정하려면 {% if rep.comment.mock_id %}<a href="{{ url_for('books.teacher_mock', mid=rep.comment.mock_id) }}">그 회차 화면</a>{% else %}그 화면{% endif %}에서 수정</p>
+  {% else %}<div class="help-inline">아직 없음{% call help('학부모 리포트 코멘트') %}<p>회차 화면의 학생 메모나 복습 테스트 첨삭 코멘트 중 가장 최근 것이 나가요.</p>{% endcall %}</div>{% endif %}
 </div>
 
 <div class="card">

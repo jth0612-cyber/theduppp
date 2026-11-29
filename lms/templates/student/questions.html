@@ -97,7 +97,7 @@
 </section>
 {% endif %}
 
-<nav class="tabs" aria-label="질문 종류">
+<nav class="tabs" aria-label="질문 유형">
   <a href="{{ url_for('student.questions') }}" class="{{ 'active' if not qtype }}">전체</a>
   {% for t in qtypes %}
   <a href="{{ url_for('student.questions', qtype=t) }}" class="{{ 'active' if qtype == t }}">{{ t }}</a>

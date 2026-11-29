@@ -6,7 +6,7 @@
   <div>
     <p class="crumb"><a href="{{ url_for('games.sci_hub') }}">← 통과 Quiz</a></p>
     {% set how = '주형 가닥에서 전사될 RNA 염기를 차례로 눌러요. A는 U, T는 A, G는 C, C는 G.' if mode == 'rna' else '위 가닥의 염기와 결합하는 염기를 차례로 눌러요. A는 T와, G는 C와 결합해요.' %}
-    <h1>{{ '전사: DNA → RNA' if mode == 'rna' else '염기 조합 맞추기' }}{% call help('하는 법') %}<p>{{ how }}</p><p>키보드는 {{ 'A, U, G, C' if mode == 'rna' else 'A, T, G, C' }}.</p>{% endcall %}</h1>
+    <h1>{{ '전사: DNA → RNA' if mode == 'rna' else '염기 조합 맞추기' }}{% call help('하는 법') %}<p>{{ how }}</p><p>키보드 {{ 'A, U, G, C' if mode == 'rna' else 'A, T, G, C' }}</p>{% endcall %}</h1>
   </div>
   <nav class="seg" aria-label="방식">
     <a href="{{ url_for('games.dna') }}" class="{{ 'is-on' if mode == 'dna' }}">DNA 조합</a>
