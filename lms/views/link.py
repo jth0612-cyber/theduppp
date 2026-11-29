@@ -77,7 +77,7 @@ def t_link_token():
 def t_link_upload():
     files = [f for f in request.files.getlist("files") if f and f.filename]
     if not files:
-        flash("올릴 CSV 파일을 골라 주세요.", "error")
+        flash("올릴 CSV 파일을 선택해 주세요.", "error")
         return redirect(url_for("link.t_link"))
     tables, skipped = {}, []
     for f in files:

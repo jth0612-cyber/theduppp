@@ -13,7 +13,7 @@
 
 {% if not show_archived %}
 <div class="card">
-  <h2>새 반 만들기</h2>
+  <h2>반 추가</h2>
   <form method="post" class="row">
     {{ csrf() }}
     <div class="field shrink"><label>구분</label><div class="seg-pick" role="radiogroup" aria-label="구분">
@@ -21,7 +21,7 @@
       <label><input type="radio" name="track" value="재종"><span>재종</span></label></div></div>
     <div class="field"><label>반 이름</label><input type="text" name="name" maxlength="60" required placeholder="예: 시대인재 대구 MDS 점심반"></div>
     <div class="field"><label>설명 (선택)</label><input type="text" name="description" maxlength="300" placeholder="예: 통합과학 화/목"></div>
-    <div class="field shrink"><button class="btn primary">만들기</button></div>
+    <div class="field shrink"><button class="btn primary">추가</button></div>
   </form>
 </div>
 {% endif %}
@@ -34,7 +34,7 @@
 <div class="card">
   {% if classes %}
   <div class="table-wrap"><table class="cmp tl-3" data-rc-title="1">
-    <tr><th>구분</th><th>반</th><th>설명</th><th class="num">학생 수</th><th class="num">복습 테스트<br>평균 득점률</th><th class="num">모의고사<br>평균 득점률</th><th>만든 날</th></tr>
+    <tr><th>구분</th><th>반</th><th>설명</th><th class="num">학생 수</th><th class="num">복습 테스트<br>평균 득점률</th><th class="num">모의고사<br>평균 득점률</th><th>개설일</th></tr>
     {% for c in classes %}
     <tr>
       <td><span class="badge {{ 'type' if c.track == '단과' else 'gray' }}">{{ c.track }}</span></td>

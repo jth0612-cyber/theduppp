@@ -218,7 +218,7 @@ def teacher_books():
         except ValueError:
             expires_on = ""
         if not title or not expires_on:
-            flash("교재 이름과 이용 기간(마지막 날짜)을 넣어 주세요.", "error")
+            flash("교재 이름과 이용 기간을 입력해 주세요.", "error")
         else:
             kind = request.form.get("kind") if request.form.get("kind") in KINDS else "모의고사"
             bid = execute("INSERT INTO books (title, subject, expires_on, is_free, notice, kind) VALUES (?, ?, ?, ?, ?, ?)",
@@ -437,7 +437,7 @@ def mock_absent(mid):
         for sid in ids:
             execute("INSERT OR IGNORE INTO exam_absent (mock_id, student_id, kind, by_id) VALUES (?, ?, ?, ?)", (mid, sid, kind, g.user["id"]))
         audit("mock_absent", f"mock:{mid}")
-        flash(f"{len(ids)}명을 {'보강 예정으로 뒀어요' if kind == 'makeup' else '결시로 확인했어요'}." if ids else "확인할 학생을 골라 주세요.", "ok" if ids else "error")
+        flash(f"{len(ids)}명을 {'보강 예정으로 뒀어요' if kind == 'makeup' else '결시로 확인했어요'}." if ids else "확인할 학생을 선택해 주세요.", "ok" if ids else "error")
     return redirect(url_for("books.teacher_mock", mid=mid, tab="omr") + "#missing")
 
 
@@ -465,7 +465,7 @@ def omr_upload(mid):
     _mock_or_404(mid)
     f = request.files.get("file")
     if not f or not f.filename:
-        flash("엑셀 파일을 골라 주세요.", "error")
+        flash("엑셀 파일을 선택해 주세요.", "error")
         return redirect(url_for("books.teacher_mock", mid=mid, tab="omr") + "#omr")
     data = f.read(10 * 1024 * 1024 + 1)
     if len(data) > 10 * 1024 * 1024:

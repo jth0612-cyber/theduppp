@@ -49,18 +49,18 @@
 </div>
 
 <div class="card" id="new-book">
-  <h2>교재 만들기</h2>
+  <h2>교재 추가</h2>
   <form method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="row">
       <div class="field"><label for="kind">종류</label><select id="kind" name="kind"><option>복습 테스트</option><option selected>모의고사</option></select></div>
       <div class="field wide"><label for="title">교재 이름</label><input type="text" id="title" name="title" required maxlength="100" placeholder="예: 2027 통합과학 파이널 모의고사"></div>
-      <div class="field"><label for="subject">과목(표지 글자)</label><input type="text" id="subject" name="subject" maxlength="40" placeholder="예: 통합과학"></div>
-      <div class="field"><label for="expires_on">이용 기간 (마지막 날)</label><input type="date" id="expires_on" name="expires_on" required></div>
+      <div class="field"><label for="subject">과목</label><input type="text" id="subject" name="subject" maxlength="40" placeholder="예: 통합과학"></div>
+      <div class="field"><label for="expires_on">이용 종료일</label><input type="date" id="expires_on" name="expires_on" required></div>
     </div>
     <div class="field"><label for="notice">학생 화면 알림 문구 (선택)</label><input type="text" id="notice" name="notice" maxlength="300" placeholder="예: 12월 31일까지 열람할 수 있어요."></div>
-    <label class="consent"><input type="checkbox" name="is_free" value="1"> 배포본 (학생 화면에 '배포본'으로 표시)</label>
-    <button class="btn primary mt" type="submit">만들기</button>
+    <label class="consent"><input type="checkbox" name="is_free" value="1"> 배포본 표시</label>
+    <button class="btn primary mt" type="submit">추가</button>
   </form>
 </div>
 {% endblock %}

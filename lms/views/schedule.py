@@ -194,7 +194,7 @@ def groups():
             first = None
         n = max(1, min(60, _int(request.form.get("weeks")) or 20))
         if not name or not first:
-            flash("그룹 이름과 1주차 날짜를 넣어 주세요.", "error")
+            flash("그룹 이름과 1주차 날짜를 입력해 주세요.", "error")
             return redirect(url_for("schedule.groups"))
         gid = execute("INSERT INTO course_groups (name, track) VALUES (?, ?)", (name, track))
         db = get_db()
@@ -418,7 +418,7 @@ def session(sid):
             else:
                 db.execute("""INSERT INTO session_students (session_id, student_id, state, guest) VALUES (?, ?, '출석', 1)
                               ON CONFLICT (session_id, student_id) DO UPDATE SET guest = 1""", (sid, st[0]["id"]))
-                flash(f"{st[0]['name']} 학생을 이 수업 명단에 넣었어요.", "ok")
+                flash(f"{st[0]['name']} 학생을 이 수업 명단에 추가했어요.", "ok")
         elif act == "sys":
             n = sync_sys_attendance(row["group_id"])
             flash(f"조교 시스템 출결로 {n}칸을 채웠어요." if n else "가져올 조교 시스템 출결이 없어요.", "ok" if n else "error")
@@ -459,7 +459,7 @@ def handouts():
             for t in titles:
                 execute("INSERT OR IGNORE INTO handouts (kind, title) VALUES (?, ?)", (kind, t))
             if titles:
-                flash(f"{kind} {len(titles)}권을 넣었어요.", "ok")
+                flash(f"{kind} {len(titles)}권을 추가했어요.", "ok")
         return redirect(url_for("schedule.handouts"))
     rows = sorted(query("""SELECT h.*, (SELECT COUNT(*) FROM week_handouts w WHERE w.handout_id = h.id) AS n_week
                            FROM handouts h"""), key=hkey)

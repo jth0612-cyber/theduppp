@@ -41,7 +41,7 @@
   <div class="help-inline">보강{% call help('보강') %}<p>'보강' = 이번 주는 다른 반 수업을 들음 (명단에서 빠지고 교재는 들은 반에서 세어요)</p>{% endcall %}</div>
   <form method="post" class="row">{{ csrf() }}<input type="hidden" name="action" value="guest">
     <div class="field"><label for="gq">다른 반 학생 넣기 (리클래스, 반 바꿔 듣기)</label><input type="text" id="gq" name="q" maxlength="40" placeholder="아이디(출결 번호) 또는 이름"></div>
-    <div class="field shrink"><button class="btn">넣기</button></div></form>
+    <div class="field shrink"><button class="btn">추가</button></div></form>
 </section>
 
 <section class="card">
@@ -57,14 +57,14 @@
 <section class="card" id="lesson">
   <h2>수업 기록{% call help('수업 기록') %}<p>이 날짜의 수업 기록으로 올라가요.</p>{% endcall %}</h2>
   {% if lessons %}<ul class="plain-list">{% for l in lessons %}<li><a href="{{ url_for('care.t_lesson', lid=l.id) }}">{{ l.title }}</a><span class="small muted">{{ ('노트 ' ~ l.n_files ~ '장') if l.n_files else '사진 없음' }}</span></li>{% endfor %}</ul>{% endif %}
-  <details{{ '' if lessons else ' open' }}><summary>{{ '하나 더 올리기' if lessons else '올리기' }}</summary>
+  <details{{ '' if lessons else ' open' }}><summary>{{ '추가 등록' if lessons else '등록' }}</summary>
   <form method="post" action="{{ url_for('care.t_lessons') }}" enctype="multipart/form-data">{{ csrf() }}
     <input type="hidden" name="class_id" value="{{ class_id }}"><input type="hidden" name="day" value="{{ s.day }}"><input type="hidden" name="session" value="{{ sid }}">
     <div class="field"><label for="sl-title">주제</label><input type="text" id="sl-title" name="title" maxlength="120" required placeholder="예: TOPIC 24 산과 염기, 중화 반응"></div>
-    <div class="field"><label for="sl-body">한 줄 정리</label><textarea id="sl-body" name="body" rows="2" maxlength="2000" placeholder="사진이 없으면 꼭 적어 주세요"></textarea></div>
+    <div class="field"><label for="sl-body">한 줄 정리</label><textarea id="sl-body" name="body" rows="2" maxlength="2000" placeholder="사진이 없으면 꼭 입력해 주세요"></textarea></div>
     <div class="field"><input type="file" id="sl-image" name="image" multiple accept=".png,.jpg,.jpeg,image/png,image/jpeg" class="drop-input">
-      <label for="sl-image" class="drop"><b>노트 사진 고르기</b><span>PNG, JPG 10장까지</span></label></div>
-    <button class="btn">수업 기록 올리기</button>
+      <label for="sl-image" class="drop"><b>노트 사진 선택</b><span>PNG, JPG 10장까지</span></label></div>
+    <button class="btn">수업 기록 등록</button>
   </form></details>
 </section>
 
@@ -85,6 +85,6 @@
   {% if extra %}
   <form method="post" class="row">{{ csrf() }}<input type="hidden" name="action" value="handout"><input type="hidden" name="mode" value="add">
     <div class="field"><label for="ex-h">이 수업에만 더 넣기</label><select id="ex-h" name="handout_id">{% for h in extra %}<option value="{{ h.id }}">{{ h.kind }}, {{ h.title }}</option>{% endfor %}</select></div>
-    <div class="field shrink"><button class="btn">넣기</button></div></form>{% endif %}
+    <div class="field shrink"><button class="btn">추가</button></div></form>{% endif %}
 </section>
 {% endblock %}

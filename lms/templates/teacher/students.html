@@ -12,7 +12,7 @@
 </p>
 <form method="get" class="find find-wide" role="search">
   {% if track %}<input type="hidden" name="track" value="{{ track }}">{% endif %}
-  <input type="search" name="q" value="{{ q }}" placeholder="이름이나 아이디로 찾기" aria-label="학생 찾기" enterkeyhint="search" autofocus>
+  <input type="search" name="q" value="{{ q }}" placeholder="이름, 아이디 검색" aria-label="학생 검색" enterkeyhint="search" autofocus>
 </form>
 <div class="card">
   {% if students %}

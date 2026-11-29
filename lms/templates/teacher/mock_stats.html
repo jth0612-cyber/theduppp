@@ -9,7 +9,7 @@
     <p class="muted small">{% if m.n_items %}{{ m.n_items }}문항<span class="sep" aria-hidden="true"></span>{{ fmt(m.full_score) }}점<span class="sep" aria-hidden="true"></span>응시 {{ cs.all.n }}명{% if cs.all.avg is not none %}<span class="sep" aria-hidden="true"></span>평균 {{ fmt(cs.all.avg) }}{% endif %}{% if m.exam_date %}<span class="sep" aria-hidden="true"></span>{{ m.exam_date|d }}{% endif %}{% else %}결과 없음<span class="sep" aria-hidden="true"></span>엑셀을 올리면 문항 수, 정답, 배점이 정해져요{% endif %}</p></div>
   {% if step == 'missing' and tab == 'omr' %}{% elif step == 'missing' %}<a class="btn primary" href="{{ url_for('books.teacher_mock', mid=mock.id, tab='omr') }}#missing">누락 학생 {{ missing|length }}명 확인</a>
   {% elif step == 'sms' %}<a class="btn primary" href="{{ url_for('books.mock_sms', mid=mock.id) }}">학부모 문자 보기</a>
-  {% elif tab != 'omr' %}<a class="btn primary" href="{{ url_for('books.teacher_mock', mid=mock.id, tab='omr') }}#omr">채점 파일 올리기</a>{% endif %}
+  {% elif tab != 'omr' %}<a class="btn primary" href="{{ url_for('books.teacher_mock', mid=mock.id, tab='omr') }}#omr">채점 파일 등록</a>{% endif %}
 </div>
 <nav class="tabs" aria-label="회차">
   {% for k, label in (('result', '결과'), ('omr', '채점'), ('eval', '시험 분석')) %}{% if k != 'result' or m.n_items %}<a href="{{ url_for('books.teacher_mock', mid=mock.id, tab=k) }}" class="{{ 'is-on' if tab == k }}"{% if tab == k %} aria-current="page"{% endif %}>{{ label }}{% if k == 'omr' and missing %} <span class="tag-n">{{ missing|length }}</span>{% endif %}</a>{% endif %}{% endfor %}
@@ -38,7 +38,7 @@
   <form method="post" action="{{ url_for('items.upload', mid=mock.id) }}" enctype="multipart/form-data" class="row mt">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="file" name="image" multiple accept=".png,.jpg,.jpeg,image/png,image/jpeg" required>
-    <button class="btn">올리기</button>
+    <button class="btn">등록</button>
   </form>
   {% if item_nos %}<ul class="item-grid">{% for n in item_nos %}<li><a href="{{ url_for('items.image', mid=mock.id, no=n) }}" target="_blank" rel="noopener"><img src="{{ url_for('items.image', mid=mock.id, no=n) }}" alt="{{ n }}번 문항" loading="lazy"></a>
     <form method="post" action="{{ url_for('items.remove', mid=mock.id, no=n) }}">{{ '' }}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><span>{{ n }}번</span><button class="btn small danger" data-confirm="{{ n }}번 문항 그림을 삭제할까요?">삭제</button></form></li>{% endfor %}</ul>{% endif %}
@@ -51,7 +51,7 @@
   <h2 id="h-miss">누락 학생{% call help('누락 학생') %}<p>결과가 올라온 반의 재원생 중 이 회차 결과가 없는 학생이에요.</p><p>이름 옆은 시험 주 수업의 출석 체크예요. 결석인 학생만 미리 골라 두었어요.</p><p>다른 반 수업에 와서 볼 학생은 보강 예정으로 두세요. 그 결과가 올라오면 목록에서 빠져요.</p>{% endcall %}</h2>
   {% if missing %}
   {% set came = missing|selectattr('att', 'in', ['출석', '지각', '조퇴'])|list|length %}
-  <p class="small">{% if came %}<b>수업에 온 학생 {{ came }}명</b>은 결시가 아닐 수 있어요. 답안지를 먼저 확인해 주세요. {% endif %}<a href="#omr">채점 파일 올리기</a></p>
+  <p class="small">{% if came %}<b>수업에 온 학생 {{ came }}명</b>은 결시가 아닐 수 있어요. 답안지를 먼저 확인해 주세요. {% endif %}<a href="#omr">채점 파일 등록</a></p>
   <form method="post" action="{{ url_for('books.mock_absent', mid=mock.id) }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {% for cls, grp in missing|groupby('cls') %}
@@ -79,16 +79,16 @@
 {% endif %}
 
 <section class="card" id="omr" aria-labelledby="h-omr">
-  <h2 id="h-omr">채점기 엑셀(OMR) 올리기{% call help('채점기 엑셀(OMR) 올리기') %}<p>이름, 수험번호(학부모 번호 뒤 8자리), 1~N번 답안 칸을 알아서 찾아요. '정답', '배점' 줄, 둘째 시트 '문항정보'를 함께 읽어요. 같은 학생은 새로 올린 내용으로 바뀌어요.</p><p>빈 양식에는 재원생 명단, 정답과 배점 줄, 문항정보 시트가 들어 있어요.</p>{% if m.is_practice %}<p>연습용 예시 엑셀에는 실장 TEST반 가상 학생 50명의 답안, 정답, 문항정보가 들어 있어요.</p>{% endif %}{% endcall %}</h2>
+  <h2 id="h-omr">채점기 엑셀(OMR) 등록{% call help('채점기 엑셀(OMR) 등록') %}<p>이름, 수험번호(학부모 번호 뒤 8자리), 1~N번 답안 칸을 알아서 찾아요. '정답', '배점' 줄, 둘째 시트 '문항정보'를 함께 읽어요. 같은 학생은 새로 올린 내용으로 바뀌어요.</p><p>빈 양식에는 재원생 명단, 정답과 배점 줄, 문항정보 시트가 들어 있어요.</p>{% if m.is_practice %}<p>연습용 예시 엑셀에는 실장 TEST반 가상 학생 50명의 답안, 정답, 문항정보가 들어 있어요.</p>{% endif %}{% endcall %}</h2>
   <form method="post" action="{{ url_for('books.omr_upload', mid=mock.id) }}" enctype="multipart/form-data" class="row mt">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="file" name="file" accept=".xlsx,.csv" required aria-label="채점기 엑셀 파일 (XLSX 또는 CSV)">
-    <button class="btn{{ ' primary' if step == 'upload' }}">올리기</button>
+    <button class="btn{{ ' primary' if step == 'upload' }}">등록</button>
   </form>
   <form method="get" action="{{ url_for('books.omr_template', mid=mock.id) }}" class="row nowrap mt">
     {% if not m.n_items %}<label class="small muted" for="tn">문항 수</label><input type="number" id="tn" name="n" min="1" max="60" value="{{ 20 if m.kind == '복습 테스트' else 25 }}" class="num-in">{% endif %}
-    <button class="btn">빈 양식 받기</button>
-    {% if m.is_practice %}<a class="btn" href="{{ url_for('books.practice_file', mid=mock.id) }}">연습용 예시 엑셀 받기</a>{% endif %}
+    <button class="btn">빈 양식 다운로드</button>
+    {% if m.is_practice %}<a class="btn" href="{{ url_for('books.practice_file', mid=mock.id) }}">예시 엑셀 다운로드</a>{% endif %}
   </form>
   {% if up %}
   <div class="omr-log mt">

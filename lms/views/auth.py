@@ -115,7 +115,7 @@ def change_password():
                     (hash_password(new), g.user["id"]))
             session["sv"] = end_sessions(g.user["id"])   # 다른 기기는 끊고 이 기기만 남긴다
             audit("password_changed")
-            flash("비밀번호를 바꿨어요.", "ok")
+            flash("비밀번호를 변경했어요.", "ok")
             return redirect(_home_for(g.user))
     return render_template("change_password.html")
 
@@ -195,15 +195,15 @@ def signup():
         # 틀린 칸 바로 아래에 알려 준다 (위쪽 알림창 대신 인라인 에러)
         error, field = None, None
         if not track:
-            error, field = "단과와 재종 중 하나를 골라 주세요.", "track"
+            error, field = "단과와 재종 중 하나를 선택해 주세요.", "track"
         elif sc is None:
             error, field = "학생코드가 맞지 않아요. 받은 코드를 다시 확인해 주세요.", "code"
         elif sc["student_id"]:
             error, field = "이미 가입에 사용한 코드예요. 착오라면 선생님에게 알려 주세요.", "code"
         elif sc["track"] != track:
-            error, field = f"이 학생코드는 {sc['track']} 반 코드예요. 위에서 {sc['track']}을 골라 주세요.", "code"
+            error, field = f"이 학생코드는 {sc['track']} 반 코드예요. 위에서 {sc['track']}을 선택해 주세요.", "code"
         elif not _NAME.match(form["name"]):
-            error, field = "이름은 한글이나 영문 2~20자로 적어 주세요.", "name"
+            error, field = "이름은 한글이나 영문 2~20자로 입력해 주세요.", "name"
         elif track == "단과" and not normalize_card(form["student_no"]):
             error, field = "카드 번호는 카드에 적힌 숫자(또는 영문 A~F 섞인 번호) 4~20자예요.", "student_no"
         elif track == "재종" and not _STUDENT_NO.match(form["student_no"]):

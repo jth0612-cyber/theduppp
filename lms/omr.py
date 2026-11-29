@@ -95,7 +95,7 @@ def _header(rows):
         if sc > best and (nos or kws):
             best, best_i = sc, i
     if best_i is None:
-        raise OmrError("머리글 줄을 찾지 못했어요. 첫 줄에 이름, 수험번호, 문항 번호(1, 2, 3 …)를 적어 주세요.")
+        raise OmrError("머리글 줄을 찾지 못했어요. 첫 줄에 이름, 수험번호, 문항 번호(1, 2, 3 …)를 입력해 주세요.")
     return best_i
 
 

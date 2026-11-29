@@ -300,7 +300,7 @@ def save_upload(file_storage, allowed_exts):
     """검증 후 저장하고 files.id 반환. 실패 시 ValueError."""
     original = (file_storage.filename or "").strip()
     if not original:
-        raise ValueError("파일을 골라 주세요.")
+        raise ValueError("파일을 선택해 주세요.")
     ext = original.rsplit(".", 1)[-1].lower() if "." in original else ""
     if ext not in allowed_exts or ext not in ALLOWED_UPLOADS:
         raise ValueError(f"허용되지 않는 파일 형식이에요. ({', '.join(sorted(allowed_exts))})")

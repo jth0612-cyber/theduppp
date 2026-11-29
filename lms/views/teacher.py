@@ -45,7 +45,7 @@ def _get_student(sid):
 def _text(name, max_len=200, required=True):
     value = request.form.get(name, "").strip()
     if required and not value:
-        raise ValueError("필수 항목을 적어 주세요.")
+        raise ValueError("필수 항목을 입력해 주세요.")
     if len(value) > max_len:
         raise ValueError(f"입력이 너무 길어요. (최대 {max_len}자)")
     return value
@@ -278,7 +278,7 @@ def student_import(cid):
     _get_class(cid)
     upload = request.files.get("csv")
     if not upload or not upload.filename.lower().endswith(".csv"):
-        flash("CSV 파일을 골라 주세요.", "error")
+        flash("CSV 파일을 선택해 주세요.", "error")
         return redirect(url_for("teacher.class_detail", cid=cid))
     raw = upload.read(5 * 1024 * 1024 + 1)
     if len(raw) > 5 * 1024 * 1024:
@@ -420,7 +420,7 @@ def student_edit(sid):
 def student_delete(sid):
     s = _get_student(sid)
     if request.form.get("confirm_name", "").strip() != s["name"]:
-        flash("삭제하려면 학생 이름을 정확히 적어 주세요.", "error")
+        flash("삭제하려면 학생 이름을 정확히 입력해 주세요.", "error")
         return redirect(url_for("teacher.student_detail", sid=sid))
     # 개인정보 파기: 질문·추가 질문 첨부 사진까지 지운다. 기록을 지운 뒤 파일을 지워야 중간에 실패해도 기록이 깨지지 않는다
     file_ids = [r["image_id"] for r in query("""
@@ -625,7 +625,7 @@ def _question_detail(qid):
         try:
             body = _text("body", 5000)
             if _only_greeting(body):                              # 미리 넣어 둔 인사말만 있는 답
-                raise ValueError("답변 내용을 적어 주세요. 인사말만 있어요.")
+                raise ValueError("답변 내용을 입력해 주세요. 인사말만 있어요.")
         except ValueError as e:
             flash(str(e), "error")
         else:
@@ -707,7 +707,7 @@ def notice_create(cid):
                           (target, tag, textbook, title, body, 1 if request.form.get("pinned") else 0))
             audit("notice_create", f"notice:{nid}")
             notify_class(target, f"새 {tag}", title, url_for("student.notice_detail", nid=nid))
-        flash("공지를 올렸어요." if len(targets) == 1 else f"공지를 {len(targets)}개 반에 올렸어요.", "ok")
+        flash("공지를 등록했어요." if len(targets) == 1 else f"공지를 {len(targets)}개 반에 등록했어요.", "ok")
         return redirect(url_for("teacher.class_detail", cid=cid, tab="notices") + "#notice-list")
     return redirect(url_for("teacher.class_detail", cid=cid, tab="notices"))
 
@@ -737,7 +737,7 @@ def notice_edit(nid):
     else:
         tag = request.form.get("tag") if request.form.get("tag") in NOTICE_TAGS else n["tag"]
         ids = [nid]
-        if request.form.get("siblings") == "1":                # '다른 반에도 올리기'로 같이 올린 공지 (같은 글·1분 안)
+        if request.form.get("siblings") == "1":                # '다른 반에도 등록'로 같이 올린 공지 (같은 글·1분 안)
             ids += [r["id"] for r in query("""SELECT id FROM notices WHERE id != ? AND title = ? AND body = ? AND tag = ?
                                               AND ABS(strftime('%s', created_at) - strftime('%s', ?)) <= 60""",
                                            (nid, n["title"], n["body"], n["tag"], n["created_at"]))]
@@ -771,7 +771,7 @@ def material_create(cid):
     else:
         mid = execute("INSERT INTO materials (class_id, title, file_id) VALUES (?, ?, ?)", (cid, title, file_id))
         audit("material_upload", f"material:{mid}")
-        flash("자료를 올렸어요.", "ok")
+        flash("자료를 등록했어요.", "ok")
     return redirect(url_for("teacher.class_detail", cid=cid, tab="materials"))
 
 
@@ -981,7 +981,7 @@ def class_codes(cid):
         for _ in range(n):
             execute("INSERT INTO student_codes (class_id, code) VALUES (?, ?)", (cid, new_student_code()))
         audit("student_codes_generate", f"class:{cid} n:{n}")
-        flash(f"코드 {n}개를 만들었어요. 'CSV로 받기'로 내려받아 행정 시스템에 넣어 주세요.", "ok")
+        flash(f"코드 {n}개를 만들었어요. 'CSV 다운로드'로 내려받아 행정 시스템에 넣어 주세요.", "ok")
     elif action == "delete":
         ids = [int(x) for x in request.form.getlist("ids") if x.isdigit()]
         n = 0

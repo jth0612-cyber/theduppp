@@ -16,7 +16,7 @@
     if (stateEl) stateEl.textContent = bad.length ? bad[0] + "번을 저장하지 못했어요" : left.length ? "이유 " + left.length + "문항 남음" : ask ? "맞힌 문항 확인 남음" : "기록 완료";
     if (first) { first.hidden = !left.length; if (left.length) first.href = "#" + left[0].id; }
     if (toBoard) toBoard.hidden = !ask;
-    if (hint) hint.textContent = left.length ? "틀린 문항마다 이유를 골라 주세요. 여러 개 골라도 돼요." : ask ? "이유를 다 골랐어요. 맞힌 문항만 확인하면 끝나요." : "";
+    if (hint) hint.textContent = left.length ? "틀린 문항마다 이유를 선택해 주세요. 여러 개 골라도 돼요." : ask ? "이유를 다 골랐어요. 맞힌 문항만 확인하면 끝나요." : "";
   }
   function save(li) {
     var tag = li.querySelector("[data-wr-saved]");

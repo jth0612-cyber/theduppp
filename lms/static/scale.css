@@ -163,3 +163,9 @@ div.qz-review { cursor: default; }
 .table-wrap { overflow-x: auto; }
 /* 소도시 명상 입장 카드: 들어가기와 취소 두 버튼은 같은 너비 */
 .w3-enter-card { gap: 10px; min-width: 260px; } .w3-enter-card .btn.big { width: 100%; margin-top: 0; } .w3-enter-card h1 { margin-bottom: 10px; }
+/* ---- 16차 ---- */
+/* 빈 채로 낸 칸: 빨간 테두리와 칸 아래 한 줄 (app.js의 공통 처리) */
+form :is(input, textarea, select)[aria-invalid="true"] { border-color: var(--danger); }
+.row > .field > .field-err { margin-top: 4px; }
+/* 폰: 폼의 맨 끝에 혼자 있는 주요 버튼은 본문 너비 */
+@media (max-width: 640px) { main .card > form > .btn.primary:last-child, main form.card > .btn.primary:last-child, main .card > form > .btn.primary.mt { width: 100%; } }

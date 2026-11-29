@@ -328,7 +328,7 @@ window.addEventListener("pageshow", function (e) {   // 뒤로 가기로 돌아�
         thumbs.appendChild(box);
       });
       pv.querySelector("span").textContent = kept.length ? kept.length + "장" : ""; pv.hidden = !kept.length;
-      if (lab && canAdd) lab.textContent = !kept.length ? base : kept.length < LIMIT ? "사진 더 올리기 (" + kept.length + "/" + LIMIT + "장)" : "사진 " + LIMIT + "장을 다 올렸어요";
+      if (lab && canAdd) lab.textContent = !kept.length ? base : kept.length < LIMIT ? "사진 추가 (" + kept.length + "/" + LIMIT + "장)" : "사진 " + LIMIT + "장을 다 올렸어요";
     }
     function clearPhoto() { inp.value = ""; put([]); }
     inp.addEventListener("change", function () {
@@ -372,8 +372,8 @@ window.addEventListener("pageshow", function (e) {   // 뒤로 가기로 돌아�
       save();
       var ti = f.elements.title, bo = f.elements.body, bad = null;
       if (qtypes.length && !qv()) { var fs0 = f.querySelector(".qtype-pick"); if (fs0) fs0.classList.add("has-err"); bad = bad || qtypes[0]; }
-      if (ti && need(ti, ti.value.trim() ? "" : "제목을 적어 주세요.")) bad = bad || ti;
-      if (bo && need(bo, bo.value.trim() ? "" : "내용을 적어 주세요.")) bad = bad || bo;
+      if (ti && need(ti, ti.value.trim() ? "" : "제목을 입력해 주세요.")) bad = bad || ti;
+      if (bo && need(bo, bo.value.trim() ? "" : "내용을 입력해 주세요.")) bad = bad || bo;
       if (bad) { e.preventDefault(); e.stopImmediatePropagation(); bad.focus(); return; }
       if (qv() === "학습질문" && !(inp.files && inp.files.length)) {
         e.preventDefault(); e.stopImmediatePropagation();
@@ -394,7 +394,7 @@ document.querySelectorAll("textarea[data-answer-tpl]").forEach(function (t) {
     e.preventDefault(); e.stopImmediatePropagation();
     var p = t.form.querySelector("[data-answer-need]");
     if (!p) { p = document.createElement("p"); p.className = "field-err"; p.setAttribute("data-answer-need", ""); p.setAttribute("role", "alert"); t.parentNode.appendChild(p); }
-    p.textContent = "답변 내용을 적어 주세요. 인사말만 있어요.";
+    p.textContent = "답변 내용을 입력해 주세요. 인사말만 있어요.";
     var pos = at + mark.length; t.focus(); t.setSelectionRange(pos, pos);
   }, true);
   t.addEventListener("input", function () { var p = t.form.querySelector("[data-answer-need]"); if (p) p.remove(); });
@@ -642,4 +642,42 @@ document.querySelectorAll(".is-staff main table:not(.sched):not(.sched-cal):not(
   if (!r) return;
   var w = r.closest(".sched-wrap"), h = w && w.querySelector("thead");
   if (w && w.offsetParent) w.scrollTop = Math.max(0, r.offsetTop - (h ? h.offsetHeight : 0));
+})();
+
+// ---------- 빈 칸으로 냈을 때: 브라우저의 말풍선 대신 그 칸 아래에 한 줄 ----------
+// 폼마다 따로 쓰지 않는다. required, type, pattern 같은 표준 속성만 보고 여기서 한꺼번에 처리한다.
+(function () {
+  var first = null;
+  var nameOf = function (el) {
+    var grp = el.type === "radio" && el.closest(".field"), head = grp && grp.querySelector(":scope > label");   // 라디오 묶음은 묶음의 이름
+    var t = (head && head.textContent) || (el.type !== "radio" && el.labels && el.labels[0] && el.labels[0].textContent) || el.getAttribute("aria-label") || "";
+    return t.replace(/\(.*?\)/g, "").replace(/\s+/g, " ").trim();
+  };
+  var josa = function (w) { var c = w.charCodeAt(w.length - 1); return c >= 0xAC00 && c <= 0xD7A3 ? ((c - 0xAC00) % 28 ? "을" : "를") : "을(를)"; };
+  var textOf = function (el) {
+    var n = nameOf(el), v = el.validity;
+    if (el.type === "file") return "파일을 선택해 주세요.";
+    if (el.type === "checkbox") return "체크해 주세요.";
+    if (v.valueMissing) return n ? n + josa(n) + " " + (el.tagName === "SELECT" || el.type === "radio" ? "선택" : "입력") + "해 주세요." : "입력해 주세요.";
+    if (v.tooShort) return (n ? n + josa(n) + " " : "") + el.minLength + "자 이상 입력해 주세요.";
+    return (n ? n + " " : "") + "형식을 확인해 주세요.";
+  };
+  var boxOf = function (el) { return el.closest(".field") || el.closest("label") || el.parentNode; };
+  document.addEventListener("invalid", function (e) {
+    var el = e.target, form = el.form;
+    if (!form || form.noValidate || !boxOf(el)) return;
+    e.preventDefault();
+    var box = boxOf(el), p = box.querySelector("[data-auto-err]");
+    if (!p) { p = document.createElement("p"); p.className = "field-err"; p.setAttribute("data-auto-err", ""); p.setAttribute("role", "alert"); box.appendChild(p); }
+    p.textContent = textOf(el); el.setAttribute("aria-invalid", "true");
+    if (!first) {
+      first = el; var d = el.closest("details"); if (d) d.open = true;
+      setTimeout(function () { try { first.focus({ preventScroll: true }); } catch (x) {} boxOf(first).scrollIntoView({ block: "center", behavior: "smooth" }); first = null; }, 0);
+    }
+  }, true);
+  var clear = function (e) {
+    var el = e.target; if (!el.form || !el.hasAttribute || !el.hasAttribute("aria-invalid") || !el.checkValidity || !el.validity.valid) return;
+    el.removeAttribute("aria-invalid"); var p = boxOf(el) && boxOf(el).querySelector("[data-auto-err]"); if (p) p.remove();
+  };
+  document.addEventListener("input", clear, true); document.addEventListener("change", clear, true);
 })();

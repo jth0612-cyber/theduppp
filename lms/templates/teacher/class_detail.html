@@ -66,7 +66,7 @@
     <div>
       <h2 id="h-codes">학생 개별 가입 코드{% call help('학생 개별 가입 코드') %}<p>학생마다 다른 코드를 하나씩 나눠 주세요. 학생은 가입할 때 <b>코드 + 이름 + 아이디 + 비밀번호</b>를 넣고, 코드가 맞으면 바로 가입돼요. 한 코드는 한 번만 사용할 수 있어요.</p>{% endcall %}</h2>
     </div>
-    <p class="small">등록 {{ codes|length }}개<span class="sep" aria-hidden="true"></span>가입 {{ codes|selectattr('student_id')|list|length }}명{% if codes %}<span class="sep" aria-hidden="true"></span><a href="{{ url_for('teacher.class_codes_csv', cid=cls.id) }}">CSV로 받기</a>{% endif %}</p>
+    <p class="small">등록 {{ codes|length }}개<span class="sep" aria-hidden="true"></span>가입 {{ codes|selectattr('student_id')|list|length }}명{% if codes %}<span class="sep" aria-hidden="true"></span><a href="{{ url_for('teacher.class_codes_csv', cid=cls.id) }}">CSV 다운로드</a>{% endif %}</p>
   </div>
   <div class="grid grid-2">
     <form method="post" action="{{ url_for('teacher.class_codes', cid=cls.id) }}">
@@ -77,8 +77,8 @@
     </form>
     <form method="post" action="{{ url_for('teacher.class_codes', cid=cls.id) }}">
       {{ csrf() }}<input type="hidden" name="action" value="generate">
-      <div class="field"><label for="codes-n">난수 코드 만들기{% call help('난수 코드 만들기') %}<p>만든 코드는 'CSV로 받기'로 내려받아 한 명에게 하나씩 나눠 주세요.</p>{% endcall %}</label>
-        <div class="row nowrap"><input id="codes-n" type="number" name="count" min="1" max="200" value="30" aria-label="만들 개수" class="num-in"><span class="small muted">개</span><button class="btn">만들기</button></div></div>
+      <div class="field"><label for="codes-n">난수 코드 생성{% call help('난수 코드 생성') %}<p>만든 코드는 'CSV 다운로드'로 내려받아 한 명에게 하나씩 나눠 주세요.</p>{% endcall %}</label>
+        <div class="row nowrap"><input id="codes-n" type="number" name="count" min="1" max="200" value="30" aria-label="만들 개수" class="num-in"><span class="small muted">개</span><button class="btn">추가</button></div></div>
     </form>
   </div>
   {% if codes %}
@@ -151,13 +151,13 @@
       <div class="field"><label>교재명</label><input type="text" name="textbook" maxlength="60" placeholder="예: 개념서 1권"></div>
     </div>
     <div class="field"><label>내용</label><textarea name="body" maxlength="5000" required></textarea></div>
-    <label class="consent"><input type="checkbox" name="pinned" value="1"> 목록 맨 위에 고정</label>
+    <label class="consent"><input type="checkbox" name="pinned" value="1"> 상단 고정</label>
     {% if other_classes %}
-    <details class="mt"><summary class="small">다른 반에도 올리기</summary>
+    <details class="mt"><summary class="small">다른 반에도 등록</summary>
       <p class="small">{% for c in other_classes %}<label class="consent"><input type="checkbox" name="also" value="{{ c.id }}"> {{ c.name }}</label> {% endfor %}</p>
     </details>
     {% endif %}
-    <button class="btn primary mt">공지 올리기</button>
+    <button class="btn primary mt">공지 등록</button>
   </form>
 </div>
 <span id="notice-list"></span>{% for n in notices %}
@@ -166,7 +166,7 @@
     <div><h3>{% if n.pinned %}<span class="badge">고정</span> {% endif %}{{ tag_badge(n.tag) }} {{ n.title }}</h3>
       <span class="small muted">{% if n.textbook %}{{ n.textbook }}<span class="sep" aria-hidden="true"></span>{% endif %}{{ n.created_at|dt }}<span class="sep" aria-hidden="true"></span><b>{{ n.readers }}/{{ n.members }}명 읽음</b><span class="sep" aria-hidden="true"></span>확인 {{ n.likes }}명{% if n.renotified_at %}<span class="sep" aria-hidden="true"></span>안 읽은 학생에게 다시 알림 보냄 ({{ n.renotified_at|dt }}){% endif %}</span></div>
     <div class="row">
-      <form method="post" action="{{ url_for('teacher.notice_pin', nid=n.id) }}">{{ csrf() }}<button class="btn small">{{ '고정 해제' if n.pinned else '맨 위 고정' }}</button></form>
+      <form method="post" action="{{ url_for('teacher.notice_pin', nid=n.id) }}">{{ csrf() }}<button class="btn small">{{ '고정 해제' if n.pinned else '상단 고정' }}</button></form>
       <form method="post" action="{{ url_for('teacher.notice_delete', nid=n.id) }}" data-confirm="이 공지를 삭제할까요?">
         {{ csrf() }}<button class="btn small danger">삭제</button>
       </form>
@@ -191,13 +191,13 @@
 
 {% elif tab == 'materials' %}
 <div class="card">
-  <h2>자료 올리기</h2>
+  <h2>자료 등록</h2>
   <form method="post" action="{{ url_for('teacher.material_create', cid=cls.id) }}" enctype="multipart/form-data" class="row">
     {{ csrf() }}
     <div class="field wide"><label>제목</label><input type="text" name="title" maxlength="120" required></div>
     <div class="field wide"><input type="file" id="mt-file" name="file" accept=".pdf,.ppt,.pptx,.docx,.hwp,.png,.jpg,.jpeg" required class="drop-input">
-      <label for="mt-file" class="drop"><b>파일 고르기</b><span>PDF, PPT, DOCX, HWP, 이미지, 20MB까지</span></label></div>
-    <div class="field shrink"><button class="btn primary">자료 올리기</button></div>
+      <label for="mt-file" class="drop"><b>파일 선택</b><span>PDF, PPT, DOCX, HWP, 이미지, 20MB까지</span></label></div>
+    <div class="field shrink"><button class="btn primary">자료 등록</button></div>
   </form>
 </div>
 <div class="card">
@@ -263,7 +263,7 @@
     <div class="field shrink"><label for="sl-e">끝</label><input type="time" id="sl-e" name="ends" required></div>
     <div class="field"><label for="sl-h">관</label><input type="text" id="sl-h" name="hall" maxlength="20" placeholder="M3관"></div>
     <div class="field"><label for="sl-r">교실</label><input type="text" id="sl-r" name="room" maxlength="20" placeholder="101"></div>
-    <div class="field shrink"><button class="btn primary">넣기</button></div>
+    <div class="field shrink"><button class="btn primary">추가</button></div>
   </form>
   {% if slots %}
   <div class="table-wrap"><table data-rc-title="0">

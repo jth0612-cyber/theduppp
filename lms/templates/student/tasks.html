@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}과제 | 정태혁 통합과학 lab{% endblock %}
 {% block content %}
-{# 안 낸 과제를 위에 모으고 낸 과제는 그 아래에 둔다 (홈의 '남은 과제' 숫자와 첫 화면의 줄 수가 맞게) #}
+{# 안 제출한 과제를 위에 모으고 제출한 과제는 그 아래에 둔다 (홈의 '남은 과제' 숫자와 첫 화면의 줄 수가 맞게) #}
 {% macro row(r, ok) %}
   <li><div class="lr-row">
     <span class="lr-main"><b class="lr-title">{{ r.book }}</b><span class="lr-sub">{{ r.day|d }}까지{% if r.range %}<span class="sep" aria-hidden="true"></span>{{ r.range }}{% endif %}</span></span>
@@ -21,7 +21,7 @@
 </section>
 {% if ns.done %}
 <section class="card" aria-labelledby="h-done">
-  <h2 id="h-done">낸 과제 {{ ns.done|length }}개</h2>
+  <h2 id="h-done">제출한 과제 {{ ns.done|length }}개</h2>
   <ul class="list-rows">{% for r in ns.done %}{{ row(r, true) }}{% endfor %}</ul>
 </section>
 {% endif %}

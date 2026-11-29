@@ -7,12 +7,12 @@
 {% endif %}
 {% if todo and kind != 'feedback' %}
 <section class="card todo-rows" aria-labelledby="h-todo">
-  <h2 id="h-todo">아직 안 낸 복습 테스트</h2>
+  <h2 id="h-todo">미제출 복습 테스트</h2>
   <ul class="list-rows">
   {% for r in todo %}
     <li><a href="{{ url_for('books.analysis_home', mock=r.mock_id) }}#paper">
       <span class="lr-main"><b class="lr-title">{{ r.book }} {{ r.round_no }}회</b></span>
-      <span class="lr-end"><span class="btn small">시험지 내기</span></span>
+      <span class="lr-end"><span class="btn small">시험지 제출</span></span>
     </a></li>
   {% endfor %}
   </ul>

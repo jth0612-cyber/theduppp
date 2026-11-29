@@ -12,8 +12,8 @@
 {% if notices or q %}
 <form method="get" class="find find-wide" role="search">
   {% if tag %}<input type="hidden" name="tag" value="{{ tag }}">{% endif %}
-  <label for="nq" class="sr-only">공지에서 찾기</label>
-  <input type="search" id="nq" name="q" value="{{ q }}" placeholder="{{ notices|length }}건에서 찾기" enterkeyhint="search">
+  <label for="nq" class="sr-only">공지 검색</label>
+  <input type="search" id="nq" name="q" value="{{ q }}" placeholder="공지 검색" enterkeyhint="search">
 </form>
 {% endif %}
 {% if tag == '정오' %}

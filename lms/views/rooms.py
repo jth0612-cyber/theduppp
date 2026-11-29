@@ -375,7 +375,7 @@ def write(place):
     def fail(msg):
         return jsonify(ok=False, error=msg, board=_board(place))
     if not body:
-        return fail("한 줄을 적어 주세요.")
+        return fail("한 줄을 입력해 주세요.")
     if bad_word(body):
         return fail("사용할 수 없는 말이 들어 있어요.")
     if b["kind"] == "chat":

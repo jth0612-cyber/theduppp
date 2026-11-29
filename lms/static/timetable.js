@@ -95,9 +95,9 @@
     // 틀린 곳이 있으면 폼을 닫지 않고 그 자리에서 알린다 (적은 값이 남는다)
     var t = form.elements.title, s = form.elements.starts.value, en = form.elements.ends.value, msg = "", at = null;
     var picked = days.filter(function (d) { return d.checked; }).map(function (d) { return parseInt(d.value, 10); });
-    if (!t.value.trim()) { msg = "이름을 적어 주세요."; at = t; }
-    else if (!picked.length) { msg = "요일을 골라 주세요."; at = days[0]; }
-    else if (!s || !en) { msg = "시작과 끝 시간을 골라 주세요."; at = s ? form.elements.ends : form.elements.starts; }
+    if (!t.value.trim()) { msg = "이름을 입력해 주세요."; at = t; }
+    else if (!picked.length) { msg = "요일을 선택해 주세요."; at = days[0]; }
+    else if (!s || !en) { msg = "시작과 끝 시간을 선택해 주세요."; at = s ? form.elements.ends : form.elements.starts; }
     else if (en <= s) { msg = "끝나는 시간이 시작보다 뒤여야 해요."; at = form.elements.ends; }
     else {
       [].some.call(grid.querySelectorAll("[data-tt-edit]"), function (b) {

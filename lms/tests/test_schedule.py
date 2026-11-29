@@ -132,7 +132,7 @@ class Schedule(unittest.TestCase):
             hs = {w["id"]: [r["handout_id"] for r in query("SELECT handout_id FROM week_handouts WHERE week_id = ?", (w["id"],))] for w in wk}
         self.assertEqual([w["topic"] for w in wk], ["고체1", "", "고체2"]); self.assertEqual(wk[1]["off"], 1)
         self.assertEqual(hs[self.w[2]], [self.h["SQ-고체2"]]); self.assertEqual(hs[self.w[1]], [])
-        self.ta.post(f"/t/schedule/weeks/{self.w[1]}", data={"action": "on"})                 # 휴강 풀기 → 다시 당긴다
+        self.ta.post(f"/t/schedule/weeks/{self.w[1]}", data={"action": "on"})                 # 휴강 취소 → 다시 당긴다
         with self.app.app_context():
             self.assertEqual([w["topic"] for w in query("SELECT topic FROM group_weeks ORDER BY week_no")], ["고체1", "고체2", ""])
 

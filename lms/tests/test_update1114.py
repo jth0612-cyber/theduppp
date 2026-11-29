@@ -63,7 +63,7 @@ class Update1114(unittest.TestCase):
         with self.app.app_context():
             execute("INSERT INTO settings (key, value) VALUES ('buy_concept', 'https://example.com/buy')")
         self.assertIn("교재 구매", self.s.get("/s/").data.decode())
-        self.assertNotIn("안 낸 과제", home)
+        self.assertNotIn("안 제출한 과제", home)
         self.assertIn("data-back", self.s.get("/s/notices").data.decode())     # 뒤로 버튼
 
     def test_three_photos(self):

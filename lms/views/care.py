@@ -108,7 +108,7 @@ def s_paper(mid):
     for pos, fid in enumerate(photos, start=1):
         execute("INSERT INTO exam_paper_files (paper_id, file_id, pos) VALUES (?, ?, ?)", (pid, fid, pos))
     audit("paper_submit", f"mock:{mid}")
-    flash("시험지를 올렸어요.", "ok")
+    flash("시험지를 제출했어요.", "ok")
     return redirect(back)
 
 
@@ -217,7 +217,7 @@ def t_lessons():
         except ValueError:
             day = date.today().isoformat()
         if not cid or not title or not query("SELECT 1 FROM classes WHERE id = ?", (cid,), one=True):
-            flash("반과 주제를 넣어 주세요.", "error")
+            flash("반과 주제를 입력해 주세요.", "error")
             return back()
         try:
             photos = _photos("image", MAX_LESSON_PHOTOS)
@@ -225,7 +225,7 @@ def t_lessons():
             flash(str(e), "error")
             return back()
         if not photos and not request.form.get("body", "").strip():       # 빈 기록이 '0장'으로 쌓이지 않게
-            flash("노트 사진 또는 한 줄 정리를 넣어 주세요.", "error")
+            flash("노트 사진 또는 한 줄 정리를 입력해 주세요.", "error")
             return back(c=cid)
         lid = execute("INSERT INTO lessons (class_id, day, title, body, created_by) VALUES (?, ?, ?, ?, ?)",
                       (cid, day, title, request.form.get("body", "").strip()[:2000], g.user["id"]))
@@ -236,7 +236,7 @@ def t_lessons():
         uids = [r["id"] for r in query("SELECT u.id FROM users u JOIN students s ON s.id = u.student_id WHERE s.class_id = ? AND s.active = 1", (cid,))]
         if uids:
             notify_users(uids, "수업 기록", f"{title}, 노트 {len(photos)}장" if photos else title, url_for("care.s_lessons"))
-        flash("수업 기록을 올렸어요.", "ok")
+        flash("수업 기록을 등록했어요.", "ok")
         return back(c=cid)
     cid = request.args.get("c", type=int)
     n = max(20, min(request.args.get("n", 20, type=int), 1000))

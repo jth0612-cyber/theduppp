@@ -36,7 +36,7 @@
       {% if plink %}<button type="button" class="btn small" data-copy="plink">복사</button>{% endif %}
       <form method="post" action="{{ url_for('care.t_parent_link', sid=s.id) }}" class="inline-form"{% if plink %} data-confirm="이미 보낸 문자의 링크가 열리지 않아요. 새 링크로 바꿀까요?"{% endif %}>
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% if plink %}<input type="hidden" name="renew" value="1">{% endif %}
-        <button class="btn small">{{ '새 링크로 바꾸기' if plink else '링크 만들기' }}</button></form></div></div>
+        <button class="btn small">{{ '링크 재발급' if plink else '링크 발급' }}</button></form></div></div>
     <h3 class="mt">로그인 계정</h3>
     {% if account %}
       <p class="small">아이디 <b>{{ account.username }}</b><span class="sep" aria-hidden="true"></span>닉네임 <b>{{ account.nickname or '-' }}</b><span class="sep" aria-hidden="true"></span>
@@ -61,7 +61,7 @@
 </div>
 
 <div class="card" id="mocks">
-  <h2>{{ kind }} <span class="small muted">학부모 리포트와 같은 내용</span></h2>
+  <h2>{{ kind }}</h2>
   {{ kind_tabs(kind, 'teacher.student_detail', kind_counts, sid=s.id, _anchor='mocks') }}
   {% if k.exams %}
   <div class="table-wrap"><table class="cmp tl-5" data-rc-title="0">
@@ -141,7 +141,7 @@
     </div>
     <div class="field"><label><input type="checkbox" name="sms_off" value="1" {{ 'checked' if not s.sms_ok }}> 학부모 문자 수신 거부</label></div>
     <div class="field"><label>메모</label><textarea name="memo" maxlength="1000">{{ memo }}</textarea></div>
-    <div class="field"><label><input type="checkbox" name="active" value="1" {{ 'checked' if s.active }} data-confirm-off="퇴원 처리하면 로그인 계정이 삭제돼요. 계속할까요?" data-confirm-label="퇴원 처리"> 재원 중 (해제하면 퇴원 처리되고 로그인 계정이 삭제돼요)</label></div>
+    <div class="field"><label><input type="checkbox" name="active" value="1" {{ 'checked' if s.active }} data-confirm-off="퇴원 처리하면 로그인 계정이 삭제돼요. 계속할까요?" data-confirm-label="퇴원 처리"> 재원 중</label></div>
     <button class="btn primary">저장</button>
   </form>
   {% if g.user.role == 'teacher' %}
@@ -150,7 +150,7 @@
     {{ csrf() }}
     <p class="small muted">개인정보 파기: 학생 이름을 입력하면 이 학생의 모든 기록을 영구 삭제해요.</p>
     <div class="row">
-      <div class="field"><input type="text" name="confirm_name" placeholder="학생 이름을 그대로 적어 주세요" required></div>
+      <div class="field"><input type="text" name="confirm_name" placeholder="학생 이름을 그대로 입력해 주세요" required></div>
       <div class="field shrink"><button class="btn danger">영구 삭제</button></div>
     </div>
   </form>

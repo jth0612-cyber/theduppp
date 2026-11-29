@@ -27,7 +27,7 @@
 </details>
 <form method="get" class="find find-wide" role="search">
   <input type="hidden" name="status" value="{{ status }}">{% if mine %}<input type="hidden" name="mine" value="1">{% endif %}{% if qtype %}<input type="hidden" name="qtype" value="{{ qtype }}">{% endif %}{% if unit %}<input type="hidden" name="unit" value="{{ unit }}">{% endif %}
-  <input type="search" name="q" value="{{ word }}" placeholder="제목과 내용에서 찾기" aria-label="질문 찾기" enterkeyhint="search">
+  <input type="search" name="q" value="{{ word }}" placeholder="제목, 내용 검색" aria-label="질문 검색" enterkeyhint="search">
 </form>
 {% if g.user.role == 'assistant' %}
 {% endif %}

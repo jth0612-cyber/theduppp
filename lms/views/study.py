@@ -328,15 +328,15 @@ def _slot_form():
     room = request.form.get("room", "").strip()[:30]
     tone = request.form.get("tone", type=int)
     if not title:
-        return "이름을 적어 주세요."
+        return "이름을 입력해 주세요."
     if not days:
-        return "요일을 하나 이상 골라 주세요."
+        return "요일을 하나 이상 선택해 주세요."
     if not (_valid_time(starts) and _valid_time(ends)):
         return "시작 및 끝 시간을 확인해 주세요."
     if starts >= ends:
         return "끝나는 시간이 시작 시간보다 뒤여야 해요."
     if starts < f"{TT_FIRST:02d}:00" or (ends > "24:00"):
-        return "07:00부터 24:00 사이로 넣어 주세요."
+        return "07:00부터 24:00 사이로 입력해 주세요."
     return days, starts, ends, title, room, tone if tone is not None and 0 <= tone < 8 else None
 
 
@@ -452,7 +452,7 @@ def t_timetable():
             execute("INSERT INTO class_breaks (class_id, starts, ends, note) VALUES (?, ?, ?, ?)",
                     (cid or None, s.isoformat(), e.isoformat(), request.form.get("note", "").strip()[:40]))
             audit("break_add", f"class:{cid or 'all'} {s}~{e}")
-            flash(f"{s.isoformat()}~{e.isoformat()} 휴강을 넣었어요.", "ok")
+            flash(f"{s.isoformat()}~{e.isoformat()} 휴강을 추가했어요.", "ok")
         return redirect(url_for("study.t_timetable"))
     if request.method == "POST":
         d = _parse_day(request.form.get("exam_day"))
@@ -462,7 +462,7 @@ def t_timetable():
         else:
             set_setting("exam_day", d.isoformat())
             set_setting("exam_label", label)
-            flash(f"{label} 날짜를 {d.isoformat()}로 정했어요.", "ok")
+            flash(f"{label} 날짜를 {d.isoformat()}로 설정했어요.", "ok")
         return redirect(url_for("study.t_timetable"))
     breaks = query("""SELECT b.*, c.name AS class_name FROM class_breaks b LEFT JOIN classes c ON c.id = b.class_id
                       WHERE b.ends >= ? ORDER BY b.starts""", (date.today().isoformat(),))

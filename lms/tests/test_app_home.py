@@ -49,7 +49,7 @@ class AppHome(unittest.TestCase):
         self.assertIn("ah-apps", self.c.get("/s/", headers=phone).data.decode())   # 휴대폰 브라우저도 앱 홈
         for word in ("김하나", "남은 과제", "이번 주 오답", "통과 Quiz", "토요일 특강 안내", "has-shell"):
             self.assertIn(word, page)
-        self.assertIn('aria-label="1개"', page)                           # 안 읽은 공지 1, 안 낸 과제 1
+        self.assertIn('aria-label="1개"', page)                           # 안 읽은 공지 1, 안 제출한 과제 1
         self.assertIn("ah-apps", self.c.get("/s/?view=app").data.decode())
         self.assertIn("in-app", self.c.get("/static/inapp.js").data.decode())
 

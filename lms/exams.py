@@ -142,7 +142,7 @@ def match(row, idx):
     if len(named) == 1:
         return named[0], "", None
     if len(named) > 1:
-        return None, "", "같은 이름이 여러 명입니다(수험번호나 반을 적어 주세요)"
+        return None, "", "같은 이름이 여러 명입니다(수험번호나 반을 입력해 주세요)"
     return None, "", "학생DB에 없는 학생입니다"
 
 
@@ -170,7 +170,7 @@ def apply_upload(mid, raw, filename, by_id):
     if p["has_items"] and p["items"] != list(range(1, n + 1)):
         raise omr.OmrError(f"문항 번호 칸이 1~{n} 으로 이어지지 않아요.")
     if not n:
-        raise omr.OmrError("문항 수를 알 수 없어요. 문항 번호 칸(1, 2, 3 …)을 넣어 주세요.")
+        raise omr.OmrError("문항 수를 알 수 없어요. 문항 번호 칸(1, 2, 3 …)을 입력해 주세요.")
     if m["n_items"] and n != m["n_items"]:
         raise omr.OmrError(f"파일의 마지막 문항은 {n}번인데 이 회차는 {m['n_items']}문항이에요. 회차를 잘못 고르지 않았는지 확인해 주세요.")
     info = dict(m["info"])
@@ -191,7 +191,7 @@ def apply_upload(mid, raw, filename, by_id):
     mode = omr.mode_of(p, any(k != "" for k in key))
     missing = [i + 1 for i, k in enumerate(key) if k == ""]
     if mode == "choice" and missing:
-        raise omr.OmrError(f"정답이 없는 문항: {', '.join(map(str, missing))}번 / 파일에 '정답' 줄을 넣거나 문항정보 시트에 정답을 적어 주세요.")
+        raise omr.OmrError(f"정답이 없는 문항: {', '.join(map(str, missing))}번 / 파일에 '정답' 줄을 넣거나 문항정보 시트에 정답을 입력해 주세요.")
     # 배점: 파일의 배점 줄 > 문항정보 > 이미 저장된 배점 > 1
     oldp = m["pts"] if len(m["pts"]) == n else [None] * n
     pts = []

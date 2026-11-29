@@ -12,7 +12,7 @@
   <p class="small mt"><a href="{{ url_for('auth.login') }}">이미 계정이 있어요</a></p>
 </div>
 {% else %}
-  <p class="track-now"><span class="badge type">{{ track }}</span> {{ '출결 카드 번호가 아이디예요.' if track == '단과' else '원하는 아이디로 가입해요.' }} <a class="small" href="{{ url_for('auth.signup') }}">바꾸기</a></p>
+  <p class="track-now"><span class="badge type">{{ track }}</span> {{ '출결 카드 번호가 아이디예요.' if track == '단과' else '원하는 아이디로 가입해요.' }} <a class="small" href="{{ url_for('auth.signup') }}">변경</a></p>
   {% if gid %}
   <p class="google-ok small">Google 계정 확인됨<span class="sep" aria-hidden="true"></span><b>{{ gid.email }}</b></p>
   {% endif %}

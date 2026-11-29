@@ -58,7 +58,7 @@ def _read_form():
         raise ValueError(f"내용은 {MAX_BODY}자까지 적을 수 있어요.")
     has_photo = any(f and f.filename for f in request.files.getlist("image"))
     if not body and not has_photo:
-        raise ValueError("내용이나 사진 중 하나는 넣어 주세요.")
+        raise ValueError("내용이나 사진 중 하나는 입력해 주세요.")
     return body, _upload_images(required=False)
 
 
@@ -88,7 +88,7 @@ def s_list():
                     SELECT 'paper', p.mock_id, p.status, COALESCE(p.reviewed_at, p.submitted_at), b.title, m.round_no, 0
                     FROM exam_papers p JOIN mocks m ON m.id = p.mock_id JOIN books b ON b.id = m.book_id WHERE p.student_id = ?
                     ORDER BY at DESC""", (g.user["id"], g.user["student_id"]))
-    # 결과는 나왔는데 시험지를 아직 안 낸 복습 테스트 (최근 세 회차까지). 여기서 바로 내러 간다
+    # 결과는 나왔는데 시험지를 미제출 복습 테스트 (최근 세 회차까지). 여기서 바로 내러 간다
     todo = query("""SELECT m.id AS mock_id, b.title AS book, m.round_no FROM mock_entries e
                     JOIN mocks m ON m.id = e.mock_id JOIN books b ON b.id = m.book_id
                     WHERE e.user_id = ? AND e.mode = 'answers' AND e.score IS NOT NULL AND m.open = 1 AND b.kind = '복습 테스트'

@@ -29,7 +29,7 @@
       <div class="field shrink"><label>구분</label><div class="seg-pick" role="radiogroup" aria-label="구분">
         <label><input type="radio" name="track" value="단과"><span>단과</span></label>
         <label><input type="radio" name="track" value="재종" checked><span>재종</span></label></div></div>
-      <div class="field shrink"><label for="g-first">1주차 (그 주 토요일부터)</label><input type="date" id="g-first" name="first" value="{{ next_sat }}" required></div>
+      <div class="field shrink"><label for="g-first">1주차 시작일</label><input type="date" id="g-first" name="first" value="{{ next_sat }}" required></div>
       <div class="field shrink"><label for="g-weeks">주 수</label><input type="number" id="g-weeks" name="weeks" min="1" max="60" value="20"></div>
       {% if groups %}<div class="field"><label for="g-copy">진도 가져오기 (선택)</label><select id="g-copy" name="copy_from"><option value="">없음</option>{% for x in groups %}<option value="{{ x.id }}">{{ x.name }}</option>{% endfor %}</select></div>{% endif %}
     </div>
@@ -42,7 +42,7 @@
       </div>
     </fieldset>
     <div class="help-inline">수업 칸이 생기는 방식{% call help('수업 칸이 생기는 방식') %}<p>반의 '수업 시간'(요일, 교시, 관, 교실)마다 주차별 수업 칸이 생겨요. 수업 시간은 반 화면의 '수업 시간' 탭에서 넣어요.</p>{% endcall %}</div>
-    <div><button class="btn primary">만들기</button></div>
+    <div><button class="btn primary">추가</button></div>
   </form>
 </section>
 {% endblock %}

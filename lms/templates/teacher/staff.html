@@ -14,14 +14,14 @@
     {{ csrf() }}
     <div class="field"><label>이름</label><input type="text" name="display_name" maxlength="20" required placeholder="학생에게 보이는 이름"></div>
     <div class="field"><label>아이디</label><input type="text" name="username" maxlength="30" required placeholder="예: ta_kim" pattern="[A-Za-z0-9_.\-]{3,30}"></div>
-    <div class="field shrink"><button class="btn primary">만들기</button></div>
+    <div class="field shrink"><button class="btn primary">추가</button></div>
   </form>
 </div>
 <div class="card" id="pay">
   <div class="sec-head"><h2>월별 질문 답변 수{% call help('월별 질문 답변 수') %}<p>질문마다 처음 달린 답변 = 첫 답변, 같은 질문에 이어 단 답변(재질문 답 등) = 추가 답변 / 학습상담은 첫 답변을 단 조교에게 1건, 복습 테스트 첨삭은 학생 1명 시험지 1건 / 답변을 단 날짜의 달 기준</p>{% endcall %}</h2>
     <form method="get" class="row"><label class="sr-only" for="month">월</label><input type="month" id="month" name="month" value="{{ month }}">
       <button class="btn small">보기</button>
-      <a class="btn small" href="{{ url_for('teacher.staff_answers_csv', month=month) }}">엑셀로 받기</a></form></div>
+      <a class="btn small" href="{{ url_for('teacher.staff_answers_csv', month=month) }}">엑셀 다운로드</a></form></div>
   {% if staff %}
   <div class="table-wrap"><table class="cmp" data-rc="off">
     <tr><th>조교</th><th class="num">첫 답변</th><th class="num">추가 답변</th><th class="num">질문 합계</th><th class="num">학습상담(건)</th><th class="num">복습 테스트 첨삭(건)</th></tr>

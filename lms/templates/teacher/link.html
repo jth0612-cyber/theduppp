@@ -24,7 +24,7 @@
 </section>
 
 <section class="card">
-  <h2>CSV로 직접 올리기{% call help('CSV로 직접 올리기') %}<p>시트에서 표마다 <b>파일 → 다운로드 → CSV</b>로 받은 파일을 한꺼번에 골라 주세요. 파일 이름이나 머리글로 어떤 표인지 알아봐요. 올린 표는 통째로 교체돼요.</p>{% endcall %}</h2>
+  <h2>CSV 직접 등록{% call help('CSV 직접 등록') %}<p>시트에서 표마다 <b>파일 → 다운로드 → CSV</b>로 받은 파일을 한꺼번에 선택해 주세요. 파일 이름이나 머리글로 어떤 표인지 알아봐요. 올린 표는 통째로 교체돼요.</p>{% endcall %}</h2>
   <form method="post" action="{{ url_for('link.t_link_upload') }}" enctype="multipart/form-data" class="row">
     {{ csrf() }}
     <input type="file" name="files" accept=".csv,text/csv" multiple required aria-label="CSV 파일">

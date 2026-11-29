@@ -125,9 +125,9 @@
   <form method="post" action="{{ url_for('care.s_paper', mid=mock.id) }}" enctype="multipart/form-data" class="card mt">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="field"><input type="file" id="pp-image" name="image" multiple accept=".png,.jpg,.jpeg,image/png,image/jpeg" required class="drop-input">
-      <label for="pp-image" class="drop"><b>시험지 사진 고르기</b><span>PNG, JPG 6장까지{% if paper %}<span class="sep" aria-hidden="true"></span>다시 올리면 이전 사진은 삭제돼요{% endif %}</span></label></div>
+      <label for="pp-image" class="drop"><b>시험지 사진 선택</b><span>PNG, JPG 6장까지{% if paper %}<span class="sep" aria-hidden="true"></span>다시 올리면 이전 사진은 삭제돼요{% endif %}</span></label></div>
     <div class="field"><label for="pp-note">조교에게 한 줄</label><input type="text" id="pp-note" name="note" maxlength="1000" placeholder="선택" value="{{ paper.note if paper else '' }}"></div>
-    <button class="btn primary">{{ '다시 내기' if paper else '시험지 내기' }}</button>
+    <button class="btn primary">{{ '다시 제출' if paper else '시험지 제출' }}</button>
   </form>
   {% endif %}
 </section>
@@ -146,7 +146,7 @@
     {% if rec.state == 'done' and rec.top %}
     <p class="small">많이 고른 이유{% for t in rec.top %}<span class="sep" aria-hidden="true"></span><b>{{ t.reason }}</b> {% for no in t.nos %}<a href="#wr-{{ no }}">{{ no }}번</a>{{ ', ' if not loop.last }}{% endfor %}{% endfor %}</p>
     {% endif %}
-    {% if my_wrong %}<p class="small muted"><span data-wr-hint>{% if rec.left %}틀린 문항마다 이유를 골라 주세요. 여러 개 골라도 돼요.{% elif rec.state == 'ask' %}이유를 다 골랐어요. 맞힌 문항만 확인하면 끝나요.{% endif %}</span> 여기서 고른 틀린 이유는 학부모 리포트에도 보여요.</p>{% endif %}
+    {% if my_wrong %}<p class="small muted"><span data-wr-hint>{% if rec.left %}틀린 문항마다 이유를 선택해 주세요. 여러 개 골라도 돼요.{% elif rec.state == 'ask' %}이유를 다 골랐어요. 맞힌 문항만 확인하면 끝나요.{% endif %}</span> 여기서 고른 틀린 이유는 학부모 리포트에도 보여요.</p>{% endif %}
   </div>
   {% endif %}
   {% if rep and rep.wrongs %}

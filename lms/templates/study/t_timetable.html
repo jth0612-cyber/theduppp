@@ -13,7 +13,7 @@
     <div class="field"><label for="exam_label">이름</label><input type="text" id="exam_label" name="exam_label" maxlength="20" value="{{ exam_label }}"></div>
     <div class="field"><label for="exam_day">날짜</label><input type="date" id="exam_day" name="exam_day" value="{{ dday.day if dday else '' }}" required></div>
     <div class="field shrink"><button class="btn primary">저장</button></div></form>
-  {% if dday %}<p class="small muted">지금 {% if dday.left >= 0 %}D-{{ dday.left }}{% else %}D+{{ -dday.left }}{% endif %}<span class="sep" aria-hidden="true"></span>모든 반 학생에게 표시</p>{% endif %}
+  {% if dday %}<p class="small muted">지금 {% if dday.left >= 0 %}D-{{ dday.left }}{% else %}D+{{ -dday.left }}{% endif %}</p>{% endif %}
 </section>
 
 <section class="card">
@@ -23,7 +23,7 @@
     <div class="field"><label for="b-starts">시작</label><input type="date" id="b-starts" name="starts" min="{{ today }}" required data-min-for="b-ends"></div>
     <div class="field"><label for="b-ends">끝</label><input type="date" id="b-ends" name="ends" min="{{ today }}" required></div>
     <div class="field"><label for="b-note">사유 (선택)</label><input type="text" id="b-note" name="note" maxlength="40" placeholder="예: 중간고사"></div>
-    <div class="field shrink"><button class="btn primary">넣기</button></div></form>
+    <div class="field shrink"><button class="btn primary">추가</button></div></form>
   {% if breaks %}
   <div class="table-wrap"><table class="tl-3" data-rc-title="0">
     <tr><th>반</th><th>기간</th><th>사유</th><th></th></tr>

@@ -309,16 +309,16 @@ def questions():
         unit = unit if qtype == "학습질문" and unit in UNITS else ""
         draft = {"title": title, "body": body, "qtype": qtype, "unit": unit}
         if qtype not in QUESTION_TYPES:
-            form_err = ("qtype", "질문 유형을 골라 주세요.")
+            form_err = ("qtype", "질문 유형을 선택해 주세요.")
         elif not title:
-            form_err = ("title", "제목을 적어 주세요.")
+            form_err = ("title", "제목을 입력해 주세요.")
         elif not body:
-            form_err = ("body", "내용을 적어 주세요.")
+            form_err = ("body", "내용을 입력해 주세요.")
         elif len(title) > 120 or len(body) > 5000:
-            form_err = ("body", "제목은 120자, 내용은 5000자 이내로 적어 주세요.")
+            form_err = ("body", "제목은 120자, 내용은 5000자 이내로 입력해 주세요.")
         elif qtype == "학습상담" and request.form.get("assignee") and \
                 request.form.get("assignee", type=int) not in {t["id"] for t in consult.assistants()}:
-            form_err = ("qtype", "상담 조교를 다시 골라 주세요.")
+            form_err = ("qtype", "상담 조교를 다시 선택해 주세요.")
         else:
             try:
                 photos = _upload_images(required=qtype == "학습질문")
@@ -518,7 +518,7 @@ def question_followup(qid):
         body = request.form.get("body", "").strip()
         err = None
         if not body or len(body) > 3000:
-            err = "추가 질문 내용을 3000자 이내로 적어 주세요."
+            err = "추가 질문 내용을 3000자 이내로 입력해 주세요."
         else:
             try:
                 image_id = _upload_image(required=False)

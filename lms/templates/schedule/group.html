@@ -18,12 +18,12 @@
         <div class="field shrink"><button class="btn">저장</button></div></form>
       {% if others %}<form method="post" action="{{ url_for('schedule.group_edit', gid=grp.id) }}" class="row">{{ csrf() }}<input type="hidden" name="action" value="add_class">
         <div class="field"><label for="ac">반 넣기</label><select id="ac" name="class_id">{% for c in others %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></div>
-        <div class="field shrink"><button class="btn">넣기</button></div></form>{% endif %}
+        <div class="field shrink"><button class="btn">추가</button></div></form>{% endif %}
       <form method="post" action="{{ url_for('schedule.group_edit', gid=grp.id) }}" class="row">{{ csrf() }}<input type="hidden" name="action" value="add_weeks">
-        <div class="field shrink"><label for="aw">주차 더하기</label><input type="number" id="aw" name="n" min="1" max="20" value="1"></div>
-        <div class="field shrink"><button class="btn">더하기</button></div></form>
+        <div class="field shrink"><label for="aw">주차 추가</label><input type="number" id="aw" name="n" min="1" max="20" value="1"></div>
+        <div class="field shrink"><button class="btn">추가</button></div></form>
       {% if groups %}<form method="post" action="{{ url_for('schedule.group_edit', gid=grp.id) }}" class="row">{{ csrf() }}<input type="hidden" name="action" value="copy">
-        <div class="field"><label for="cp">다른 그룹 진도 가져오기 (주차 번호대로, 교재 더하기)</label><select id="cp" name="src">{% for x in groups %}<option value="{{ x.id }}">{{ x.name }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="cp">다른 그룹 진도 가져오기 (주차 번호대로, 교재 추가)</label><select id="cp" name="src">{% for x in groups %}<option value="{{ x.id }}">{{ x.name }}</option>{% endfor %}</select></div>
         <div class="field shrink"><button class="btn">가져오기</button></div></form>{% endif %}
       <form method="post" action="{{ url_for('schedule.group_edit', gid=grp.id) }}">{{ csrf() }}<input type="hidden" name="action" value="delete">
         <button class="btn small danger" data-confirm="그룹을 삭제하면 주차, 수업 칸, 출석 기록이 모두 삭제돼요. 반과 학생은 그대로예요. 삭제할까요?">그룹 삭제</button></form>
@@ -96,11 +96,11 @@
           <div class="row"><div class="field"><label>복테 회차</label><input type="number" name="review_round" min="1" max="50" value="{{ w.review_round or '' }}"></div>
             <div class="field"><label>모의고사 회차</label><input type="number" name="mock_round" min="1" max="50" value="{{ w.mock_round or '' }}"></div></div>
           <fieldset class="field"><legend>배부 교재</legend><div class="check-list">{% set mine = wh.get(w.id, [])|map(attribute='id')|list %}
-            {% for h in handouts %}<label><input type="checkbox" name="handout_id" value="{{ h.id }}" {{ 'checked' if h.id in mine }}> <span class="muted">{{ h.kind }}</span> {{ h.title }}</label>{% else %}<span class="muted">배부 교재가 없어요. <a href="{{ url_for('schedule.handouts') }}">배부 교재</a>에서 먼저 넣어 주세요.</span>{% endfor %}</div></fieldset>
+            {% for h in handouts %}<label><input type="checkbox" name="handout_id" value="{{ h.id }}" {{ 'checked' if h.id in mine }}> <span class="muted">{{ h.kind }}</span> {{ h.title }}</label>{% else %}<span class="muted">배부 교재가 없어요. <a href="{{ url_for('schedule.handouts') }}">배부 교재</a>에서 먼저 추가해 주세요.</span>{% endfor %}</div></fieldset>
           {% endif %}
           <div class="field"><label>메모</label><input type="text" name="note" value="{{ w.note }}" maxlength="200"></div>
           <div class="row"><button class="btn primary small" name="action" value="save">저장</button>
-            {% if w.off %}<button class="btn small" name="action" value="on" data-confirm="휴강을 풀면 뒤 주차 진도가 한 주씩 앞으로 당겨져요.">휴강 풀기</button>
+            {% if w.off %}<button class="btn small" name="action" value="on" data-confirm="휴강을 풀면 뒤 주차 진도가 한 주씩 앞으로 당겨져요.">휴강 취소</button>
             {% else %}<button class="btn small" name="action" value="off" data-confirm="이 주를 휴강 주로 바꾸면 이 주부터 진도, 교재, 회차가 한 주씩 뒤로 밀려요.">휴강 주로 (진도 밀기)</button>{% endif %}</div>
         </form>
       </details>
