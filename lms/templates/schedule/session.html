@@ -12,13 +12,13 @@
 </div>
 
 <div class="sched-stats">
-  <div class="sched-stat"><span class="small muted">명단</span><b class="num">{{ s.roster }}명</b>{% if s.guests %}<span class="small muted">다른 반 {{ s.guests }}명 포함</span>{% endif %}</div>
-  <div class="sched-stat"><span class="small muted">출석 (지각, 조퇴 포함)</span><b class="num"><span data-att-present>{{ s.present }}</span>명</b><span class="small muted">체크 <span data-att-checked>{{ s.checked }}</span>명<span data-att-dirty hidden>, 저장 전</span></span></div>
+  <div class="sched-stat"><span class="small muted">명단</span><b class="num">{{ s.roster }}명</b>{% if s.guests %}<span class="small muted">보강 {{ s.guests }}명 포함</span>{% endif %}</div>
+  <div class="sched-stat"><span class="small muted">출석</span><b class="num"><span data-att-present>{{ s.present }}</span>명</b><span class="small muted">체크 <span data-att-checked>{{ s.checked }}</span>명<span data-att-dirty hidden>, 저장 전</span></span></div>
   <div class="sched-stat"><span class="small muted">상태</span><b>{% if s.week_off %}휴강 주{% elif s.brk %}휴강 (주요 일정){% else %}{{ s.status }}{% endif %}</b>{% if s.brk and s.brk.note %}<span class="small muted">{{ s.brk.note }}</span>{% endif %}</div>
 </div>
 
 <section class="card">
-  <h2>출석{% call help('출석') %}<p>조교 시스템(시트) 출결이 들어오면 같은 날 이 반 수업 칸에 자동으로 채워요 <span class="badge gray">시트</span>. 손으로 고친 칸은 시트가 바꾸지 않아요.</p><p>선택한 칸을 다시 누르면 해제돼요.</p>{% endcall %}</h2>
+  <h2>출석{% call help('출석') %}<p>조교 시스템(시트) 출결이 들어오면 같은 날 이 반 수업 칸에 자동으로 채워요 <span class="badge gray">시트</span>. 직접 수정한 칸은 시트가 덮어쓰지 않아요.</p><p>출석 수는 지각과 조퇴를 포함해요.</p><p>선택한 칸을 다시 누르면 해제돼요.</p>{% endcall %}</h2>
   <div class="row">
     <form method="post" class="inline-form">{{ csrf() }}<input type="hidden" name="action" value="all_present"><button class="btn small">체크 안 한 학생 모두 출석</button></form>
     <form method="post" class="inline-form">{{ csrf() }}<input type="hidden" name="action" value="sys"><button class="btn small">시트 출결 다시 가져오기</button></form>

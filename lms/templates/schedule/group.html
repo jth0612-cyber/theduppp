@@ -49,7 +49,7 @@
 </nav>
 
 {% if view == 'table' %}
-<div class="help-inline sched-help">표 읽는 법{% call help('표 읽는 법') %}<p>수업 칸의 교재 이름표는 그 수업에만 더 넣은 교재예요. 주차에 배정한 교재는 주차 칸에 한 번만 적어요.</p><p>한 주차는 토~금이에요. 칸을 누르면 교재와 출석을 수정할 수 있어요.</p><p>칸 숫자는 출석/명단이에요. <span class="badge open">주황</span> 교재는 그 수업에만 더 넣은 교재예요.</p><p>배부 수는 출석을 체크한 칸이면 출석(지각, 조퇴 포함) 수, 아직 체크하지 않은 칸이면 명단 수(예정)예요.</p>{% endcall %}</div>
+<div class="help-inline sched-help">표 읽는 법{% call help('표 읽는 법') %}<p>수업 칸의 교재 이름표는 그 수업에만 추가한 교재예요. 주차에 배정한 교재는 주차 칸에 한 번만 표시해요.</p><p>한 주차는 토~금이에요. 칸을 누르면 교재와 출석을 수정할 수 있어요.</p><p>칸 숫자는 출석/명단이에요. <span class="badge open">주황</span> 교재는 그 수업에만 추가한 교재예요.</p><p>배부 수는 출석을 체크한 칸이면 출석(지각, 조퇴 포함) 수, 아직 체크하지 않은 칸이면 명단 수(예정)예요.</p>{% endcall %}</div>
 {# 휴대폰: 주차마다 카드 한 장. 이번 주(없으면 가장 가까운 주차)만 펼치고, 교재는 주차에 한 번만 적는다. 고치기 폼은 데스크톱 표에만 있다. #}
 {% macro mweek(w, opened) %}{% set now = w.starts <= today <= w.ends %}
 <details class="card sm-week{{ ' is-now' if now }}{{ ' is-off' if w.off }}" id="mw{{ w.week_no }}"{{ ' open' if opened }}>
@@ -101,7 +101,7 @@
           <div class="field"><label>메모</label><input type="text" name="note" value="{{ w.note }}" maxlength="200"></div>
           <div class="row"><button class="btn primary small" name="action" value="save">저장</button>
             {% if w.off %}<button class="btn small" name="action" value="on" data-confirm="휴강을 취소하면 뒤 주차 진도가 한 주씩 앞으로 당겨져요.">휴강 취소</button>
-            {% else %}<button class="btn small" name="action" value="off" data-confirm="이 주를 휴강 주로 바꾸면 이 주부터 진도, 교재, 회차가 한 주씩 뒤로 밀려요.">휴강 주로 (진도 밀기)</button>{% endif %}</div>
+            {% else %}<button class="btn small" name="action" value="off" data-confirm="휴강 주로 변경하면 이 주부터 진도, 교재, 회차가 한 주씩 뒤로 밀려요.">휴강 주로 (진도 밀기)</button>{% endif %}</div>
         </form>
       </details>
     </th>

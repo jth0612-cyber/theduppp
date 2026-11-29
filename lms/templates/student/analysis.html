@@ -223,7 +223,7 @@
 
 {% if mock.kind == '모의고사' or fb %}
 <section class="fb-sec" id="feedback" aria-labelledby="h-fb">
-  <div class="sec-head"><h2 id="h-fb">Full 모의고사 피드백</h2>{% if fb %}<span class="fb-state is-{{ fb.status }}">{{ '답변 대기' if fb.status == 'wait' else '답변 완료' }}</span>{% else %}<span>풀이 사진을 올리면 조교가 답해요</span>{% endif %}</div>
+  <div class="sec-head"><h2 id="h-fb">Full 모의고사 피드백</h2>{% if fb %}<span class="fb-state is-{{ fb.status }}">{{ '답변 대기' if fb.status == 'wait' else '답변 완료' }}</span>{% else %}<span>풀이 사진을 등록하면 조교가 답해요</span>{% endif %}</div>
   {% with msgs=fb_msgs, action=url_for('feedback.ask', mid=mock.id), me_staff=false,
           body_label=('이어서 묻기' if fb else '질문'), placeholder='몇 번 문항, 어디서 막혔는지',
           submit_label=('보내기' if fb else '피드백 요청') %}{% include "_feedback_thread.html" %}{% endwith %}

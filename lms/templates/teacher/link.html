@@ -8,7 +8,7 @@
 
 {% if new_token %}
 <section class="card sys-token" aria-labelledby="h-tok">
-  <h2 id="h-tok">새 열쇠</h2>
+  <h2 id="h-tok">새 키</h2>
   <p class="small">이 화면을 벗어나면 다시 볼 수 없어요. 시트의 <b>확장 프로그램 → Apps Script → 프로젝트 설정 → 스크립트 속성</b>에 이름 <code>WEB_SYNC_TOKEN</code>으로 붙여 넣어 주세요.</p>
   <input class="mono" value="{{ new_token }}" readonly aria-label="연동 키" data-select-all>
 </section>
@@ -33,14 +33,14 @@
 </section>
 
 <section class="card">
-  <div class="sec-head"><h2>자동 연동 (시트 → 웹)</h2><span class="small muted">{% if token_at %}키 발급일 {{ token_at|dt }}{% else %}열쇠가 아직 없어요{% endif %}</span></div>
+  <div class="sec-head"><h2>자동 연동 (시트 → 웹)</h2><span class="small muted">{% if token_at %}키 발급일 {{ token_at|dt }}{% else %}키가 아직 없어요{% endif %}</span></div>
   <ol class="small steps-list">
-    <li>아래 <b>연동 키 발급</b>를 누르고 나온 값을 시트의 스크립트 속성 <code>WEB_SYNC_TOKEN</code>에 입력해요.</li>
+    <li>아래 <b>연동 키 발급</b>을 누르고 나온 값을 시트의 스크립트 속성 <code>WEB_SYNC_TOKEN</code>에 입력해요.</li>
     <li>시트의 Apps Script에 아래 코드를 새 파일로 붙여 넣고, <code>pushToWeb</code>를 한 번 실행해 권한을 허용해요.</li>
     <li>성적 반영이나 문자 생성 뒤에 <code>pushToWeb</code>가 돌게 하거나, 트리거로 1시간마다 실행되게 해요.</li>
   </ol>
   <form method="post" action="{{ url_for('link.t_link_token') }}">{{ csrf() }}
-    <button class="btn" data-confirm="새 열쇠를 만들면 지금 시트에 넣어 둔 열쇠는 더 이상 사용할 수 없어요. 만들까요?">연동 키 발급</button></form>
+    <button class="btn" data-confirm="새 키를 발급하면 기존 키는 사용할 수 없어요. 발급할까요?">연동 키 발급</button></form>
   <details class="mt"><summary>시트에 붙일 코드 (WebSync.gs)</summary>
 <pre class="code-block">// THedu 통합과학 lab 웹으로 앱용 표 보내기
 var WEB_URL = '{{ base }}';

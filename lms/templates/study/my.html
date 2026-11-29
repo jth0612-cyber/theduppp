@@ -25,7 +25,7 @@
     </div>
     {# 기록이 하나도 없으면 한 번만 적는다. 일부만 없으면 그 칸은 '없음' #}
     {% if m.sum.parts|map('last')|select|list %}<dl class="my-parts">{% for label, s in m.sum.parts %}<div><dt>{{ label }}</dt>{% if s %}<dd>{{ dur(s) }}</dd>{% else %}<dd class="is-none">없음</dd>{% endif %}</div>{% endfor %}</dl>
-    {% elif m.sum.running is not none %}<p class="my-none">끝내면 오늘 공부 시간에 더해요. 한 번에 100분까지 기록해요.</p>
+    {% elif m.sum.running is not none %}<p class="my-none">종료하면 오늘 공부 시간에 더해요. 한 번에 100분까지 기록해요.</p>
     {% else %}<p class="my-none">오늘은 기록이 없어요</p>{% endif %}
   </div>
   <dl class="my-stats my-stats-2">

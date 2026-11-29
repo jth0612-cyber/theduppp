@@ -3,7 +3,7 @@
 {% block title %}교재/모의고사 | 정태혁 통합과학 lab{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><h1>복테/모의고사{% call help('복테/모의고사') %}<p>회차를 눌러 채점기 엑셀을 올리면 학생 화면과 학부모 문자에 바로 반영돼요.</p>{% endcall %}</h1></div>
+  <div><h1>복테/모의고사{% call help('복테/모의고사') %}<p>회차를 눌러 채점기 엑셀을 등록하면 학생 화면과 학부모 문자에 바로 반영돼요.</p>{% endcall %}</h1></div>
 </div>
 {% for k in kinds %}{% if rounds.get(k) %}
 <section class="card round-grid-card" aria-labelledby="h-{{ loop.index }}">

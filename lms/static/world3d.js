@@ -879,7 +879,7 @@ function tap(cx, cy) {
     return;
   }
   if (o.userData.action) return act(o.userData.action, o);
-  if (state === "focus") return whisper("집중 중이에요. 먼저 '그만하기'를 눌러 주세요.");
+  if (state === "focus") return whisper("집중 중이에요. 먼저 '집중 종료'를 눌러 주세요.");
   const pts = P.planWalk(me.pos, h.point, o);
   if (!pts || !pts.length) return;
   standUp(true);
@@ -923,7 +923,7 @@ function nearestFreeSeat() {
   return best;
 }
 function goSit(id) {
-  if (state === "focus") return whisper("집중 중이에요. 먼저 '그만하기'를 눌러 주세요.");
+  if (state === "focus") return whisper("집중 중이에요. 먼저 '집중 종료'를 눌러 주세요.");
   if (occupiedSeats().has(id)) return whisper(`그 ${P.seatNoun}에는 이미 다른 사람이 있어요.`);
   standUp(true);
   const path = P.planSeat(me.pos, id);
@@ -1027,7 +1027,7 @@ if (chatEl) chatEl.addEventListener("submit", (e) => {
   }).catch(() => whisper("연결이 불안정해요. 잠시 뒤 다시 눌러 주세요.")).finally(() => { b.disabled = false; });
 });
 Object.assign(ICON, P.icons || {});
-const LABEL = Object.assign({ jump: "점프", hi: "하이!", sit: "앉기", focus: "집중 시작", breathe: "숨 고르기", gassho: "합장", bow: "절하기", stand: "일어나기", stop: "그만하기" }, P.labels || {});
+const LABEL = Object.assign({ jump: "점프", hi: "하이!", sit: "앉기", focus: "집중 시작", breathe: "숨 고르기", gassho: "합장", bow: "절하기", stand: "일어나기", stop: "집중 종료" }, P.labels || {});
 function btn(id, primary) { return `<button type="button" class="w3-act${primary ? " is-primary" : ""}" data-act="${id}">${ICON[id] || ICON.dot}<span>${LABEL[id] || id}</span></button>`; }
 function render() {
   let html = "";
@@ -1480,7 +1480,7 @@ CAIRN = (() => {
   function place(obj) {
     const i = obj && obj.userData.cairn !== undefined ? obj.userData.cairn : 0, c = list[i];
     if (c && !c.me) return whisper(c.name + "님의 돌탑, " + c.n + "단");
-    if (state === "focus") return whisper("집중 중이에요. 먼저 '그만하기'를 눌러 주세요.");
+    if (state === "focus") return whisper("집중 중이에요. 먼저 '집중 종료'를 눌러 주세요.");
     if (mine().hand <= 0) return whisper("올릴 돌이 없어요. 여기서 5분 넘게 집중을 끝내면 돌이 하나 생겨요.", 4200);
     const [x, z] = at[0], near = Math.hypot(me.pos.x - x, me.pos.z - z) < 1.6;
     if (near) { E.face(x, z); return send(); }

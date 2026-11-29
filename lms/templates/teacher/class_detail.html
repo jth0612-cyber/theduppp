@@ -77,7 +77,7 @@
     </form>
     <form method="post" action="{{ url_for('teacher.class_codes', cid=cls.id) }}">
       {{ csrf() }}<input type="hidden" name="action" value="generate">
-      <div class="field"><label for="codes-n">난수 코드 생성{% call help('난수 코드 생성') %}<p>만든 코드는 'CSV 다운로드'로 내려받아 한 명에게 하나씩 나눠 주세요.</p>{% endcall %}</label>
+      <div class="field"><label for="codes-n">난수 코드 생성{% call help('난수 코드 생성') %}<p>생성한 코드는 'CSV 다운로드'로 받아 한 명에게 하나씩 나눠 주세요.</p>{% endcall %}</label>
         <div class="row nowrap"><input id="codes-n" type="number" name="count" min="1" max="200" value="30" aria-label="생성 개수" class="num-in"><span class="small muted">개</span><button class="btn">추가</button></div></div>
     </form>
   </div>
@@ -132,9 +132,9 @@
     </form>
     <hr>
     <form method="post" action="{{ url_for('teacher.class_accounts', cid=cls.id) }}"
-          data-confirm="계정이 없는 학생들에게 임시 비밀번호를 발급해요. 내려받은 파일은 학생에게 전달한 뒤 바로 삭제해 주세요.">
+          data-confirm="계정이 없는 학생들에게 임시 비밀번호를 발급해요. 다운로드한 파일은 학생에게 전달한 뒤 바로 삭제해 주세요.">
       {{ csrf() }}
-      <div class="row nowrap"><button class="btn">학생 계정 일괄 발급</button>{% call help('학생 계정 일괄 발급') %}<p>계정이 없는 학생 모두에게 로그인 계정을 만들어요. 임시 비밀번호 목록(CSV)은 한 번만 내려받을 수 있어요.</p><p>학생은 첫 로그인 때 비밀번호를 변경해야 해요.</p>{% endcall %}</div>
+      <div class="row nowrap"><button class="btn">학생 계정 일괄 발급</button>{% call help('학생 계정 일괄 발급') %}<p>계정이 없는 학생 모두에게 로그인 계정을 발급해요. 임시 비밀번호 목록(CSV)은 한 번만 다운로드할 수 있어요.</p><p>학생은 첫 로그인 때 비밀번호를 변경해야 해요.</p>{% endcall %}</div>
     </form>
   </details>
 </div>
@@ -255,7 +255,7 @@
 {% elif tab == 'times' %}
 <section class="card">
   <h2>수업 시간</h2>
-  <p class="small muted">{% if group %}진도 그룹 <a href="{{ url_for('schedule.group', gid=group.id) }}">{{ group.name }}</a><span class="sep" aria-hidden="true"></span>매주 이 시간에 수업 칸이 생겨요.{% else %}진도 그룹이 없어요. <a href="{{ url_for('schedule.groups') }}">수업 일정</a>에서 그룹에 넣으면 주차별 수업 칸이 생겨요.{% endif %}</p>
+  <p class="small muted">{% if group %}진도 그룹 <a href="{{ url_for('schedule.group', gid=group.id) }}">{{ group.name }}</a><span class="sep" aria-hidden="true"></span>매주 이 시간에 수업 칸이 생겨요.{% else %}진도 그룹이 없어요. <a href="{{ url_for('schedule.groups') }}">수업 일정</a>에서 그룹에 추가하면 주차별 수업 칸이 생겨요.{% endif %}</p>
   <form method="post" action="{{ url_for('schedule.slots', cid=cls.id) }}" class="row slot-form">{{ csrf() }}
     <div class="field shrink"><label for="sl-wd">요일</label><select id="sl-wd" name="weekday">{% for i in [5, 6, 0, 1, 2, 3, 4] %}<option value="{{ i }}">{{ weekdays[i] }}</option>{% endfor %}</select></div>
     <div class="field shrink"><label for="sl-p">교시</label><input type="text" id="sl-p" name="period" maxlength="10" placeholder="2교시" size="6"></div>

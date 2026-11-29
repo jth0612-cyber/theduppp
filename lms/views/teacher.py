@@ -981,7 +981,7 @@ def class_codes(cid):
         for _ in range(n):
             execute("INSERT INTO student_codes (class_id, code) VALUES (?, ?)", (cid, new_student_code()))
         audit("student_codes_generate", f"class:{cid} n:{n}")
-        flash(f"코드 {n}개를 만들었어요. 'CSV 다운로드'로 내려받아 행정 시스템에 넣어 주세요.", "ok")
+        flash(f"코드 {n}개를 만들었어요. 'CSV 다운로드'로 받아 행정 시스템에 넣어 주세요.", "ok")
     elif action == "delete":
         ids = [int(x) for x in request.form.getlist("ids") if x.isdigit()]
         n = 0

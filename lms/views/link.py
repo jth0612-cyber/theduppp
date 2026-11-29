@@ -1,6 +1,6 @@
 """조교 시스템 ↔ 웹 연동 화면과 주소.
 
-- /api/sync        시트(Apps Script)가 앱용 표를 보내는 곳. 열쇠(Bearer 토큰)가 맞아야 받는다.
+- /api/sync        시트(Apps Script)가 앱용 표를 보내는 곳. 키(Bearer 토큰)가 맞아야 받는다.
 - /api/sync/redo   학생이 웹에서 고른 '다시 풀기' 결과를 시트가 가져가는 곳.
 - /t/link          강사·조교: 연동 상태, 연동 키 발급, CSV 직접 올리기, 시트에 붙일 코드.
 - /s/link          가입 전부터 있던 학생 계정을 학생코드와 잇기.
@@ -23,7 +23,7 @@ MAX_ROWS = 60000           # 한 번에 받는 줄 수 (반 2개 × 100명 × �
 @api.route("/api/sync", methods=["POST"])
 def sync():
     if not sysdata.token_ok(request.headers.get("Authorization")):
-        return jsonify(ok=False, error="열쇠(토큰)가 일치하지 않아요."), 401
+        return jsonify(ok=False, error="키(토큰)가 일치하지 않아요."), 401
     body = request.get_json(silent=True) or {}
     tables = body.get("tables")
     if not isinstance(tables, dict) or not tables:
@@ -41,7 +41,7 @@ def sync():
 @api.route("/api/sync/redo")
 def sync_redo():
     if not sysdata.token_ok(request.headers.get("Authorization")):
-        return jsonify(ok=False, error="열쇠(토큰)가 일치하지 않아요."), 401
+        return jsonify(ok=False, error="키(토큰)가 일치하지 않아요."), 401
     rows = [["학생코드", "시험명", "문항번호", "다시풀기", "기록시각"]] + \
            [[r["code"], r["exam"], r["item_no"], r["result"], r["at"]] for r in query("SELECT * FROM sys_redo ORDER BY at")]
     return jsonify(ok=True, rows=rows)
@@ -68,7 +68,7 @@ def t_link():
 def t_link_token():
     token = sysdata.new_token()
     audit("sys_token_new")
-    flash("새 열쇠를 만들었어요. 이 화면을 벗어나면 다시 볼 수 없으니 지금 시트에 붙여 넣어 주세요. 이전 열쇠는 이제 쓸 수 없어요.", "ok")
+    flash("새 키를 만들었어요. 이 화면을 벗어나면 다시 볼 수 없으니 지금 시트에 붙여 넣어 주세요. 이전 키는 이제 쓸 수 없어요.", "ok")
     return _page(new_token=token)
 
 

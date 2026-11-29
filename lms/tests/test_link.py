@@ -98,7 +98,7 @@ class LinkTest(unittest.TestCase):
         self.assertNotIn("1,2,3", page)                      # 다른 학생의 틀린 문항
         wrong = s.get("/s/wrong").data.decode()
         self.assertIn("그래프 축을 거꾸로", wrong)
-        self.assertIn("같은 답을 고른 반 학생 31%", wrong)
+        self.assertIn("같은 답을 선택한 반 학생 31%", wrong)
         self.assertNotIn("9번", wrong)                       # 정정된 문항은 빠진다
         self.assertIn("22번", wrong)
         att = s.get("/s/attendance").data.decode()

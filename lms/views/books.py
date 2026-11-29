@@ -139,7 +139,7 @@ def analysis_home():
 
 # ---------- 강사 ----------
 
-# 첫 화면(로그인 전) 교재 표지마다 붙는 구매 링크. 열쇠: settings 'buy_<key>'
+# 첫 화면(로그인 전) 교재 표지마다 붙는 구매 링크. 키: settings 'buy_<key>'
 SHOP_BOOKS = [("concept", "FRAMING", "개념서"), ("release", "Release Point", "기출문제집"), ("logic", "LOGIC BUILD", "심층 분석서"), ("note", "필기노트", "TOPIC별"),
               ("squeeze", "Squeeze", "주간지 Season 1&2"), ("sweep", "SWEEP", "주간지 Season 3")]
 SHOP_ALT = {"concept": "FRAMING 통합과학 I(빨강)과 II(파랑) 두 권", "release": "Release Point 문제편 두 권과 해설편 두 권",

@@ -16,7 +16,7 @@
   <a class="todo{{ ' is-on' if paper_wait }}" href="{{ url_for('care.t_papers') }}"><b>{{ paper_wait or 0 }}</b><span>복습 테스트 첨삭 대기</span></a>
   <a class="todo{{ ' is-on' if feedback_wait }}" href="{{ url_for('feedback.t_list') }}"><b>{{ feedback_wait or 0 }}</b><span>Full 모의고사 피드백 대기</span></a>
 </div>
-<p class="dash-sum">반 <b>{{ stats.classes }}</b><span class="sep" aria-hidden="true"></span>재원 학생 <b>{{ stats.students }}</b>명<span class="sep" aria-hidden="true"></span>결과 등록 회차 <b>{{ stats.exams }}</b>개</p>
+<p class="dash-sum">반 <b>{{ stats.classes }}</b><span class="sep" aria-hidden="true"></span>재원생 <b>{{ stats.students }}</b>명<span class="sep" aria-hidden="true"></span>결과 등록 회차 <b>{{ stats.exams }}</b>개</p>
 
 {% set rows = today_sessions or last_sessions %}
 <section class="card" aria-labelledby="h-today">
@@ -72,7 +72,7 @@
     {% endfor %}
   </table></div>
   {% else %}
-  <p class="muted">먼저 <a href="{{ url_for('teacher.classes') }}">반을 만들어</a> 주세요.</p>
+  <p class="muted">먼저 <a href="{{ url_for('teacher.classes') }}">반을 추가해</a> 주세요.</p>
   {% endif %}
 </div>
 {% endblock %}
