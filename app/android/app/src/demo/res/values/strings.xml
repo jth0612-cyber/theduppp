@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">lab 데모</string>
+    <string name="title_activity_main">lab 데모</string>
+    <string name="package_name">com.thedulab.app.demo</string>
+    <string name="custom_url_scheme">com.thedulab.app.demo</string>
+</resources>
