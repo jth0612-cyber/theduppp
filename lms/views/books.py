@@ -372,7 +372,7 @@ def mock_review(mid):
     killer = ", ".join(re.findall(r"\d{1,2}", request.form.get("killer", "")))[:80]
     video = request.form.get("video", "").strip()[:500]
     if video and not youtube_id(video):
-        flash("해설 영상은 유튜브 주소만 넣을 수 있어요.", "error")
+        flash("해설 영상은 유튜브 주소만 입력할 수 있어요.", "error")
         return redirect(url_for("books.teacher_mock", mid=mid, tab="eval") + "#eval")
     filled = bool(text or level or tm or killer or video)
     who = (g.user["display_name"] or g.user["username"]) if g.user["role"] == "assistant" else "정태혁 선생님"
@@ -437,7 +437,7 @@ def mock_absent(mid):
         for sid in ids:
             execute("INSERT OR IGNORE INTO exam_absent (mock_id, student_id, kind, by_id) VALUES (?, ?, ?, ?)", (mid, sid, kind, g.user["id"]))
         audit("mock_absent", f"mock:{mid}")
-        flash(f"{len(ids)}명을 {'보강 예정으로 뒀어요' if kind == 'makeup' else '결시로 확인했어요'}." if ids else "확인할 학생을 선택해 주세요.", "ok" if ids else "error")
+        flash(f"{len(ids)}명을 {'보강 예정으로 표시했어요' if kind == 'makeup' else '결시로 확인했어요'}." if ids else "확인할 학생을 선택해 주세요.", "ok" if ids else "error")
     return redirect(url_for("books.teacher_mock", mid=mid, tab="omr") + "#missing")
 
 

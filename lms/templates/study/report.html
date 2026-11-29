@@ -87,7 +87,7 @@
       {% elif r.reasons %}{% set total = r.reasons|sum(attribute='n') %}
       <ul class="rs-bars">{% for x in r.reasons %}{% set p = (100 * x.n / total)|round|int %}
         <li><span>{{ x.reason }}</span><span class="mini-bar"><span class="pg-fill w-{{ (p // 10 * 10)|int }}"></span></span><b>{{ x.n }}</b></li>{% endfor %}</ul>
-      {% else %}<p class="muted small">틀린 이유가 정해진 문항이 없어요.</p>{% endif %}
+      {% else %}<p class="muted small">틀린 이유가 기록된 문항이 없어요.</p>{% endif %}
     </section>
     <section class="rs-sec">
       <h2>학습 습관</h2>

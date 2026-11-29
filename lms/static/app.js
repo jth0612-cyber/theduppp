@@ -265,7 +265,7 @@ window.addEventListener("pageshow", function (e) {   // 뒤로 가기로 돌아�
   document.querySelectorAll("form[data-enter]").forEach(function (f) { f.__entering = false; });
 });
 
-// ---------- 질문 쓰기: 적은 내용 지키기 (임시 저장 · 사진 확인 · 미리보기) ----------
+// ---------- 질문 작성: 적은 내용 지키기 (임시 저장 · 사진 확인 · 미리보기) ----------
 (function () {
   var MAX = 20 * 1024 * 1024 - 256 * 1024;   // 서버 한도(20MB)보다 조금 작게
   function box(key) {
@@ -608,7 +608,7 @@ document.querySelectorAll(".is-staff main table:not(.sched):not(.sched-cal):not(
   var show = function () {
     var now = pick(), n = changed(), p = 0, c = 0, k;
     for (k in now) { if (now[k]) c++; if (GOT.indexOf(now[k]) >= 0) p++; }
-    if (nEl) nEl.textContent = n ? " (바꾼 것 " + n + "명)" : "";
+    if (nEl) nEl.textContent = n ? " (변경 " + n + "명)" : "";
     if (pEl) pEl.textContent = p;
     if (cEl) cEl.textContent = c;
     if (dEl) dEl.hidden = !n;

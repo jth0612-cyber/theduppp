@@ -78,7 +78,7 @@
     <form method="post" action="{{ url_for('teacher.class_codes', cid=cls.id) }}">
       {{ csrf() }}<input type="hidden" name="action" value="generate">
       <div class="field"><label for="codes-n">난수 코드 생성{% call help('난수 코드 생성') %}<p>만든 코드는 'CSV 다운로드'로 내려받아 한 명에게 하나씩 나눠 주세요.</p>{% endcall %}</label>
-        <div class="row nowrap"><input id="codes-n" type="number" name="count" min="1" max="200" value="30" aria-label="만들 개수" class="num-in"><span class="small muted">개</span><button class="btn">추가</button></div></div>
+        <div class="row nowrap"><input id="codes-n" type="number" name="count" min="1" max="200" value="30" aria-label="생성 개수" class="num-in"><span class="small muted">개</span><button class="btn">추가</button></div></div>
     </form>
   </div>
   {% if codes %}
@@ -90,14 +90,14 @@
       <tr><th></th><th>코드</th><th>메모</th><th>가입</th></tr>
       {% for c in codes %}
       <tr>
-        <td>{% if not c.student_id %}<input type="checkbox" name="ids" value="{{ c.id }}" aria-label="{{ c.code }} 고르기">{% endif %}</td>
+        <td>{% if not c.student_id %}<input type="checkbox" name="ids" value="{{ c.id }}" aria-label="{{ c.code }} 선택">{% endif %}</td>
         <td><code>{{ c.code }}</code></td>
         <td class="small">{{ c.memo }}</td>
         <td class="small">{% if c.student_id %}<span class="badge">가입</span> {{ c.s_name }}<span class="sep" aria-hidden="true"></span>{{ c.s_no }}<span class="sep" aria-hidden="true"></span>{{ c.used_at|dt }}{% else %}<span class="muted">아직</span>{% endif %}</td>
       </tr>
       {% endfor %}
     </table></div>
-    <button class="btn small danger mt" data-confirm="선택한 코드를 삭제할까요? (가입에 사용한 코드는 삭제되지 않아요)">고른 코드 지우기</button>
+    <button class="btn small danger mt" data-confirm="선택한 코드를 삭제할까요? (가입에 사용한 코드는 삭제되지 않아요)">선택한 코드 삭제</button>
   </form>
   </details>
   {% endif %}
@@ -134,7 +134,7 @@
     <form method="post" action="{{ url_for('teacher.class_accounts', cid=cls.id) }}"
           data-confirm="계정이 없는 학생들에게 임시 비밀번호를 발급해요. 내려받은 파일은 학생에게 전달한 뒤 바로 삭제해 주세요.">
       {{ csrf() }}
-      <div class="row nowrap"><button class="btn">학생 계정 일괄 발급</button>{% call help('학생 계정 일괄 발급') %}<p>계정이 없는 학생 모두에게 로그인 계정을 만들어요. 임시 비밀번호 목록(CSV)은 한 번만 내려받을 수 있어요.</p><p>학생은 처음 로그인할 때 비밀번호를 바꿔야 해요.</p>{% endcall %}</div>
+      <div class="row nowrap"><button class="btn">학생 계정 일괄 발급</button>{% call help('학생 계정 일괄 발급') %}<p>계정이 없는 학생 모두에게 로그인 계정을 만들어요. 임시 비밀번호 목록(CSV)은 한 번만 내려받을 수 있어요.</p><p>학생은 첫 로그인 때 비밀번호를 변경해야 해요.</p>{% endcall %}</div>
     </form>
   </details>
 </div>
@@ -182,7 +182,7 @@
         <div class="field"><label>교재명</label><input type="text" name="textbook" value="{{ n.textbook or '' }}" maxlength="60"></div>
       </div>
       <div class="field"><label>내용</label><textarea name="body" maxlength="5000" required>{{ n.body }}</textarea></div>
-      <label class="consent small"><input type="checkbox" name="siblings" value="1" checked> 같이 올린 다른 반 공지도 함께 수정</label>
+      <label class="consent small"><input type="checkbox" name="siblings" value="1" checked> 함께 등록한 다른 반 공지도 수정</label>
       <button class="btn small primary">저장</button> <span class="small muted">학생에게 다시 알리지 않아요</span>
     </form>
   </details>
@@ -203,7 +203,7 @@
 <div class="card">
   {% if materials %}
   <div class="table-wrap"><table data-rc-title="0">
-    <tr><th>제목</th><th>파일</th><th class="num">크기</th><th>올린 날</th><th></th></tr>
+    <tr><th>제목</th><th>파일</th><th class="num">크기</th><th>등록일</th><th></th></tr>
     {% for m in materials %}
     <tr>
       <td>{{ m.title }}</td>
@@ -215,7 +215,7 @@
     </tr>
     {% endfor %}
   </table></div>
-  {% else %}<p class="muted">올린 자료가 없어요.</p>{% endif %}
+  {% else %}<p class="muted">등록된 자료가 없어요.</p>{% endif %}
 </div>
 
 {% elif tab == 'videos' %}

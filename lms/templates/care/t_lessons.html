@@ -2,7 +2,7 @@
 {% from "_macros.html" import help %}
 {% block title %}수업 기록 | 정태혁 통합과학 lab{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>수업 기록{% call help('수업 기록') %}<p>반을 고르고 수업 노트 사진을 올리면 그 반 학생 화면에 날짜순으로 쌓여요.</p>{% endcall %}</h1></div></div>
+<div class="page-head"><div><h1>수업 기록{% call help('수업 기록') %}<p>등록하면 그 반 학생 화면에 날짜순으로 보여요.</p>{% endcall %}</h1></div></div>
 <form method="post" enctype="multipart/form-data" class="card">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <div class="row">
@@ -10,7 +10,7 @@
     <div class="field"><label for="ls-day">날짜</label><input type="date" id="ls-day" name="day" value="{{ today }}"></div>
     <div class="field wide"><label for="ls-title">주제</label><input type="text" id="ls-title" name="title" maxlength="120" required placeholder="예: TOPIC 24 산과 염기, 중화 반응"></div>
   </div>
-  <div class="field"><label for="ls-body">한 줄 정리</label><textarea id="ls-body" name="body" rows="2" maxlength="2000" placeholder="사진이 없으면 꼭 입력해 주세요"></textarea></div>
+  <div class="field"><label for="ls-body">한 줄 정리</label><textarea id="ls-body" name="body" rows="2" maxlength="2000" placeholder="사진이 없으면 필수"></textarea></div>
   <div class="field"><input type="file" id="ls-image" name="image" multiple accept=".png,.jpg,.jpeg,image/png,image/jpeg" class="drop-input">
     <label for="ls-image" class="drop"><b>노트 사진 선택</b><span>PNG, JPG 10장까지</span></label></div>
   <button class="btn primary">수업 기록 등록</button>
@@ -24,6 +24,6 @@
   {% for l in rows %}<tr><td class="nowrap">{{ l.day|d }}</td><td class="muted">{{ l.cls }}</td><td><a href="{{ url_for('care.t_lesson', lid=l.id) }}">{{ l.title }}</a></td><td class="num">{{ (l.n_files ~ "장") if l.n_files else "사진 없음" }}</td></tr>{% endfor %}
   </tbody></table></div>
   {% if total > rows|length %}<p class="center mt"><a class="btn" href="{{ url_for('care.t_lessons', c=last_cid, n=n + 20) }}">20개 더 보기 <span class="small muted">{{ rows|length }}/{{ total }}</span></a></p>{% endif %}
-  {% else %}<p class="muted">아직 올린 수업 기록이 없어요.</p>{% endif %}
+  {% else %}<p class="muted">등록된 수업 기록이 없어요.</p>{% endif %}
 </div>
 {% endblock %}

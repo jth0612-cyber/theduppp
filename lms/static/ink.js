@@ -1,4 +1,4 @@
-// 질문 쓰기: 문항 불러오기(회차·번호 고르면 그 문항으로 다시 열기)와 문항 그림 위 필기.
+// 질문 작성: 문항 불러오기(회차·번호 고르면 그 문항으로 다시 열기)와 문항 그림 위 필기.
 // 필기한 그림은 사진 첨부 칸의 첫 장으로 들어가 함께 올라간다 (views/items.py 의 워터마크 그림 위에 그린다).
 (function () {
   var pickM = document.querySelector("[data-ip-mock]"), pickN = document.querySelector("[data-ip-no]");

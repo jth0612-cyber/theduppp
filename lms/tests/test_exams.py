@@ -335,7 +335,7 @@ class Upload(unittest.TestCase):
         self.assertIn("주요 문항", page); self.assertIn("어려움", page); self.assertIn("14, 19번", page)
         self.assertNotIn("빠듯", page); self.assertNotIn("박조교", page)                    # 시간·작성자는 학생에게 안 보인다
         self.assertIn("youtube-nocookie.com/embed/dQw4w9WgXcQ", page)
-        self.assertIn("내 결과는 아직 올라오지 않았어요", page)
+        self.assertIn("내 결과는 아직 등록되지 않았어요", page)
         bad = self.ta.post(f"/t/mocks/{self.mid}/review", data={"video": "https://example.com/v"}, follow_redirects=True)
         self.assertIn("유튜브 주소만", bad.data.decode())
 

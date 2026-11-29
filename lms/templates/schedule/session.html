@@ -18,7 +18,7 @@
 </div>
 
 <section class="card">
-  <h2>출석{% call help('출석') %}<p>조교 시스템(시트) 출결이 들어오면 같은 날 이 반 수업 칸에 자동으로 채워요 <span class="badge gray">시트</span>. 손으로 고친 칸은 시트가 바꾸지 않아요.</p><p>고른 칸을 한 번 더 누르면 지워져요.</p>{% endcall %}</h2>
+  <h2>출석{% call help('출석') %}<p>조교 시스템(시트) 출결이 들어오면 같은 날 이 반 수업 칸에 자동으로 채워요 <span class="badge gray">시트</span>. 손으로 고친 칸은 시트가 바꾸지 않아요.</p><p>선택한 칸을 다시 누르면 해제돼요.</p>{% endcall %}</h2>
   <div class="row">
     <form method="post" class="inline-form">{{ csrf() }}<input type="hidden" name="action" value="all_present"><button class="btn small">체크 안 한 학생 모두 출석</button></form>
     <form method="post" class="inline-form">{{ csrf() }}<input type="hidden" name="action" value="sys"><button class="btn small">시트 출결 다시 가져오기</button></form>
@@ -40,7 +40,7 @@
   {% for r in roster if r.guest %}<form id="ug-{{ r.id }}" method="post">{{ csrf() }}<input type="hidden" name="action" value="unguest"><input type="hidden" name="student_id" value="{{ r.id }}"></form>{% endfor %}
   <div class="help-inline">보강{% call help('보강') %}<p>'보강' = 이번 주는 다른 반 수업을 들음 (명단에서 빠지고 교재는 들은 반에서 세어요)</p>{% endcall %}</div>
   <form method="post" class="row">{{ csrf() }}<input type="hidden" name="action" value="guest">
-    <div class="field"><label for="gq">다른 반 학생 넣기 (리클래스, 반 바꿔 듣기)</label><input type="text" id="gq" name="q" maxlength="40" placeholder="아이디(출결 번호) 또는 이름"></div>
+    <div class="field"><label for="gq">다른 반 학생 추가</label><input type="text" id="gq" name="q" maxlength="40" placeholder="아이디(출결 번호) 또는 이름"></div>
     <div class="field shrink"><button class="btn">추가</button></div></form>
 </section>
 
@@ -61,7 +61,7 @@
   <form method="post" action="{{ url_for('care.t_lessons') }}" enctype="multipart/form-data">{{ csrf() }}
     <input type="hidden" name="class_id" value="{{ class_id }}"><input type="hidden" name="day" value="{{ s.day }}"><input type="hidden" name="session" value="{{ sid }}">
     <div class="field"><label for="sl-title">주제</label><input type="text" id="sl-title" name="title" maxlength="120" required placeholder="예: TOPIC 24 산과 염기, 중화 반응"></div>
-    <div class="field"><label for="sl-body">한 줄 정리</label><textarea id="sl-body" name="body" rows="2" maxlength="2000" placeholder="사진이 없으면 꼭 입력해 주세요"></textarea></div>
+    <div class="field"><label for="sl-body">한 줄 정리</label><textarea id="sl-body" name="body" rows="2" maxlength="2000" placeholder="사진이 없으면 필수"></textarea></div>
     <div class="field"><input type="file" id="sl-image" name="image" multiple accept=".png,.jpg,.jpeg,image/png,image/jpeg" class="drop-input">
       <label for="sl-image" class="drop"><b>노트 사진 선택</b><span>PNG, JPG 10장까지</span></label></div>
     <button class="btn">수업 기록 등록</button>
@@ -69,22 +69,22 @@
 </section>
 
 <section class="card">
-  <h2>배부 교재{% call help('배부 교재') %}<p>주차에 배정한 교재가 기본으로 이 수업에 들어가요. 이 수업만 빼거나 더 넣을 수 있어요. 출석한 학생 수만큼 세어요.</p>{% endcall %}</h2>
+  <h2>배부 교재{% call help('배부 교재') %}<p>주차에 배정한 교재가 기본으로 이 수업에 들어가요. 이 수업만 제외하거나 추가할 수 있어요. 출석한 학생 수만큼 세어요.</p>{% endcall %}</h2>
   <div class="table-wrap"><table data-rc-title="0">
     <tr><th>교재</th><th>구분</th><th>배부</th><th></th></tr>
     {% for h in s.handouts %}
     <tr><td>{{ h.title }}{% if h.extra %} <span class="badge open">이 수업만</span>{% endif %}</td><td>{{ h.kind }}</td><td class="num">{{ s.present if s.checked else s.roster }}{% if not s.checked %} <span class="small muted">(예정)</span>{% endif %}</td>
       <td class="num"><form method="post" class="inline-form">{{ csrf() }}<input type="hidden" name="action" value="handout"><input type="hidden" name="handout_id" value="{{ h.id }}">
-        <input type="hidden" name="mode" value="{{ '' if h.extra else 'drop' }}"><button class="btn small">{{ '넣기 취소' if h.extra else '이 수업에서 삭제' }}</button></form></td></tr>
+        <input type="hidden" name="mode" value="{{ '' if h.extra else 'drop' }}"><button class="btn small">{{ '추가 취소' if h.extra else '이 수업에서 삭제' }}</button></form></td></tr>
     {% endfor %}
     {% for h in dropped %}
-    <tr class="muted"><td><s>{{ h.title }}</s> <span class="badge gray">뺌</span></td><td>{{ h.kind }}</td><td class="num">0</td>
-      <td class="num"><form method="post" class="inline-form">{{ csrf() }}<input type="hidden" name="action" value="handout"><input type="hidden" name="handout_id" value="{{ h.id }}"><input type="hidden" name="mode" value=""><button class="btn small">다시 넣기</button></form></td></tr>
+    <tr class="muted"><td><s>{{ h.title }}</s> <span class="badge gray">제외</span></td><td>{{ h.kind }}</td><td class="num">0</td>
+      <td class="num"><form method="post" class="inline-form">{{ csrf() }}<input type="hidden" name="action" value="handout"><input type="hidden" name="handout_id" value="{{ h.id }}"><input type="hidden" name="mode" value=""><button class="btn small">다시 추가</button></form></td></tr>
     {% endfor %}
   </table></div>
   {% if extra %}
   <form method="post" class="row">{{ csrf() }}<input type="hidden" name="action" value="handout"><input type="hidden" name="mode" value="add">
-    <div class="field"><label for="ex-h">이 수업에만 더 넣기</label><select id="ex-h" name="handout_id">{% for h in extra %}<option value="{{ h.id }}">{{ h.kind }}, {{ h.title }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="ex-h">이 수업에만 추가</label><select id="ex-h" name="handout_id">{% for h in extra %}<option value="{{ h.id }}">{{ h.kind }}, {{ h.title }}</option>{% endfor %}</select></div>
     <div class="field shrink"><button class="btn">추가</button></div></form>{% endif %}
 </section>
 {% endblock %}

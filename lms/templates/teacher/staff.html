@@ -5,7 +5,7 @@
 {% block content %}
 <div class="page-head">
   <div>
-    <h1>조교 계정{% call help('조교 계정') %}<p>조교와 실장은 강사와 권한이 같아요. 학생 영구 삭제, 교재 삭제, 조교 계정 관리만 강사 전용이에요.</p><p>계정을 만들면 임시 비밀번호가 한 번만 보여요. 조교는 처음 로그인할 때 비밀번호를 바꿔야 해요.</p><p>그만둔 조교는 '사용 중지'해 주세요. 이미 단 답변은 그대로 남아요.</p>{% endcall %}</h1>
+    <h1>조교 계정{% call help('조교 계정') %}<p>조교와 실장은 강사와 권한이 같아요. 학생 영구 삭제, 교재 삭제, 조교 계정 관리만 강사 전용이에요.</p><p>계정을 만들면 임시 비밀번호가 한 번만 보여요. 조교는 첫 로그인 때 비밀번호를 변경해야 해요.</p><p>그만둔 조교는 '사용 중지'해 주세요. 이미 단 답변은 그대로 남아요.</p>{% endcall %}</h1>
   </div>
 </div>
 <div class="card">
@@ -46,7 +46,7 @@
           {{ csrf() }}<button class="btn small">비밀번호 초기화</button></form>
         <form method="post" action="{{ url_for('teacher.staff_toggle', uid=a.id) }}"
               {% if not a.disabled %}data-confirm="{{ a.display_name }} 조교가 더 이상 로그인할 수 없게 돼요. 계속할까요?"{% endif %}>
-          {{ csrf() }}<button class="btn small {{ '' if a.disabled else 'danger' }}">{{ '다시 사용' if a.disabled else '사용 중지' }}</button></form>
+          {{ csrf() }}<button class="btn small {{ '' if a.disabled else 'danger' }}">{{ '사용 재개' if a.disabled else '사용 중지' }}</button></form>
       </div></td>
     </tr>
     {% endfor %}

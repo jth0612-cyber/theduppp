@@ -34,7 +34,7 @@
 {% if config.ITEMS_ENABLED %}
 <section class="card" id="items" aria-labelledby="h-items">
   <h2 id="h-items">문항 그림 <span class="small muted">{{ item_nos|length }}{% if m.n_items %}/{{ m.n_items }}{% endif %}장<span class="sep" aria-hidden="true"></span>학생은 시험 분석에서 번호를 눌러 보고, 그 위에 필기해서 질문해요 (학생 아이디와 날짜 워터마크)</span></h2>
-  <p class="small muted">파일 이름의 숫자가 문항 번호예요 (07.png → 7번). 시험지 PDF는 PC에서 <code>python tools/split_items.py 시험지.pdf 폴더</code>로 문항별로 잘라요. 같은 번호를 다시 올리면 바뀌어요.</p>
+  <p class="small muted">파일 이름의 숫자가 문항 번호예요 (07.png → 7번). 시험지 PDF는 PC에서 <code>python tools/split_items.py 시험지.pdf 폴더</code>로 문항별로 잘라요. 같은 번호를 다시 등록하면 교체돼요.</p>
   <form method="post" action="{{ url_for('items.upload', mid=mock.id) }}" enctype="multipart/form-data" class="row mt">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="file" name="image" multiple accept=".png,.jpg,.jpeg,image/png,image/jpeg" required>
@@ -48,7 +48,7 @@
 {% elif tab == 'omr' %}
 {% if missing or absent or makeup %}
 <section class="card" id="missing" aria-labelledby="h-miss">
-  <h2 id="h-miss">누락 학생{% call help('누락 학생') %}<p>결과가 올라온 반의 재원생 중 이 회차 결과가 없는 학생이에요.</p><p>이름 옆은 시험 주 수업의 출석 체크예요. 결석인 학생만 미리 골라 두었어요.</p><p>다른 반 수업에 와서 볼 학생은 보강 예정으로 두세요. 그 결과가 올라오면 목록에서 빠져요.</p>{% endcall %}</h2>
+  <h2 id="h-miss">누락 학생{% call help('누락 학생') %}<p>결과가 올라온 반의 재원생 중 이 회차 결과가 없는 학생이에요.</p><p>이름 옆은 시험 주 수업의 출석 체크예요. 결석 학생만 미리 선택해 두었어요.</p><p>다른 반 수업에 와서 볼 학생은 보강 예정으로 두세요. 그 결과가 올라오면 목록에서 빠져요.</p>{% endcall %}</h2>
   {% if missing %}
   {% set came = missing|selectattr('att', 'in', ['출석', '지각', '조퇴'])|list|length %}
   <p class="small">{% if came %}<b>수업에 온 학생 {{ came }}명</b>은 결시가 아닐 수 있어요. 답안지를 먼저 확인해 주세요. {% endif %}<a href="#omr">채점 파일 등록</a></p>
@@ -79,7 +79,7 @@
 {% endif %}
 
 <section class="card" id="omr" aria-labelledby="h-omr">
-  <h2 id="h-omr">채점기 엑셀(OMR) 등록{% call help('채점기 엑셀(OMR) 등록') %}<p>이름, 수험번호(학부모 번호 뒤 8자리), 1~N번 답안 칸을 알아서 찾아요. '정답', '배점' 줄, 둘째 시트 '문항정보'를 함께 읽어요. 같은 학생은 새로 올린 내용으로 바뀌어요.</p><p>빈 양식에는 재원생 명단, 정답과 배점 줄, 문항정보 시트가 들어 있어요.</p>{% if m.is_practice %}<p>연습용 예시 엑셀에는 실장 TEST반 가상 학생 50명의 답안, 정답, 문항정보가 들어 있어요.</p>{% endif %}{% endcall %}</h2>
+  <h2 id="h-omr">채점기 엑셀(OMR) 등록{% call help('채점기 엑셀(OMR) 등록') %}<p>이름, 수험번호(학부모 번호 뒤 8자리), 1~N번 답안 칸을 알아서 찾아요. '정답', '배점' 줄, 둘째 시트 '문항정보'를 함께 읽어요. 같은 학생은 새 내용으로 교체돼요.</p><p>빈 양식에는 재원생 명단, 정답과 배점 줄, 문항정보 시트가 들어 있어요.</p>{% if m.is_practice %}<p>연습용 예시 엑셀에는 실장 TEST반 가상 학생 50명의 답안, 정답, 문항정보가 들어 있어요.</p>{% endif %}{% endcall %}</h2>
   <form method="post" action="{{ url_for('books.omr_upload', mid=mock.id) }}" enctype="multipart/form-data" class="row mt">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="file" name="file" accept=".xlsx,.csv" required aria-label="채점기 엑셀 파일 (XLSX 또는 CSV)">

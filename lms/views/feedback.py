@@ -55,7 +55,7 @@ def _read_form():
     from views.student import _upload_images
     body = request.form.get("body", "").strip()
     if len(body) > MAX_BODY:
-        raise ValueError(f"내용은 {MAX_BODY}자까지 적을 수 있어요.")
+        raise ValueError(f"내용은 {MAX_BODY}자까지 입력할 수 있어요.")
     has_photo = any(f and f.filename for f in request.files.getlist("image"))
     if not body and not has_photo:
         raise ValueError("내용이나 사진 중 하나는 입력해 주세요.")

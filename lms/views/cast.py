@@ -20,7 +20,7 @@ def _form():
     elif not body and not video:
         err = "본문이나 영상 주소 중 하나는 입력해 주세요."
     elif video and not youtube_id(video):
-        err = "유튜브 주소만 넣을 수 있어요."
+        err = "유튜브 주소만 입력할 수 있어요."
     return title, body, video, err
 
 

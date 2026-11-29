@@ -16,10 +16,10 @@
     <form method="post" action="{{ url_for('student.question_report', qid=q.id) }}" class="q-flag-box">{{ csrf() }}
       <label for="rp-reason" class="small muted">신고 이유</label>
       <select id="rp-reason" name="reason">{% for r in report_reasons %}<option>{{ r }}</option>{% endfor %}</select>
-      <button class="btn small danger">신고하기</button>
+      <button class="btn small danger">신고</button>
     </form>
-    <form method="post" action="{{ url_for('student.question_block', qid=q.id) }}" class="q-flag-box" data-confirm="이 글을 쓴 학생의 글을 모두 안 볼까요?">{{ csrf() }}
-      <button class="btn small">이 학생 글 안 보기</button>
+    <form method="post" action="{{ url_for('student.question_block', qid=q.id) }}" class="q-flag-box" data-confirm="이 학생의 글을 모두 차단할까요?">{{ csrf() }}
+      <button class="btn small">이 학생 글 차단</button>
     </form>
   </details>
   {% endif %}
@@ -57,7 +57,7 @@
 {% else %}
 <form method="post" action="{{ url_for('student.question_rate', qid=q.id) }}" class="card rate-form">
   {{ csrf() }}
-  <p class="small"><b>상담 평점</b> 조교 고르기 화면에 반영돼요.</p>
+  <p class="small"><b>상담 평점</b> 조교 선택 화면에 반영돼요.</p>
   <div class="rate-row">{% for i in range(1, 6) %}<button class="btn small" name="rating" value="{{ i }}">{{ i }}점</button>{% endfor %}</div>
 </form>
 {% endif %}

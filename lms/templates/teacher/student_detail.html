@@ -34,7 +34,7 @@
       {% if plink %}<p class="small plink"><a href="{{ plink }}" target="_blank" rel="noopener" id="plink">{{ plink }}</a></p>{% endif %}
       <div class="row">
       {% if plink %}<button type="button" class="btn small" data-copy="plink">복사</button>{% endif %}
-      <form method="post" action="{{ url_for('care.t_parent_link', sid=s.id) }}" class="inline-form"{% if plink %} data-confirm="이미 보낸 문자의 링크가 열리지 않아요. 새 링크로 바꿀까요?"{% endif %}>
+      <form method="post" action="{{ url_for('care.t_parent_link', sid=s.id) }}" class="inline-form"{% if plink %} data-confirm="이미 보낸 문자의 링크가 열리지 않아요. 링크를 재발급할까요?"{% endif %}>
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% if plink %}<input type="hidden" name="renew" value="1">{% endif %}
         <button class="btn small">{{ '링크 재발급' if plink else '링크 발급' }}</button></form></div></div>
     <h3 class="mt">로그인 계정</h3>
@@ -77,10 +77,10 @@
   <h3 class="mt">단원별 성취도 <span class="small muted">최근 시험</span></h3>
   <p class="small">{% for u in rep.units %}<span class="{{ 'badge open' if u.pct < 80 else 'badge' }}">{{ u.unit }} {{ u.pct }}%</span> {% endfor %}</p>
   {% endif %}
-  <h3 class="mt">학부모 리포트에 나가는 코멘트</h3>
+  <h3 class="mt">학부모 리포트 코멘트</h3>
   {% if rep.comment %}
   <p class="pre">{{ rep.comment.text }}</p>
-  <p class="small muted">{{ rep.comment.src }}<span class="sep" aria-hidden="true"></span>{{ (rep.comment.at or '')|dt }} / 고치려면 {% if rep.comment.mock_id %}<a href="{{ url_for('books.teacher_mock', mid=rep.comment.mock_id) }}">그 회차 화면</a>{% else %}그 화면{% endif %}에서 수정</p>
+  <p class="small muted">{{ rep.comment.src }}<span class="sep" aria-hidden="true"></span>{{ (rep.comment.at or '')|dt }} / 수정하려면 {% if rep.comment.mock_id %}<a href="{{ url_for('books.teacher_mock', mid=rep.comment.mock_id) }}">그 회차 화면</a>{% else %}그 화면{% endif %}에서 수정</p>
   {% else %}<div class="help-inline">아직 없음{% call help('학부모 리포트 코멘트') %}<p>회차 화면의 학생 메모나 복습 테스트 첨삭 코멘트 중 가장 최근 것이 나가요.</p>{% endcall %}</div>{% endif %}
 </div>
 

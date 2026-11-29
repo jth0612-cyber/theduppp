@@ -12,7 +12,7 @@
       body: JSON.stringify(body || {})
     }).then(function (r) {
       if (r.status === 410) throw new Error("시간이 지나 끝났어요. 다시 시작해 주세요.");
-      if (r.status === 401 || r.redirected) throw new Error("로그인이 풀렸어요. 다시 로그인해 주세요.");
+      if (r.status === 401 || r.redirected) throw new Error("다시 로그인해 주세요.");
       if (!r.ok) throw new Error("오류가 났어요. 잠시 후 다시 해 주세요.");
       return r.json();
     });
@@ -216,7 +216,7 @@
     // 분류하기: 항목마다 칸을 고른다
     var renderSort = function (item, box) {
       var chosen = item.items.map(function () { return null; }), rows = [];
-      var ok = el("button", "btn primary", "모두 고르면 확인"); ok.type = "button"; ok.disabled = true;
+      var ok = el("button", "btn primary", "모두 선택하면 확인"); ok.type = "button"; ok.disabled = true;
       var long = item.bins.join("").length > 14 || item.bins.length > 3;
       var list = el("div", "so-list" + (long ? " is-long" : ""));
       item.items.forEach(function (label, r) {
@@ -227,7 +227,7 @@
           s.addEventListener("click", function () {
             chosen[r] = b;
             segs.querySelectorAll(".so-seg").forEach(function (x, k) { x.classList.toggle("is-on", k === b); x.setAttribute("aria-pressed", k === b); });
-            ok.disabled = chosen.indexOf(null) >= 0; ok.textContent = ok.disabled ? "모두 고르면 확인" : "확인";
+            ok.disabled = chosen.indexOf(null) >= 0; ok.textContent = ok.disabled ? "모두 선택하면 확인" : "확인";
           });
           segs.appendChild(s);
         });
@@ -843,7 +843,7 @@
       ["첫 번째 껍질", "두 번째 껍질", "세 번째 껍질", "네 번째 껍질"].forEach(function (t, k) {
         var row = el("div", "pl-srow"); row.dataset.k = k;
         var m = el("button", "btn small m", "−"), p = el("button", "btn small p", "+"); m.type = p.type = "button";
-        m.setAttribute("aria-label", t + " 전자 빼기"); p.setAttribute("aria-label", t + " 전자 넣기");
+        m.setAttribute("aria-label", t + " 전자 삭제"); p.setAttribute("aria-label", t + " 전자 추가");
         m.addEventListener("click", function () { sh[k]--; draw(); }); p.addEventListener("click", function () { sh[k]++; draw(); });
         row.appendChild(el("span", "", t)); row.appendChild(m); row.appendChild(el("b", "", "0")); row.appendChild(p);
         ctl.appendChild(row);

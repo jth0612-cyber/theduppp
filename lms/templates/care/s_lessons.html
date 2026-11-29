@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}수업 기록 | 정태혁 통합과학 lab{% endblock %}
 {% block content %}
-<header class="ed-head"><h1>수업 기록</h1><p class="ed-lede">{{ me.class_name }}<span class="sep" aria-hidden="true"></span>선생님이 올린 수업 노트</p></header>
+<header class="ed-head"><h1>수업 기록</h1><p class="ed-lede">{{ me.class_name }}<span class="sep" aria-hidden="true"></span>선생님 수업 노트</p></header>
 {% if rows %}
 <ol class="lesson-list">
   {% for l in rows %}
@@ -23,5 +23,5 @@
   </ul>
 </section>
 {% endif %}
-{% else %}<section class="quiet-box"><p>아직 올라온 수업 기록이 없어요.</p></section>{% endif %}
+{% else %}<section class="quiet-box"><p>등록된 수업 기록이 없어요.</p></section>{% endif %}
 {% endblock %}

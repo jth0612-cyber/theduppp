@@ -130,7 +130,7 @@ class Care(unittest.TestCase):
                        VALUES (?, 'daily', '01', '[]', '[]', 5, 5, datetime('now', 'localtime', '-20 days'), datetime('now', 'localtime'))""", (me,))
         for u in ("/s/", "/s/?view=app"):
             page = self.c1.get(u).data.decode()
-            self.assertIn('class="ah-go" href="/s/games/vocab"', page); self.assertNotIn("이어서 학습하기", page)
+            self.assertIn('class="ah-go" href="/s/games/vocab"', page); self.assertNotIn("이어서 풀기", page)
         with self.app.app_context():
             uid = query("SELECT id FROM users WHERE username = '270001'", one=True)["id"]
             for game, topic in (("quiz", "06"), ("dna", "rna"), ("play_shell", ""), ("sci_speed", ""), ("mixed", "")):
@@ -138,7 +138,7 @@ class Care(unittest.TestCase):
                            VALUES (?, ?, ?, '[]', '[]', 3, 10, datetime('now', 'localtime'), datetime('now', 'localtime'))""", (uid, game, topic))
                 for u in ("/s/", "/s/?view=app"):
                     r = self.c1.get(u)
-                    self.assertEqual(r.status_code, 200, (game, u)); self.assertIn("이어서 학습하기", r.data.decode())
+                    self.assertEqual(r.status_code, 200, (game, u)); self.assertIn("이어서 풀기", r.data.decode())
         self.assertIn('class="ah-go" href="/s/games/mixed"', self.c1.get("/s/").data.decode())
 
     def test_question_scrap(self):
@@ -207,7 +207,7 @@ class Care(unittest.TestCase):
         self.assertIn("탈퇴한 학생", self.c2.get(f"/s/questions/{q1}").data.decode())
 
     def test_daily_review_card_and_round(self):
-        """홈 첫 카드는 오늘 안 풀었으면 취약 단원 복습 5문제. 한 판 끝내면 이어서 학습하기로 바뀐다."""
+        """홈 첫 카드는 오늘 안 풀었으면 취약 단원 복습 5문제. 한 판 끝내면 이어서 풀기로 바뀐다."""
         self._exam()                                                    # 산과 염기 문항을 틀렸다
         home = self.c1.get("/s/").data.decode()
         self.assertIn("취약 단원 복습 5문제", home); self.assertIn('href="/s/games/daily?go=1"', home)
@@ -339,7 +339,7 @@ class Care(unittest.TestCase):
         self.assertIn("측정 시작", page); self.assertIn("00:00:00", page); self.assertIn("직접 측정", page)
         self.assertIn("오늘은 기록이 없어요", page); self.assertNotIn("0초", page)
         self.c1.post("/s/my/timer", data={"action": "start"})
-        self.assertIn("측정 끝내기", self.c1.get("/s/my").data.decode())
+        self.assertIn("측정 종료", self.c1.get("/s/my").data.decode())
         with self.app.app_context():                                   # 최소 제한 없음: 20초도 기록한다
             execute("UPDATE study_timers SET started_at = datetime('now', 'localtime', '-20 seconds') WHERE user_id = ?", (uid,))
         self.assertIn("초 기록했어요", self.c1.post("/s/my/timer", data={"action": "stop"}, follow_redirects=True).data.decode())
@@ -483,7 +483,7 @@ class Care(unittest.TestCase):
         self.assertIn(f"sid={self.s1}", lst); self.assertNotIn(f"/p/{tok}", lst)
         sms = self.ta.get(f"/t/mocks/{mid}/sms?sid={self.s1}&type=detail").data.decode()
         self.assertIn(f"/p/{tok}", sms); self.assertIn("문자 복사", sms)
-        self.assertIn("찾는 학생이 없어요", self.ta.get(f"/t/mocks/{mid}/sms?q=없는이름").data.decode())
+        self.assertIn("검색 결과가 없어요", self.ta.get(f"/t/mocks/{mid}/sms?q=없는이름").data.decode())
         self.assertEqual(self.ta.get(f"/t/mocks/{mid}/sms?sid=99999").status_code, 404)
 
 if __name__ == "__main__":

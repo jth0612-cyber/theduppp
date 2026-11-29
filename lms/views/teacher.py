@@ -491,7 +491,7 @@ def _issue_account(student):
 def student_account(sid):
     s = _get_student(sid)
     if not s["active"]:
-        flash("퇴원한 학생은 계정을 만들 수 없어요.", "error")
+        flash("퇴원한 학생은 계정을 발급할 수 없어요.", "error")
         return redirect(url_for("teacher.student_detail", sid=sid))
     try:
         temp = _issue_account(s)
@@ -928,7 +928,7 @@ def staff_toggle(uid):
     disabled = 0 if a["disabled"] else 1
     execute("UPDATE users SET disabled = ? WHERE id = ?", (disabled, uid))
     audit("assistant_disable" if disabled else "assistant_enable", f"user:{uid}")
-    flash(f"{a['display_name']} 조교 계정을 {'사용 중지' if disabled else '다시 사용'}했어요.", "ok")
+    flash(f"{a['display_name']} 조교 계정을 {'사용 중지' if disabled else '사용 재개'}했어요.", "ok")
     return redirect(url_for("teacher.staff"))
 
 
@@ -1010,7 +1010,7 @@ def class_joincode(cid):
     action = request.form.get("action")
     if action == "regen":
         execute("UPDATE classes SET join_code = ? WHERE id = ?", (new_join_code(join_code_taken), cid))
-        flash("새 가입 코드를 만들었어요. 예전 코드는 이제 쓸 수 없어요.", "ok")
+        flash("새 가입 코드를 발급했어요. 이전 코드는 사용할 수 없어요.", "ok")
     elif action in ("open", "close"):
         execute("UPDATE classes SET join_open = ? WHERE id = ?", (1 if action == "open" else 0, cid))
         flash("가입을 다시 받아요." if action == "open" else "가입 받기를 멈췄어요.", "ok")

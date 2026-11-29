@@ -26,7 +26,7 @@
     {% endfor %}
     </ul>
   </section>
-  {% else %}<section class="quiet-box"><p>{{ '찾는 정오표가 없어요.' if q else '정오표가 아직 없어요.' }}</p></section>{% endfor %}
+  {% else %}<section class="quiet-box"><p>{{ '검색 결과가 없어요.' if q else '정오표가 아직 없어요.' }}</p></section>{% endfor %}
 {% elif notices %}
   <section class="panel">
     <ul class="list-rows">
@@ -35,6 +35,6 @@
     </ul>
   </section>
 {% else %}
-  <section class="quiet-box"><p>{{ '찾는 공지가 없어요.' if q else (tag ~ ' 공지가 아직 없어요.' if tag else '공지가 아직 없어요.') }}</p>{% if tag or q %}<a class="btn" href="{{ url_for('student.notices') }}">전체 공지 보기</a>{% endif %}</section>
+  <section class="quiet-box"><p>{{ '검색 결과가 없어요.' if q else (tag ~ ' 공지가 아직 없어요.' if tag else '공지가 아직 없어요.') }}</p>{% if tag or q %}<a class="btn" href="{{ url_for('student.notices') }}">전체 공지 보기</a>{% endif %}</section>
 {% endif %}
 {% endblock %}

@@ -107,7 +107,7 @@ def change_password():
         elif new != confirm:
             flash("새 비밀번호 두 칸이 서로 달라요.", "error")
         elif new == current:
-            flash("지금과 다른 비밀번호로 정해 주세요.", "error")
+            flash("현재와 다른 비밀번호를 입력해 주세요.", "error")
         elif problem := password_problem(new):
             flash(problem, "error")
         else:
@@ -218,10 +218,10 @@ def signup():
             error, field = "학부모 안내에 동의해야 가입할 수 있습니다.", "consent_parent"
         elif query("SELECT 1 FROM users WHERE username = ?", (form["student_no"],), one=True):
             error, field = ("이미 등록된 카드예요. 카드를 잘못 받았다면 조교 선생님에게 알려 주세요." if track == "단과"
-                            else "이미 있는 아이디예요. 다른 아이디로 정해 주세요."), "student_no"
+                            else "이미 사용 중인 아이디예요. 다른 아이디를 입력해 주세요."), "student_no"
         elif (roster := query("SELECT * FROM students WHERE student_no = ?", (form["student_no"],), one=True)) and \
                 (roster["class_id"] != sc["class_id"] or not roster["active"]):
-            error, field = "이미 있는 아이디예요. 다른 아이디로 정해 주세요.", "student_no"
+            error, field = "이미 사용 중인 아이디예요. 다른 아이디를 입력해 주세요.", "student_no"
         elif roster and roster["name"].replace(" ", "") != form["name"].replace(" ", ""):
             # 명단에 미리 있는 아이디는 이름이 같아야 이어진다 (같은 반 학생이 남의 명단을 차지하지 못하게)
             error, field = "명단의 이름과 달라요. 선생님에게 알려 주세요.", "name"

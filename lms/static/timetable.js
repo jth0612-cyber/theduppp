@@ -18,7 +18,7 @@
     editing = !!opts.id; lastFocus = document.activeElement;
     form.action = editing ? form.dataset.edit.replace(/\/0$/, "/" + opts.id) : form.dataset.new;
     title.textContent = editing ? "일정 수정" : "일정 추가";
-    save.textContent = editing ? "저장" : "추가하기";
+    save.textContent = editing ? "저장" : "추가";
     del.hidden = !editing;
     form.elements.title.value = opts.title || "";
     form.elements.room.value = opts.room || "";
@@ -98,7 +98,7 @@
     if (!t.value.trim()) { msg = "이름을 입력해 주세요."; at = t; }
     else if (!picked.length) { msg = "요일을 선택해 주세요."; at = days[0]; }
     else if (!s || !en) { msg = "시작과 끝 시간을 선택해 주세요."; at = s ? form.elements.ends : form.elements.starts; }
-    else if (en <= s) { msg = "끝나는 시간이 시작보다 뒤여야 해요."; at = form.elements.ends; }
+    else if (en <= s) { msg = "종료 시간은 시작 시간보다 늦어야 해요."; at = form.elements.ends; }
     else {
       [].some.call(grid.querySelectorAll("[data-tt-edit]"), function (b) {
         var d = parseInt(b.dataset.day, 10);

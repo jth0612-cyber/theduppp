@@ -196,7 +196,7 @@ def _nos(raw):
 
 def record_for(uid, mid, wrong_nos, n_items):
     """성적표의 오답 분석 안에서 쓰는 한 회차의 오답 기록 (student/analysis.html, static/wrong_record.js).
-    reasons: 문항별로 고른 이유, common: 이 문항을 틀린 다른 수강생들이 많이 고른 이유(짧은 이름 셋까지)와 남긴 사람 수,
+    reasons: 문항별로 고른 이유, common: 이 문항을 틀린 다른 수강생들이 많이 선택한 이유(짧은 이름 셋까지)와 남긴 사람 수,
     right: 맞힌 문항 번호, info: 문항별 단원과 핵심 개념, state: left(이유 남음) / ask(맞힌 문항 확인 남음) / done."""
     import exams
     short = {k: sh for k, _, sh, _ in WRONG_REASONS}
@@ -447,7 +447,7 @@ def t_timetable():
         if cid and not query("SELECT 1 FROM classes WHERE id = ?", (cid,), one=True):
             abort(404)
         if s is None or e is None or e < s:
-            flash("휴강 시작일과 끝나는 날을 확인해 주세요.", "error")
+            flash("휴강 시작일과 종료일을 확인해 주세요.", "error")
         else:
             execute("INSERT INTO class_breaks (class_id, starts, ends, note) VALUES (?, ?, ?, ?)",
                     (cid or None, s.isoformat(), e.isoformat(), request.form.get("note", "").strip()[:40]))

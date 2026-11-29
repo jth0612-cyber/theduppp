@@ -10,7 +10,7 @@
     <img src="{{ url_for('static', filename='img/books/' ~ b.key ~ '-cover-720.webp') }}" width="720" height="480" loading="lazy" alt="{{ b.alt }}">
     <div class="shop-meta">
       <div><b>{{ b.name }}</b><span>{{ b.sub }}</span></div>
-      {% if b.url %}<a class="btn primary" href="{{ b.url }}" target="_blank" rel="noopener noreferrer">구매하기<span class="sr-only"> {{ b.name }} (새 창)</span></a>
+      {% if b.url %}<a class="btn primary" href="{{ b.url }}" target="_blank" rel="noopener noreferrer">구매<span class="sr-only"> {{ b.name }} (새 창)</span></a>
       {% else %}<span class="shop-wait">준비 중</span>{% endif %}
     </div>
   </li>

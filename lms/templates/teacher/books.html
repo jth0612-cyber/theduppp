@@ -42,7 +42,7 @@
     {% for key, name, sub in shop %}
     <div class="field"><label for="buy-{{ key }}">{{ name }} <span class="small muted">{{ sub }}</span></label>
       <div class="row"><input type="text" id="buy-{{ key }}" autocapitalize="off" spellcheck="false" name="{{ key }}" value="{{ links[key] }}" maxlength="500" inputmode="url" placeholder="https://" class="grow">
-      {% if links[key] %}<a class="btn small" href="{{ links[key] }}" target="_blank" rel="noopener noreferrer">열어 보기</a>{% endif %}</div></div>
+      {% if links[key] %}<a class="btn small" href="{{ links[key] }}" target="_blank" rel="noopener noreferrer">열기</a>{% endif %}</div></div>
     {% endfor %}
     <button class="btn primary" type="submit">저장</button>
   </form>

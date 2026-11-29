@@ -50,7 +50,7 @@
     hint.className = "field-hint pw-" + lvl;
   });
 
-  // 가입하기: 틀린 칸이 있으면 보내지 않고 첫 번째 틀린 칸으로
+  // 가입: 틀린 칸이 있으면 보내지 않고 첫 번째 틀린 칸으로
   form.addEventListener("submit", (e) => {
     let first = null;
     Object.keys(check).forEach((n) => { const msg = check[n]($(n).value); touched.add(n); show(n, msg); if (msg && !first) first = $(n); });

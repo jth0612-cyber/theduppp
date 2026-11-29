@@ -16,7 +16,7 @@
 <form method="post" action="{{ url_for('books.ta_note', mid=m.id, sid=one.r.student_id) }}" class="card ta-note">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <input type="hidden" name="q" value="{{ keep.q or '' }}"><input type="hidden" name="type" value="{{ keep.type or '' }}"><input type="hidden" name="cls" value="{{ keep.cls or '' }}">
-  <label for="n{{ one.r.student_id }}"><b>조교 피드백</b>{% call help('조교 피드백') %}<p>적으면 문자의 총평 자리에 들어가요.</p>{% endcall %}{% if one.r.ta_at %} <span class="small muted">{{ one.r.ta_at|dt }} 저장</span>{% endif %}</label>
+  <label for="n{{ one.r.student_id }}"><b>조교 피드백</b>{% call help('조교 피드백') %}<p>입력하면 문자의 총평에 들어가요.</p>{% endcall %}{% if one.r.ta_at %} <span class="small muted">{{ one.r.ta_at|dt }} 저장</span>{% endif %}</label>
   <textarea id="n{{ one.r.student_id }}" name="note" rows="3" maxlength="1500">{{ one.r.ta_note }}</textarea>
   <button class="btn">저장</button>
 </form>
@@ -46,7 +46,7 @@
     {% endfor %}
   </ul>
   {% if total > rows|length %}<p class="center mt"><a class="btn" href="{{ url_for('books.mock_sms', mid=m.id, q=keep.q, cls=keep.cls, type=keep.type, n=n + 20) }}">20명 더 보기 <span class="small muted">{{ rows|length }}/{{ total }}</span></a></p>{% endif %}
-  {% else %}<p class="list-empty">찾는 학생이 없어요.</p>{% endif %}
+  {% else %}<p class="list-empty">검색 결과가 없어요.</p>{% endif %}
 </section>
 {% endif %}
 {% endblock %}

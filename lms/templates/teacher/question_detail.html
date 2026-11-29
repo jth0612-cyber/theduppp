@@ -48,7 +48,7 @@
   {% endif %}
 {% endfor %}
 <div class="card">
-  {% if q.status == 'answered' %}<details><summary><b>추가 답변 쓰기</b> <span class="small muted">답변 완료된 질문</span></summary>{% else %}<h2>답변 작성</h2>{% endif %}
+  {% if q.status == 'answered' %}<details><summary><b>추가 답변 작성</b> <span class="small muted">답변 완료된 질문</span></summary>{% else %}<h2>답변 작성</h2>{% endif %}
   <form method="post">
     {{ csrf() }}
     {% if g.user.role == 'assistant' %}{% set tpl = "안녕하세요 :) " ~ shown_name(g.user) ~ " 조교예요.\n\n질문 남겨주셔서 고마워요.\n\n\n\n혹여나 더 궁금하신 게 있으시다면 편하게 질문 남겨주세요!\n\n고마워요 :)" %}{% endif %}
