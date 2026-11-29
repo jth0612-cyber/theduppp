@@ -16,13 +16,13 @@ bp = Blueprint("schedule", __name__, url_prefix="/t")
 
 WEEKDAYS = "월화수목금토일"
 WEEK_ORDER = [5, 6, 0, 1, 2, 3, 4]                         # 한 주차 = 토 일 월 화 수 목 금
-HANDOUT_KINDS = ["라인업", "프레이밍", "로직빌드", "스퀴즈", "시퀀스", "필기노트", "기타"]
+HANDOUT_KINDS = ["프레이밍", "릴리즈포인트", "로직빌드", "스퀴즈", "시퀀스", "필기노트", "기타"]
 STATES = ["출석", "지각", "조퇴", "결석", "다른 반"]
 GOT = ("출석", "지각", "조퇴")                                # 교재를 받는 출석 상태
 
 
 def hkey(h):
-    """교재 정렬: 구분 순서(라인업 → … → 필기노트 → 기타), 이름 안의 숫자는 숫자 순서 (2호 < 10호)."""
+    """교재 정렬: 구분 순서(프레이밍 → … → 필기노트 → 기타), 이름 안의 숫자는 숫자 순서 (2호 < 10호)."""
     import re
     k = HANDOUT_KINDS.index(h["kind"]) if h["kind"] in HANDOUT_KINDS else len(HANDOUT_KINDS)
     return (k, [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", h["title"])])

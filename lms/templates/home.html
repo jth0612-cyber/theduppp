@@ -16,7 +16,7 @@
   </nav>
 </header>
 
-<section class="pub-door" aria-label="로그인">
+<section class="pub-door" aria-label="로그인" data-reveal>
   <form class="door-form" method="post" action="{{ url_for('auth.login') }}" autocomplete="on" data-enter>
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label class="sr-only" for="door-id">아이디</label>
@@ -35,31 +35,31 @@
 
 <section class="pub-books" id="books" aria-label="교재">
   <ul class="book-list">
-    <li class="book-item">
+    <li class="book-item" data-reveal>
       <figure class="book-photo">
-        <img src="{{ url_for('static', filename='img/books/lineup-cover-720.webp') }}"
-             srcset="{{ url_for('static', filename='img/books/lineup-cover-720.webp') }} 720w, {{ url_for('static', filename='img/books/lineup-cover.webp') }} 1230w"
+        <img src="{{ url_for('static', filename='img/books/concept-cover-720.webp') }}"
+             srcset="{{ url_for('static', filename='img/books/concept-cover-720.webp') }} 720w, {{ url_for('static', filename='img/books/concept-cover.webp') }} 1230w"
              sizes="(max-width: 560px) 100vw, 45vw" width="1230" height="820" loading="lazy"
-             alt="LINE UP 통합과학 II(빨강)와 I 두 권이 바닥에 비스듬히 겹쳐 놓여 있다">
-      </figure>
-      <div class="book-meta">
-        <p class="book-name">LINE UP</p>
-        <p class="book-sub">개념서</p>
-      </div>
-    </li>
-    <li class="book-item">
-      <figure class="book-photo">
-        <img src="{{ url_for('static', filename='img/books/framing-cover-720.webp') }}"
-             srcset="{{ url_for('static', filename='img/books/framing-cover-720.webp') }} 720w, {{ url_for('static', filename='img/books/framing-cover.webp') }} 1230w"
-             sizes="(max-width: 560px) 100vw, 45vw" width="1230" height="820" loading="lazy"
-             alt="FRAMING 흰 표지(통합과학 I-1), 회색 표지(I-2), 검은 표지(II) 세 권이 바닥에 비스듬히 겹쳐 놓여 있다">
+             alt="FRAMING 통합과학 I(빨강)과 II(파랑) 두 권이 바닥에 비스듬히 겹쳐 놓여 있다">
       </figure>
       <div class="book-meta">
         <p class="book-name">FRAMING</p>
+        <p class="book-sub">개념서</p>
+      </div>
+    </li>
+    <li class="book-item" data-reveal>
+      <figure class="book-photo">
+        <img src="{{ url_for('static', filename='img/books/release-cover-720.webp') }}"
+             srcset="{{ url_for('static', filename='img/books/release-cover-720.webp') }} 720w, {{ url_for('static', filename='img/books/release-cover.webp') }} 1230w"
+             sizes="(max-width: 560px) 100vw, 45vw" width="1230" height="820" loading="lazy"
+             alt="Release Point 문제편 두 권과 해설편 두 권이 바닥에 부채꼴로 겹쳐 놓여 있다">
+      </figure>
+      <div class="book-meta">
+        <p class="book-name">Release Point</p>
         <p class="book-sub">기출문제집</p>
       </div>
     </li>
-    <li class="book-item">
+    <li class="book-item" data-reveal>
       <figure class="book-photo">
         <img src="{{ url_for('static', filename='img/books/logic-cover-720.webp') }}"
              srcset="{{ url_for('static', filename='img/books/logic-cover-720.webp') }} 720w, {{ url_for('static', filename='img/books/logic-cover.webp') }} 1230w"
@@ -71,7 +71,7 @@
         <p class="book-sub">심층 분석서</p>
       </div>
     </li>
-    <li class="book-item">
+    <li class="book-item" data-reveal>
       <figure class="book-photo">
         <img src="{{ url_for('static', filename='img/books/note-cover-720.webp') }}"
              srcset="{{ url_for('static', filename='img/books/note-cover-720.webp') }} 720w, {{ url_for('static', filename='img/books/note-cover.webp') }} 1230w"
@@ -83,7 +83,7 @@
         <p class="book-sub">TOPIC별</p>
       </div>
     </li>
-    <li class="book-item">
+    <li class="book-item" data-reveal>
       <figure class="book-photo">
         <img src="{{ url_for('static', filename='img/books/squeeze-cover-720.webp') }}"
              srcset="{{ url_for('static', filename='img/books/squeeze-cover-720.webp') }} 720w, {{ url_for('static', filename='img/books/squeeze-cover.webp') }} 1230w"
@@ -95,7 +95,7 @@
         <p class="book-sub">주간지 Season 1&amp;2</p>
       </div>
     </li>
-    <li class="book-item">
+    <li class="book-item" data-reveal>
       <figure class="book-photo">
         <img src="{{ url_for('static', filename='img/books/sweep-cover-720.webp') }}"
              srcset="{{ url_for('static', filename='img/books/sweep-cover-720.webp') }} 720w, {{ url_for('static', filename='img/books/sweep-cover.webp') }} 1230w"
@@ -111,22 +111,23 @@
 </section>
 
 <section class="pub-sec" id="guide" aria-labelledby="guide-title">
-  <div class="pub-sec-head">
+  <div class="pub-sec-head" data-reveal>
     <h2 id="guide-title">안내</h2>
   </div>
   <ul class="guide-list">
-    <li><a href="{{ url_for('student.notices') }}">
+    <li data-reveal><a href="{{ url_for('student.notices') }}">
       <span class="g-body"><b>공지</b></span>
       <span class="g-go" aria-hidden="true">→</span></a></li>
-    <li><a href="{{ url_for('student.questions') }}">
+    <li data-reveal><a href="{{ url_for('student.questions') }}">
       <span class="g-body"><b>질문 게시판</b></span>
       <span class="g-go" aria-hidden="true">→</span></a></li>
-    <li><a href="{{ url_for('books.analysis_home') }}">
+    <li data-reveal><a href="{{ url_for('books.analysis_home') }}">
       <span class="g-body"><b>시험 분석</b></span>
       <span class="g-go" aria-hidden="true">→</span></a></li>
-    {% if 'THeduApp/' not in (request.user_agent.string or '') %}    <li><a href="{{ url_for('books.shop') }}">
+    {% if 'THeduApp/' not in (request.user_agent.string or '') %}    <li data-reveal><a href="{{ url_for('books.shop') }}">
       <span class="g-body"><b>교재 구매</b></span>
       <span class="g-go" aria-hidden="true">→</span></a></li>{% endif %}
   </ul>
 </section>
+<script src="{{ url_for('static', filename='home.js') }}"></script>
 {% endblock %}

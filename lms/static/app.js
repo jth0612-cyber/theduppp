@@ -312,7 +312,7 @@ window.addEventListener("pageshow", function (e) {   // 뒤로 가기로 돌아�
       var v = qv();
       if (v !== "학습질문") showErr("");
       var t = document.getElementById("q-title");      // 유형에 맞는 제목 예시
-      if (t) t.placeholder = { "행정문의": "예) 교재 환불, FRAMING 해설편 2권", "학습상담": "예) 평일 공부 계획 상담" }[v] || "[교재-페이지-번호] 예) 개념서 42p 3번";
+      if (t) t.placeholder = { "행정문의": "예) 교재 환불, Release Point 해설편 2권", "학습상담": "예) 평일 공부 계획 상담" }[v] || "[교재-페이지-번호] 예) 개념서 42p 3번";
       try {                                              // 유형의 규칙은 내용 칸·사진 칸 안 글로
         var b = document.getElementById("q-body"), bp = JSON.parse(b.getAttribute("data-ph"));
         b.placeholder = bp[v] || bp[""];

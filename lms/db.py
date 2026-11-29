@@ -517,7 +517,7 @@ CREATE TABLE IF NOT EXISTS group_weeks (
     mock_round  INTEGER,
     UNIQUE (group_id, week_no)
 );
--- 배부 교재 (라인업·프레이밍·로직빌드·스퀴즈·시퀀스·필기노트 …). 복테·모의고사(books)와 다르다
+-- 배부 교재 (프레이밍·릴리즈포인트·로직빌드·스퀴즈·시퀀스·필기노트 …). 복테·모의고사(books)와 다르다
 CREATE TABLE IF NOT EXISTS handouts (
     id          INTEGER PRIMARY KEY,
     kind        TEXT NOT NULL,
@@ -860,6 +860,14 @@ def init_db(path):
     # 채점 알림을 보냈는가. 이 칸을 넣기 전의 기록은 보낸 것으로 친다(기본값 1). 새로 들어오는 기록은 0 으로 넣는다(exams.sync_entries)
     _add_column(conn, "mock_entries", "notified", "INTEGER NOT NULL DEFAULT 1")
     _add_column(conn, "users", "device_sv", "TEXT")       # 기기 종류별 로그인 버전 {"phone": 2, "tablet": 1} (security.end_device)
+    # 교재 이름이 바뀌었다 (2026-11-29): 개념서 LINE UP -> FRAMING, 기출문제집 FRAMING -> Release Point.
+    # 옛 '라인업'이 남아 있을 때만 한 번 옮긴다 (기출을 먼저 옮겨야 이름이 겹치지 않는다).
+    if conn.execute("SELECT 1 FROM handouts WHERE kind = '라인업' LIMIT 1").fetchone():
+        conn.execute("UPDATE OR IGNORE handouts SET kind = '릴리즈포인트', title = REPLACE(title, 'FRAMING', 'Release Point') WHERE kind = '프레이밍'")
+        conn.execute("UPDATE OR IGNORE handouts SET kind = '프레이밍', title = REPLACE(title, 'LINE UP', 'FRAMING') WHERE kind = '라인업'")
+    for old, new in (("buy_lineup", "buy_concept"), ("buy_framing", "buy_release")):      # 구매 링크 열쇠
+        conn.execute("UPDATE OR IGNORE settings SET key = ? WHERE key = ?", (new, old))
+        conn.execute("DELETE FROM settings WHERE key = ?", (old,))
     conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_sub ON users(google_sub)")
     _add_column(conn, "notices", "pinned", "INTEGER NOT NULL DEFAULT 0")
     _add_column(conn, "notices", "views", "INTEGER NOT NULL DEFAULT 0")
