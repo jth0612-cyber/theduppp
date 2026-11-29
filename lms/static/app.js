@@ -141,8 +141,15 @@ function themeLabel() {
 document.addEventListener("DOMContentLoaded", themeLabel);
 
 // ---------- 앱 설치(서비스 워커)와 알림 ----------
+// 앱(Capacitor) 안에서는 서비스 워커를 쓰지 않는다. 워커가 대신 보내는 요청에는 앱 표시(THeduApp)가 빠져서
+// 서버가 앱인 줄 모르고, 앱 전용 스크립트(알림 등록, 방해 금지)를 내려 주지 않는다. 이미 등록된 워커도 지운다.
+var IN_APP = /THeduApp\//.test(navigator.userAgent);
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(function () {}); });
+  if (IN_APP) {
+    navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); }).catch(function () {});
+  } else {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(function () {}); });
+  }
 }
 function b64ToBytes(s) {
   var pad = "=".repeat((4 - (s.length % 4)) % 4);
@@ -157,6 +164,7 @@ function pushSupported() {
 function pushLabel() {
   var all = document.querySelectorAll("[data-push]");
   if (!all.length) return;
+  if (IN_APP) { all.forEach(function (b) { b.style.display = "none"; }); return; }   // 앱은 기기 알림을 쓴다 (app_push.js)
   if (!pushSupported()) {
     all.forEach(function (b) { b.textContent = "알림은 홈 화면에 추가한 뒤 켤 수 있어요"; });
     return;
