@@ -23,7 +23,7 @@
   <section class="pr-card">
     <div class="pr-big"><span>{{ e.title }}{% if e.date %} <small>{{ e.date|d }}</small>{% endif %}</span><b>{{ fmt(e.score) }}<small>/{{ fmt(e.full) }}점</small></b></div>
     <dl class="pr-tiles{{ '' if e.grade else ' two' }}">
-      <div><dt>전체 수강생 평균</dt><dd>{{ e.all_avg }}<small>점</small></dd></div>
+      <div><dt>전체 평균</dt><dd>{{ e.all_avg }}<small>점</small></dd></div>
       <div><dt>틀린 문항</dt><dd>{{ e.n_wrong }}<small>/{{ e.n }}문항</small></dd></div>
       {% if e.grade %}<div><dt>추정 등급</dt><dd>{{ e.grade }}<small>등급</small></dd></div>{% endif %}
     </dl>

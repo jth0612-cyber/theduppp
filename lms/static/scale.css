@@ -238,3 +238,5 @@ form :is(input, textarea, select)[aria-invalid="true"], form :is(input, textarea
 .check-grid.cg-two .cg-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .check-grid.cg-two > label > .small { grid-column: 2; }
 @media (max-width: 640px) { .check-grid.cg-two { grid-template-columns: minmax(0, 1fr); } }
+/* 학부모 리포트의 요약 칸: 이름이 두 줄이 돼도 숫자는 같은 줄에 선다 */
+.pr-tiles > div { display: grid; align-content: space-between; }
