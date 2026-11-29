@@ -6,7 +6,7 @@ from datetime import datetime
 from flask import Blueprint, flash, g, redirect, render_template, request, session, url_for
 
 from db import TRACKS, execute, nickname_taken, normalize_card, normalize_student_code, query
-from security import (audit, authenticate, end_sessions, hash_password, login_required, login_user,
+from security import (DEVICE_LABEL, audit, authenticate, device_kind, end_device, end_sessions, hash_password, login_required, login_user,
                       password_problem, verify_password)
 
 bp = Blueprint("auth", __name__)
@@ -78,8 +78,9 @@ def login():
         if nxt and not nxt.startswith(_NEXT_PREFIX[user["role"]]):
             nxt = None
         return redirect(nxt or _home_for(user))
-    if session.pop("kicked", None):
-        flash("다른 기기에서 로그인해 이 기기는 로그아웃됐어요.", "error")
+    kicked = session.pop("kicked", None)
+    if kicked:
+        flash(f"다른 {DEVICE_LABEL.get(kicked, '기기')}에서 로그인해 이 기기는 로그아웃됐어요.", "error")
     return render_template("login.html")
 
 
@@ -87,7 +88,10 @@ def login():
 def logout():
     if g.user is not None:
         audit("logout")
-        end_sessions(g.user["id"])   # 복사된 쿠키도 같이 끊는다 (다른 기기도 로그아웃된다)
+        if g.user["role"] == "student":     # 학생은 이 종류의 기기만 끊는다 (폰에서 로그아웃해도 태블릿은 남는다)
+            end_device(g.user["id"], session.get("dk") or device_kind())
+        else:
+            end_sessions(g.user["id"])       # 복사된 쿠키도 같이 끊는다 (다른 기기도 로그아웃된다)
     session.clear()
     return redirect(url_for("auth.login"))
 

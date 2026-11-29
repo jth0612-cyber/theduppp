@@ -1,42 +1,74 @@
 {% extends "base.html" %}
 {% from "_macros.html" import csrf, kind_tabs %}
-{% block title %}오답 모음 | 정태혁 통합과학 lab{% endblock %}
+{% block title %}오답 기록 | 정태혁 통합과학 lab{% endblock %}
 {% block content %}
 {% set exam_tab = 'wrong' %}{% include "student/_exam_tabs.html" %}
 <header class="ed-head ed-head-split">
   <div>
-    <h1>오답 모음</h1>
+    <h1>오답 기록</h1>
   </div>
   <nav class="seg" aria-label="보기">
     <a href="{{ url_for('study.wrong_notes', kind=kind_key) }}" class="{{ 'is-on' if not only_open }}">전체</a>
-    <a href="{{ url_for('study.wrong_notes', view='open', kind=kind_key) }}" class="{{ 'is-on' if only_open }}">남은 회차만</a>
+    <a href="{{ url_for('study.wrong_notes', view='open') }}" class="{{ 'is-on' if only_open }}">남은 회차만</a>
   </nav>
 </header>
-{% if only_open %}{{ kind_tabs(kind, 'study.wrong_notes', kind_counts, view='open') }}{% else %}{{ kind_tabs(kind, 'study.wrong_notes', kind_counts) }}{% endif %}
+{% if not only_open %}{{ kind_tabs(kind, 'study.wrong_notes', kind_counts) }}{% endif %}
 
 {% if not code %}{% include "sys/_link_box.html" %}{% elif sys_groups or sys_types %}{% include "sys/_wrong.html" %}{% endif %}
-{% if (groups or reason_counts) and (sys_groups or sys_types) %}<h2 class="sec-title">복테 및 모의고사 오답</h2>{% endif %}
+{% if (groups or recent or past or reason_counts) and (sys_groups or sys_types) %}<h2 class="sec-title">복테 및 모의고사 오답</h2>{% endif %}
 
-{% if reason_counts %}
-<section class="reason-bar" aria-label="틀린 이유 모아 보기">
-  {% for r in reason_counts %}<span><b>{{ r.reason }}</b> {{ r.n }}번<span class="sep" aria-hidden="true"></span>{{ (100 * r.n / n_picked)|round|int }}%</span>{% endfor %}
+{% if only_open %}
+{# 홈에서 온 길: 종류를 가르지 않고, 종류마다 가장 최근 회차를 위에 세운다. 그 전 것은 접어 둔다 #}
+{% if recent %}
+<section class="panel" aria-label="이번 주">
+  <ul class="list-rows">
+    {% for gr in recent %}
+    <li><a href="{{ url_for('books.analysis_home', mock=gr.mock_id) }}#wr">
+      <span class="lr-main"><b class="lr-title">{{ gr.title }}</b><span class="lr-sub">{{ fmt(gr.score) }}/{{ fmt(gr.full) }}점<span class="sep" aria-hidden="true"></span>{{ '틀린 문항 %d개' % gr.total if gr.total else '다 맞음' }}</span></span>
+      <span class="lr-end">{% if gr.state == 'left' %}<span class="badge open">이유 {{ gr.total - gr.done }}문항 남음</span>{% elif gr.state == 'ask' %}<span class="badge open">맞힌 문항 확인 남음</span>{% else %}<span class="badge answered">기록 완료</span>{% endif %}</span></a></li>
+    {% endfor %}
+  </ul>
 </section>
 {% endif %}
-
+{% if past %}
+<details class="fold-sec wr-past"{{ ' open' if not recent }}>
+  <summary>지난 미완료 {{ past|length }}회</summary>
+  <ul class="list-rows">
+    {% for gr in past %}
+    <li><a href="{{ url_for('books.analysis_home', mock=gr.mock_id) }}#wr">
+      <span class="lr-main"><b class="lr-title">{{ gr.title }}</b><span class="lr-sub">{{ fmt(gr.score) }}/{{ fmt(gr.full) }}점<span class="sep" aria-hidden="true"></span>{{ '틀린 문항 %d개' % gr.total if gr.total else '다 맞음' }}</span></span>
+      <span class="lr-end">{% if gr.state == 'left' %}<span class="badge open">이유 {{ gr.total - gr.done }}문항 남음</span>{% elif gr.state == 'ask' %}<span class="badge open">맞힌 문항 확인 남음</span>{% else %}<span class="badge answered">기록 완료</span>{% endif %}</span></a></li>
+    {% endfor %}
+  </ul>
+</details>
+{% endif %}
+{% if not recent and not past and not sys_groups %}
+<div class="quiet-box">
+  <p>남은 회차가 없어요.</p>
+  <a class="btn" href="{{ url_for('books.analysis_home') }}">시험 분석으로</a>
+</div>
+{% endif %}
+{% else %}
 {% if groups %}
 <section class="panel" aria-label="회차">
   <ul class="list-rows">
     {% for gr in groups %}
-    <li><a href="{{ url_for('study.wrong_check', mid=gr.mock_id) }}">
+    <li><a href="{{ url_for('books.analysis_home', mock=gr.mock_id) }}#wr">
       <span class="lr-main"><b class="lr-title">{{ gr.title }}</b><span class="lr-sub">{{ fmt(gr.score) }}/{{ fmt(gr.full) }}점<span class="sep" aria-hidden="true"></span>{{ '틀린 문항 %d개' % gr.total if gr.total else '다 맞음' }}</span></span>
-      <span class="lr-end">{% if gr.done < gr.total %}<span class="badge open">남음 {{ gr.total - gr.done }}</span>{% elif not gr.asked %}<span class="badge open">체크 전</span>{% else %}<span class="badge answered">체크 끝</span>{% endif %}</span></a></li>
+      <span class="lr-end">{% if gr.state == 'left' %}<span class="badge open">이유 {{ gr.total - gr.done }}문항 남음</span>{% elif gr.state == 'ask' %}<span class="badge open">맞힌 문항 확인 남음</span>{% else %}<span class="badge answered">기록 완료</span>{% endif %}</span></a></li>
     {% endfor %}
   </ul>
 </section>
 {% elif not sys_groups %}
 <div class="quiet-box">
-  <p>{{ '남은 회차가 없어요.' if only_open else '아직 모인 오답이 없어요.' }}</p>
+  <p>아직 채점된 시험이 없어요.</p>
   <a class="btn" href="{{ url_for('books.analysis_home') }}">시험 분석으로</a>
 </div>
+{% endif %}
+{% if reason_counts %}
+<section class="reason-bar" aria-label="고른 이유 모아 보기">
+  {% for r in reason_counts %}<span><b>{{ r.reason }}</b> {{ r.n }}회 선택<span class="sep" aria-hidden="true"></span>{{ (100 * r.n / n_picked)|round|int }}%</span>{% endfor %}
+</section>
+{% endif %}
 {% endif %}
 {% endblock %}

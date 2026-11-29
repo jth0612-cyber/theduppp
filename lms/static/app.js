@@ -430,26 +430,6 @@ document.addEventListener("click", function (e) {
     if (im.complete) done(); else { im.addEventListener("load", done); im.addEventListener("error", done); }
   });
 })();
-
-// 큰 숫자는 0에서 올라가며 나타난다 (앱 홈 숫자, 성적표 점수)
-(function () {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  document.querySelectorAll(".ah-stats b, .ah-score b, [data-count]").forEach(function (el) {
-    var t = el.firstChild;
-    if (!t || t.nodeType !== 3) return;
-    var m = t.nodeValue.match(/^\s*(\d+(?:\.\d+)?)\s*$/);
-    if (!m) return;
-    var end = parseFloat(m[1]), dec = (m[1].split(".")[1] || "").length, t0 = performance.now();
-    var step = function (now) {
-      var k = Math.min(1, (now - t0) / 700), v = end * (1 - Math.pow(1 - k, 3));
-      t.nodeValue = v.toFixed(dec);
-      if (k < 1) requestAnimationFrame(step);
-    };
-    t.nodeValue = (0).toFixed(dec);
-    requestAnimationFrame(step);
-  });
-})();
-
 // 고르면 바로 이동하는 폼(data-autosubmit): 보기·이동 버튼은 숨긴다 (토스 글: 하나만 고르는 화면은 확인 버튼 없이)
 document.querySelectorAll("form[data-autosubmit]").forEach(function (f) {
   f.querySelectorAll(".js-hide").forEach(function (b) { b.hidden = true; });

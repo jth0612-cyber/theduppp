@@ -47,7 +47,7 @@ class AppHome(unittest.TestCase):
         self.assertIn("ah-apps", page)
         phone = {"User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1"}
         self.assertIn("ah-apps", self.c.get("/s/", headers=phone).data.decode())   # 휴대폰 브라우저도 앱 홈
-        for word in ("김하나", "남은 과제", "체크할 오답", "통과 Quiz", "토요일 특강 안내", "has-shell"):
+        for word in ("김하나", "남은 과제", "이번 주 오답", "통과 Quiz", "토요일 특강 안내", "has-shell"):
             self.assertIn(word, page)
         self.assertIn('aria-label="1개"', page)                           # 안 읽은 공지 1, 안 낸 과제 1
         self.assertIn("ah-apps", self.c.get("/s/?view=app").data.decode())

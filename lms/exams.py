@@ -256,6 +256,7 @@ def apply_upload(mid, raw, filename, by_id):
                 (n, full, json.dumps(key, ensure_ascii=False), json.dumps(pts),
                  json.dumps({str(k): v for k, v in info.items()}, ensure_ascii=False), date.today().isoformat(), mid))
     sync_entries(mid)
+    notify_scored(mid)
     try:
         from flask import g
         g.pop("_exam_cs", None)
@@ -275,12 +276,28 @@ def sync_entries(mid=None, student_id=None):
         where.append("r.mock_id = ?"); args.append(mid)
     if student_id:
         where.append("r.student_id = ?"); args.append(student_id)
-    execute(f"""INSERT INTO mock_entries (mock_id, user_id, mode, answers, score, updated_at)
-                SELECT r.mock_id, u.id, 'answers', r.answers, r.score, r.updated_at FROM exam_results r
+    execute(f"""INSERT INTO mock_entries (mock_id, user_id, mode, answers, score, updated_at, notified)
+                SELECT r.mock_id, u.id, 'answers', r.answers, r.score, r.updated_at, 0 FROM exam_results r
                 JOIN users u ON u.student_id = r.student_id AND u.role = 'student'
                 {"WHERE " + " AND ".join(where) if where else ""}
                 ON CONFLICT(mock_id, user_id) DO UPDATE SET mode = 'answers', answers = excluded.answers,
                 score = excluded.score, updated_at = excluded.updated_at""", tuple(args))
+
+
+def notify_scored(mid):
+    """채점 결과가 처음 들어온 학생에게 기기 알림을 한 번 보낸다. 누르면 그 회차 성적표의 오답 기록으로 간다.
+    회차가 닫혀 있으면 보내지 않고 남겨 둔다(열 때 보낸다). 결과를 고쳐 다시 올려도 같은 학생에게 또 보내지 않는다."""
+    m = query("SELECT m.open, m.round_no, b.title FROM mocks m JOIN books b ON b.id = m.book_id WHERE m.id = ?", (mid,), one=True)
+    if not m or not m["open"]:
+        return
+    ids = [r["user_id"] for r in query("SELECT user_id FROM mock_entries WHERE mock_id = ? AND score IS NOT NULL AND notified = 0", (mid,))]
+    if not ids:
+        return
+    execute("UPDATE mock_entries SET notified = 1 WHERE mock_id = ?", (mid,))
+    from flask import url_for
+    from views.pwa import notify_users
+    notify_users(ids, f"{m['title']} {m['round_no']}회 채점이 올라왔어요", "성적표에서 틀린 이유를 남겨 주세요.",
+                 url_for("books.analysis_home", mock=mid) + "#wr")
 
 
 # ---------------------------------------------------------------- 통계 (인계 5장)

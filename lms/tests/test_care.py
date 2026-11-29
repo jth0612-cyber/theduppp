@@ -379,7 +379,7 @@ class Care(unittest.TestCase):
         for c, u in ((self.c1, "/s/scores"), (self.c1, f"/s/analysis?mock={mid}"), (self.c1, "/s/wrong"), (self.ta, f"/t/mocks/{mid}"), (self.ta, "/t/audit")):
             page = re.sub(r"<(script|style)[^>]*>.*?</>|<[^>]+>", " ", c.get(u).data.decode(), flags=re.S)
             self.assertIsNone(re.search(r"\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}", page), u)   # 화면 글에 ISO 시각이 없다
-        w = self.c1.get(f"/s/wrong/{mid}").data.decode()
+        w = self.c1.get(f"/s/analysis?mock={mid}").data.decode()
         self.assertIn("전체 ", w); self.assertIn('정답 <u class="ans-key">3</u>', w); self.assertIn("산과 염기", w)   # 오답 노트: 기준, 정답, 단원
 
     def test_lesson_needs_photo_or_note(self):

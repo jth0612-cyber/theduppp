@@ -263,7 +263,27 @@ class BooksTest(unittest.TestCase):
         self.student(0)                                                 # 다른 기기에서 로그인
         r = first.get("/s/")
         self.assertEqual(r.status_code, 302)
-        self.assertIn("다른 기기", first.get("/login").data.decode())
+        self.assertIn("다른 PC에서 로그인해", first.get("/login").data.decode())
+        # 기기 종류마다 한 대: 폰과 태블릿은 같이 쓰고, 둘째 폰이 들어오면 첫째 폰만 끊긴다
+        PHONE = "Mozilla/5.0 (Linux; Android 15; SM-S948N) AppleWebKit/537.36 Chrome/140.0 Mobile Safari/537.36"
+        TAB = "Mozilla/5.0 (Linux; Android 15; SM-X910) AppleWebKit/537.36 Chrome/140.0 Safari/537.36"
+        import security
+        self.assertEqual([security.device_kind(u) for u in (PHONE, TAB, "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)", "Mozilla/5.0 (iPad; CPU OS 18_0)", "Mozilla/5.0 (Windows NT 10.0)")],
+                         ["phone", "tablet", "phone", "tablet", "pc"])
+        clients = {}
+        for name, ua in (("phone1", PHONE), ("tab", TAB), ("phone2", PHONE)):
+            c = self.app.test_client()
+            c.environ_base["HTTP_USER_AGENT"] = ua
+            self.assertEqual(c.post("/login", data={"username": "S000", "password": STU_PW}).status_code, 302)
+            clients[name] = c
+        self.assertEqual(clients["tab"].get("/s/").status_code, 200)
+        self.assertEqual(clients["phone2"].get("/s/").status_code, 200)
+        self.assertEqual(clients["phone1"].get("/s/").status_code, 302)
+        self.assertIn("다른 폰에서 로그인해", clients["phone1"].get("/login").data.decode())
+        # 폰에서 로그아웃해도 태블릿은 남는다
+        clients["phone2"].post("/logout")
+        self.assertEqual(clients["phone2"].get("/s/").status_code, 302)
+        self.assertEqual(clients["tab"].get("/s/").status_code, 200)
         # 강사는 여러 기기 허용
         other = self.app.test_client()
         other.post("/login", data={"username": "teacher", "password": TEACHER_PW})

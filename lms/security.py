@@ -1,4 +1,5 @@
 """인증, 권한, 암호화, 업로드 검증, 감사 로그."""
+import json
 import functools
 import io
 import os
@@ -122,9 +123,35 @@ def login_user(user):
     session["last_seen"] = datetime.now().isoformat(timespec="seconds")
     session["entered"] = 1  # 로그인 직후 첫 화면에서 한 번만 '입장' 연출
     session["login_at"] = session["last_seen"]
-    # 학생 계정은 한 기기에서만: 새로 로그인하면 이전 기기의 로그인은 끊긴다 (교재 분석실 동시 접속 1대)
-    # 선생님과 조교는 여러 기기를 같이 쓰므로 로그인 때는 올리지 않는다
-    session["sv"] = end_sessions(user["id"]) if user["role"] == "student" else user["session_version"] or 0
+    session["sv"] = user["session_version"] or 0
+    # 학생 계정은 기기 종류마다 한 대만(폰 1, 태블릿 1, PC 1): 같은 종류로 새로 로그인하면 먼저 로그인한 기기가 끊긴다.
+    # 선생님과 조교는 여러 기기를 같이 쓰므로 묶지 않는다
+    if user["role"] == "student":
+        session["dk"] = device_kind()
+        session["dsv"] = end_device(user["id"], session["dk"])
+
+
+DEVICE_LABEL = {"phone": "폰", "tablet": "태블릿", "pc": "PC"}
+
+
+def device_kind(ua=None):
+    """로그인한 기기의 종류. 브라우저가 알려 주는 값이라 완전하지 않다:
+    아이패드의 사파리는 자기를 맥이라고 알려서 PC 로 잡히고, '데스크톱 모드'를 켠 폰도 PC 로 잡힌다."""
+    ua = request.user_agent.string if ua is None else ua
+    if "iPad" in ua or "Tablet" in ua or ("Android" in ua and "Mobile" not in ua):
+        return "tablet"
+    if "Mobi" in ua or "iPhone" in ua or "iPod" in ua or "Android" in ua:
+        return "phone"
+    return "pc"
+
+
+def end_device(uid, kind):
+    """이 계정으로 로그인해 둔 같은 종류의 기기를 끊는다. 새 버전을 돌려준다."""
+    row = query("SELECT device_sv FROM users WHERE id = ?", (uid,), one=True)
+    sv = json.loads(row["device_sv"] or "{}")
+    sv[kind] = sv.get(kind, 0) + 1
+    execute("UPDATE users SET device_sv = ? WHERE id = ?", (json.dumps(sv), uid))
+    return sv[kind]
 
 
 def end_sessions(uid):
@@ -153,6 +180,16 @@ def load_current_user():
         if user["role"] == "student":
             session["kicked"] = True  # 로그인 화면에서 "다른 기기에서 로그인" 안내
         return
+    if user["role"] == "student":
+        cur = json.loads(user["device_sv"] or "{}")
+        kind = session.get("dk")
+        if kind is None:                       # 이 검사를 넣기 전에 로그인한 쿠키: 지금 기기의 종류로 붙여 둔다
+            kind = session["dk"] = device_kind()
+            session["dsv"] = cur.get(kind, 0)
+        elif session.get("dsv", 0) != cur.get(kind, 0):
+            session.clear()
+            session["kicked"] = kind           # 로그인 화면에서 "다른 폰에서 로그인" 안내
+            return
     if user["role"] != "student":
         started = datetime.fromisoformat(session.setdefault("login_at", last_seen))
         if started + timedelta(hours=STAFF_SESSION_HOURS) < datetime.now():

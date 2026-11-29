@@ -341,7 +341,7 @@ def parent_report(student_id, limit=6):
         from collections import Counter
         from views.study import WRONG_REASONS
         short = {key: name for key, _, name, _ in WRONG_REASONS}
-        mine_why, others = {}, {}
+        mine_why, others, others_n = {}, {}, Counter()
         for n in query("""SELECT w.item_no, w.reasons, u.student_id FROM wrong_notes w JOIN users u ON u.id = w.user_id
                            WHERE w.mock_id = ? AND w.reasons != ''""", (r["mock_id"],)):
             keys = [x for x in n["reasons"].split(",") if x in short]
@@ -349,6 +349,7 @@ def parent_report(student_id, limit=6):
                 mine_why[n["item_no"]] = [short[x] for x in keys]
             else:
                 others.setdefault(n["item_no"], Counter()).update(keys)
+                others_n[n["item_no"]] += 1
         for a in rep["wrongs"]:
             k = marks.get(a["no"], {})
             # 번호·유형은 앞에 따로 나오니 분석 문장의 '4번은 ○○ 오류입니다(…)' 머리는 떼고 고른 선지 설명만 남긴다
@@ -356,7 +357,7 @@ def parent_report(student_id, limit=6):
             whys.append({"no": a["no"], "type": a["type"], "text": "" if text == f"{a['no']}번" or text.endswith("분류한 문항입니다") else text,
                          "unit": a.get("unit") or "", "mine": a.get("mine") or "", "key": a.get("key") or "",
                          "picked": mine_why.get(a["no"], []), "rate": a.get("rate_all"),
-                         "common": [short[x] for x, _ in others.get(a["no"], Counter()).most_common(3)]})
+                         "common": [short[x] for x, _ in others.get(a["no"], Counter()).most_common(3)], "common_n": others_n[a["no"]]})
         full = rep["mock"]["full_score"]
         exams_out.append({"mock_id": r["mock_id"], "title": exams.exam_title(rep["mock"]), "kind": rep["mock"].get("kind") or "", "score": rep["r"]["score"], "full": full, "avg": rep["st"]["avg"],
                           "date": rep["mock"]["exam_date"], "rate": round(100 * rep["r"]["score"] / full) if full else None,

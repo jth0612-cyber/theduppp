@@ -126,8 +126,10 @@ def analysis_home():
     from views.care import unit_scores
     season_units = [u for u in unit_scores(g.user["student_id"], limit=500) if u["pct"] < 80][:5] if g.user["student_id"] else []
     paper, paper_files, paper_marks = paper_of(mid, g.user["student_id"]) if g.user["student_id"] else (None, [], {})
+    from views.study import WRONG_REASONS, record_for
+    rec = record_for(g.user["id"], mid, my_wrong, mock["n_items"]) if entry["mode"] == "answers" and entry["score"] is not None else None
     return render_template("student/analysis.html", kind_counts=kind_counts, why_open=why_open, mocks=mocks, mock=mock, entry=entry, stats=stats, fb=fb, fb_msgs=fb_msgs,
-                           rep=rep, prof=prof, pct1=exams.pct1, key_label=analysis.key_label, ev=ev, units=units, season_units=season_units, weak=weak, paper=paper, paper_files=paper_files, paper_marks=paper_marks,
+                           rep=rep, prof=prof, rec=rec, reasons=WRONG_REASONS, pct1=exams.pct1, key_label=analysis.key_label, ev=ev, units=units, season_units=season_units, weak=weak, paper=paper, paper_files=paper_files, paper_marks=paper_marks,
                            kinds=KINDS, key=key, my_score=my_score, my_grade=analysis.grade_for(my_score, stats["cuts"]),
                            my_wrong=my_wrong, selected=_selected_item(stats), mock_param=mid, item_nos=item_nos(mid),
                            my_bucket=analysis.bucket_label(my_score, mock["full_score"], step=analysis.score_step(points)),
@@ -309,6 +311,9 @@ def add_mock(bid):
 def toggle_mock(mid):
     m = _mock_or_404(mid)
     execute("UPDATE mocks SET open = ? WHERE id = ?", (0 if m["open"] else 1, mid))
+    if not m["open"]:
+        import exams
+        exams.notify_scored(mid)                             # 닫아 둔 동안 채점된 학생에게 알린다
     return redirect(url_for("books.teacher_book", bid=m["book_id"]))
 
 
@@ -516,7 +521,8 @@ def mock_sms(mid):
         if kind == "full":
             text = exams.sms_for(mid, r["student_id"], cs) + f"\n\n학생 리포트: {link}"
         else:
-            text = exams.weekly_sms(mid, r["student_id"], kind, link)
+            week_no = exams.week_tests(mid, r["student_id"])[0]          # 지난주 문자의 주소도 그 주차로 열리게
+            text = exams.weekly_sms(mid, r["student_id"], kind, f"{link}?w={week_no or 'm%d' % mid}")
         return dict(head(r), text=text, bytes=exams.sms_bytes(text))
 
     if request.args.get("csv"):

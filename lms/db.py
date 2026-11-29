@@ -818,7 +818,7 @@ CREATE TABLE IF NOT EXISTS sys_redo (
 
 
 def init_db(path):
-    from nickname import generate_nickname
+    from nickname import generate_nickname, is_banned
 
     conn = sqlite3.connect(path, timeout=BUSY_SECONDS)
     # WAL: 쓰는 동안에도 읽기가 막히지 않는다. DB 파일에 남는 설정이라 한 번만 켜면 된다.
@@ -857,6 +857,9 @@ def init_db(path):
     _add_column(conn, "signup_requests", "google_email", "TEXT")
     _add_column(conn, "users", "google_email", "TEXT")
     _add_column(conn, "users", "session_version", "INTEGER NOT NULL DEFAULT 0")
+    # 채점 알림을 보냈는가. 이 칸을 넣기 전의 기록은 보낸 것으로 친다(기본값 1). 새로 들어오는 기록은 0 으로 넣는다(exams.sync_entries)
+    _add_column(conn, "mock_entries", "notified", "INTEGER NOT NULL DEFAULT 1")
+    _add_column(conn, "users", "device_sv", "TEXT")       # 기기 종류별 로그인 버전 {"phone": 2, "tablet": 1} (security.end_device)
     conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_sub ON users(google_sub)")
     _add_column(conn, "notices", "pinned", "INTEGER NOT NULL DEFAULT 0")
     _add_column(conn, "notices", "views", "INTEGER NOT NULL DEFAULT 0")
@@ -931,11 +934,12 @@ def init_db(path):
     code_taken = lambda c: conn.execute("SELECT 1 FROM classes WHERE join_code = ?", (c,)).fetchone() is not None
     for (cid,) in conn.execute("SELECT id FROM classes WHERE join_code IS NULL").fetchall():
         conn.execute("UPDATE classes SET join_code = ? WHERE id = ?", (new_join_code(code_taken), cid))
-    # 닉네임 없는 학생 계정에 채워 넣기
     conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_nickname ON users(nickname)")
     taken = lambda nick: conn.execute("SELECT 1 FROM users WHERE nickname = ?", (nick,)).fetchone() is not None
-    for (uid,) in conn.execute("SELECT id FROM users WHERE role = 'student' AND nickname IS NULL").fetchall():
-        conn.execute("UPDATE users SET nickname = ? WHERE id = ?", (generate_nickname(taken), uid))
+    # 닉네임이 없거나, 이제 쓰지 않는 말이 든 닉네임은 다시 뽑는다 (nickname.is_banned)
+    for uid, nick in conn.execute("SELECT id, nickname FROM users WHERE role = 'student'").fetchall():
+        if nick is None or is_banned(nick):
+            conn.execute("UPDATE users SET nickname = ? WHERE id = ?", (generate_nickname(taken), uid))
     conn.commit()
     conn.close()
 

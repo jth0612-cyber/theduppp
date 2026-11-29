@@ -138,33 +138,38 @@ main fieldset.field.qtype-pick { background: none; padding: 0; }
 .jump-links::-webkit-scrollbar { display: none; }
 .jump-links a { flex: none; }
 
-/* 오답 체크 (study/wrong_check.html): 한 번에 한 단계, 선택지는 손가락으로 누르기 좋은 큰 줄 */
-.wc-step h2 { font-size: 19px; line-height: 1.45; margin: 6px 0 6px; outline: 0; }
-.wc-step h2 + .wc-grid { margin-top: 12px; }
-.wc-prog { margin: 0; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.wc-no { color: var(--danger); margin-right: 8px; }
-.wc-opts { display: grid; gap: 8px; margin-top: 14px; }
-.wc-opt { position: relative; display: block; margin: 0; font-weight: 400; cursor: pointer; }
-.wc-opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.wc-opt span { display: block; min-height: 48px; padding: 13px 16px; border: 1.5px solid transparent; border-radius: 14px; background: var(--raised); line-height: 1.45; transition: background-color 120ms ease, border-color 120ms ease, transform 120ms ease; }
-.wc-opt input:active + span { transform: scale(.98); }
-.wc-opt input:checked + span { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
-.wc-opt input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
-.wc-opt input:disabled { cursor: default; }
-.wc-opt input:disabled + span { background: transparent; color: var(--faint); opacity: .45; text-decoration: line-through; }
-.wc-ox { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
-.wc-ox span { padding: 22px 0; text-align: center; font-size: 30px; font-weight: 700; }
-.wc-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 22px; }
-.wc-grid span { padding: 12px 0; text-align: center; font-variant-numeric: tabular-nums; }
-.wc-nav { display: flex; gap: 10px; margin-top: 14px; }
-.wc-nav .btn { flex: 1; min-height: 50px; }
-.wc-nav .btn[hidden] { display: none; }
-@media (prefers-reduced-motion: reduce) { .wc-opt span { transition: none; } }
-/* 폼 라벨 기본값(한 줄 맞춤, 작은 회색 글씨)을 선택지에서는 쓰지 않는다 */
-form.wc label.wc-opt { display: block; min-height: 0; font-size: 15px; color: var(--ink); }
-/* 이전, 다음은 하단 탭 바로 위에 붙어 있어 선택지가 길어도 내리지 않고 누른다 */
-.wc-nav { position: sticky; bottom: 0; z-index: 2; padding: 10px 0; background: var(--frame); }
-@media (max-width: 760px) { .wc-nav { bottom: calc(64px + env(safe-area-inset-bottom)); } }
+/* 오답 기록 (student/analysis.html 의 오답 분석 안, static/wrong_record.js): 문항 카드마다 이유를 고르면 바로 저장된다 */
+.wr-head { margin: 0 0 12px; }
+.wr-head p { margin: 0 0 4px; }
+.wr-state { display: flex; align-items: baseline; gap: 12px; }
+.wr-state b { font-size: 16px; }
+.wa-item .wr-cue { color: var(--muted); font-size: 13.5px; }
+.wr-opts { display: grid; gap: 6px; margin-top: 10px; }
+.wr-opt { position: relative; display: block; margin: 0; min-height: 0; font-size: 14.5px; font-weight: 400; color: var(--ink); cursor: pointer; }
+.wr-opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.wr-opt span { display: block; min-height: 44px; padding: 10px 14px; border: 1.5px solid transparent; border-radius: 10px; background: var(--raised); line-height: 1.45; }
+.wr-opt span b { display: inline-block; min-width: 4.6em; margin-right: 6px; }
+.wr-opt input:checked + span { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); }
+.wr-opt input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* 묶음 사이를 띄운다: 개념 셋, 읽기와 해석 셋, 계산, 시간 */
+.wr-opt:nth-child(4), .wr-opt:nth-child(7), .wr-opt:nth-child(8) { margin-top: 8px; }
+.wa-item .wr-saved { min-height: 1.4em; margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+.wa-item .wr-saved.is-fail { color: var(--danger); }
+.wr-more { margin-top: 6px; }
+.wr-more summary { font-size: 13px; color: var(--muted); cursor: pointer; }
+/* 맞힌 문항: 맞힌 번호만 있는 판 하나. 위에서 켜 둔 쪽으로 칠해지고, 상태는 색과 글자로 같이 보인다 */
+.wr-board { margin-top: 18px; padding: 16px; border: 1px solid var(--edge); border-radius: 10px; background: var(--sheet); }
+.wr-board h3 { margin: 0 0 12px; font-size: 16px; line-height: 1.45; }
+.wr-brush button { padding: 7px 14px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 13.5px; color: var(--muted); cursor: pointer; }
+.wr-brush button.is-on { background: var(--ink); color: var(--sheet); }
+.wr-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 12px 0 8px; }
+.wr-grid button { display: grid; place-items: center; min-height: 52px; padding: 6px 0; border: 1.5px solid transparent; border-radius: 10px; background: var(--raised); font: inherit; color: var(--ink); font-variant-numeric: tabular-nums; cursor: pointer; }
+.wr-grid button small { min-height: 1.3em; font-size: 11px; }
+.wr-grid button[data-state="unsure"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); }
+.wr-grid button[data-state="guess"] { background: var(--warn-soft); border-color: var(--warn); }
+.wr-end { margin-top: 12px; }
+.wr-end .btn { flex: 1; min-height: 48px; }
+.wr-past { margin-top: 14px; }
 
 /* 방해 금지 버튼 (안드로이드 앱에서만 보인다: app_native.js) */
 .ed-acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }

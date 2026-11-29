@@ -80,12 +80,16 @@ def app_home(me):
     focus = progress.daily(uid, 1)[0]["focus"]
     code = sysdata.code_of_student(sid)
     tasks_left = sum(1 for t in sysdata.tasks(code) if t["submit"] not in ("O", "o", "제출", "완료", "1"))
-    # 체크할 오답: 틀린 문항 중 이유를 아직 고르지 않은 것 (오답 모음의 '남은 회차만'과 같은 기준)
+    # 이번 주 오답: 종류마다 가장 최근 회차에서, 틀린 문항 중 이유를 아직 고르지 않은 것. 지난 회차는 세지 않는다
     done = {(r["mock_id"], r["item_no"]) for r in query("SELECT mock_id, item_no FROM wrong_notes WHERE user_id = ? AND reasons != ''", (uid,))}
-    wrong_open = 0
-    for e in query("""SELECT e.mock_id, e.answers, m.answer_key FROM mock_entries e JOIN mocks m ON m.id = e.mock_id
+    latest = {}
+    for e in query("""SELECT e.mock_id, e.answers, m.answer_key, m.round_no, b.kind FROM mock_entries e
+                      JOIN mocks m ON m.id = e.mock_id JOIN books b ON b.id = m.book_id
                       WHERE e.user_id = ? AND e.mode = 'answers' AND e.score IS NOT NULL AND m.open = 1""", (uid,)):
-        wrong_open += sum(1 for no in analysis.wrong_items(e["answers"], json.loads(e["answer_key"])) if (e["mock_id"], no) not in done)
+        if e["kind"] not in latest or e["round_no"] > latest[e["kind"]]["round_no"]:
+            latest[e["kind"]] = e
+    wrong_open = sum(1 for e in latest.values() for no in analysis.wrong_items(e["answers"], json.loads(e["answer_key"]))
+                     if (e["mock_id"], no) not in done)
     vd = query("SELECT * FROM vocab_days WHERE user_id = ? AND day = ?", (uid, date.today().isoformat()), one=True)
     vocab = 20 if vd and vd["done_at"] else 0
     if vd and not vd["done_at"]:
@@ -106,7 +110,7 @@ def app_home(me):
     notice = query("SELECT * FROM notices WHERE class_id = ? ORDER BY pinned DESC, created_at DESC LIMIT 1", (me["class_id"],), one=True)
     video = next(iter(_visible_videos(me["class_id"])), None)
     return {"dday": dday_info(), "now": now, "next": nxt, "focus": focus, "tasks": tasks_left, "wrong": wrong_open, "vocab": vocab,
-            "badge": {"notice": unread, "task": tasks_left, "chat": answered, "wrong": wrong_open},
+            "badge": {"notice": unread, "task": tasks_left, "chat": answered},
             "exam": exam, "reply": reply, "notice": notice, "video": video, "has_code": bool(code)}
 
 

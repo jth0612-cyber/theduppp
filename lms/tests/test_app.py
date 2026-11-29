@@ -172,6 +172,8 @@ class AppTest(unittest.TestCase):
     def test_nickname_auto_assigned(self):
         from nickname import ANIMALS, MODIFIERS, generate_nickname
         self.assertNotIn("코알라", ANIMALS)
+        self.assertNotIn("부엉이", ANIMALS)
+        self.assertFalse([m for m in MODIFIERS if m.startswith("노")])
         cid = self.setup_class_with_students()
         self.issue_accounts(cid)
         with self.app.app_context():
@@ -182,6 +184,13 @@ class AppTest(unittest.TestCase):
             mod, animal = n.split(" ")
             self.assertIn(mod, MODIFIERS)
             self.assertIn(animal, ANIMALS)
+        # 예전에 배정된, 이제 쓰지 않는 닉네임은 서버가 켜질 때 다시 뽑힌다
+        from nickname import is_banned
+        with self.app.app_context():
+            execute("UPDATE users SET nickname = '노래하는 코알라' WHERE id = (SELECT MIN(id) FROM users WHERE role = 'student')")
+            import db as _db
+            _db.init_db(self.app.config["DATABASE"])
+            self.assertFalse([r["nickname"] for r in query("SELECT nickname FROM users WHERE role = 'student'") if is_banned(r["nickname"])])
         # 1000명 넘게 만들어도 중복 없음
         taken = set()
         for _ in range(3000):

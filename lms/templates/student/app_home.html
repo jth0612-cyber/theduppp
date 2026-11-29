@@ -39,7 +39,7 @@
 <div class="ah-stats">
   <a href="{{ url_for('rooms.rooms') }}"><b>{{ a.focus }}<small>분</small></b><span>오늘 집중</span></a>
   <a href="{{ url_for('link.s_tasks') }}"><b>{{ a.tasks if a.has_code else '–' }}</b><span>남은 과제</span></a>
-  <a href="{{ url_for('study.wrong_notes', view='open') }}"><b>{{ a.wrong }}</b><span>체크할 오답</span></a>
+  <a href="{{ url_for('study.wrong_notes', view='open') }}"><b>{{ a.wrong }}</b><span>이번 주 오답</span></a>
   <a href="{{ url_for('games.hub') }}"><b>{{ a.vocab }}<small>/20</small></b><span>영단어</span></a>
 </div>
 
@@ -48,7 +48,7 @@
   ('link.s_tasks', '과제', 'task', a.badge.task), ('student.materials', '자료실', 'folder', 0),
   ('student.videos', '강의 영상', 'video', 0), ('student.questions', '질답', 'chat', a.badge.chat),
   ('rooms.rooms', '소도시 명상', 'torii', 0), ('games.sci_hub', '통과 Quiz', 'game', 0),
-  ('books.analysis_home', '시험', 'chart', a.badge.wrong),
+  ('books.analysis_home', '시험', 'chart', 0),
   ] %}
 <nav class="ah-apps" aria-label="기능">
   {% for ep, label, ic, n in apps %}
