@@ -94,3 +94,20 @@ form.find select, .card > form > select:only-of-type { max-width: 240px; }
   .row > .field.shrink > .btn.primary:only-child { width: 100%; min-height: 52px; }
   .row > .field.shrink > select { width: 100%; }
 }
+
+/* 통과 Quiz 목록: TOPIC에 딸린 게임은 그 TOPIC 카드 안에, TOPIC 이름의 왼쪽 줄에 맞춰 */
+.qz-tlist li.has-game { background: var(--sheet); border-radius: 14px; box-shadow: var(--lift); gap: 0; }
+.qz-tlist li.has-game > a { background: none; box-shadow: none; border-color: transparent; }
+.qz-games { padding: 0 14px 12px 58px; }
+/* 사진이 두 장 이상이면 PC에서는 두 칸으로 (폰에서는 글씨를 읽어야 하니 한 칸 그대로) */
+@media (min-width: 901px) {
+  .q-photos:has(> a:nth-child(2)) { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .q-photos:has(> a:nth-child(2)) .question-img { width: 100%; max-height: none; }
+}
+/* 홈 아이콘의 빨간 숫자가 아이콘 밖으로 많이 나오지 않게 */
+.ah-badge { top: -3px; right: -3px; min-width: 18px; height: 18px; padding: 0 4px; font-size: 11px; line-height: 18px; }
+/* 문항 지도의 칸: 번호와 숫자가 모서리에 붙지 않게 */
+.im { padding: 8px 9px; }
+.im-no { font-size: 12px; }
+/* 오답 기록의 이유 모아 보기 */
+.card > .reason-bar { padding: 4px 0 0; }

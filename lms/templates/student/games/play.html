@@ -11,8 +11,7 @@
 <div class="card game pl-game" id="play-game" data-game="{{ game }}" data-start="{{ url_for('games.play_start', game=game) }}">
   <div data-role="start" class="g-start">
     {% with gb = game_board('play_' ~ game), gb_unit = '/' ~ stages, gb_how = info.intro %}{% include "student/games/_board.html" %}{% endwith %}
-    <p class="g-meta">{{ stages }}판</p>
-    <button type="button" class="btn primary big" data-role="begin">시작</button>
+    <button type="button" class="btn primary big" data-role="begin">{{ stages }}판 시작</button>
   </div>
   <div class="hidden" data-role="loading"><p class="muted">준비 중…</p></div>
   <div class="hidden" data-role="play">

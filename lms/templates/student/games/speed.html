@@ -11,8 +11,7 @@
 <div class="card game sp-game" id="speed-game" data-start="{{ url_for('games.speed_start', kind=kind) }}" data-kind="{{ kind }}">
   <div data-role="start" class="sp-start g-start">
     {% with gb = game_board(kind), gb_unit = '개', gb_how = intro %}{% include "student/games/_board.html" %}{% endwith %}
-    <p class="g-meta">{{ seconds }}초</p>
-    <button type="button" class="btn primary big" data-role="begin">시작</button>
+    <button type="button" class="btn primary big" data-role="begin">{{ seconds }}초 시작</button>
   </div>
   <div class="hidden" data-role="loading"><p class="muted">준비 중…</p></div>
   <div class="hidden" data-role="play">
