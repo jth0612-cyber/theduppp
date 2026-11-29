@@ -106,12 +106,14 @@
 <nav class="chip-links" aria-label="범위">{% for v, label in (('all', '모든 질문'), ('mine', '내 질문'), ('scrap', '스크랩')) %}<a href="{{ url_for('student.questions', view=v if v != 'all' else None) }}" class="{{ 'is-on' if view == v }}"{% if view == v %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
 
 <section class="card" aria-label="질문 목록">
+  {% if total or q %}
   <form method="get" class="find" role="search">
     {% if view != 'all' %}<input type="hidden" name="view" value="{{ view }}">{% endif %}
     {% if qtype %}<input type="hidden" name="qtype" value="{{ qtype }}">{% endif %}
     <label for="qq" class="sr-only">질문 찾기</label>
     <input type="search" id="qq" name="q" value="{{ q }}" placeholder="질문 {{ total }}개에서 찾기" enterkeyhint="search">
   </form>
+  {% endif %}
   {% if view == 'mine' %}
   <p class="chip-links">{% for st, label in [('', '전체'), ('open', '답변 대기'), ('answered', '답변 완료')] %}<a href="{{ url_for('student.questions', view='mine', status=st or None) }}" class="{{ 'is-on' if (request.args.get('status') or '') == st }}">{{ label }}</a>{% endfor %}</p>
   {% endif %}

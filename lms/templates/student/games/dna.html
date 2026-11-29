@@ -17,9 +17,9 @@
   <div class="game-start" data-role="start">
     {% with gb_unit = '%', gb_how = how %}{% include "student/games/_board.html" %}{% endwith %}
     <p class="g-meta">난이도</p>
-    <div class="row">
+    <div class="g-levels">
       {% for lv, n in levels.items() %}
-      <button type="button" class="btn {{ 'primary' if lv == 1 }}" data-level="{{ lv }}">{{ ['', '쉬움', '보통', '어려움'][lv] }} ({{ n }}개)</button>
+      <button type="button" class="btn" data-level="{{ lv }}">{{ ['', '쉬움', '보통', '어려움'][lv] }} ({{ n }}개)</button>
       {% endfor %}
     </div>
   </div>

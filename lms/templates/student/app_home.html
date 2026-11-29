@@ -39,8 +39,8 @@
 <div class="ah-stats">
   {% if a.timing %}<a href="{{ url_for('study.s_my') }}"><b class="is-timing">측정 중</b><span>오늘 집중</span></a>
   {% else %}<a href="{{ url_for('rooms.rooms') }}"><b>{{ a.focus }}<small>분</small></b><span>오늘 집중</span></a>{% endif %}
-  <a href="{{ url_for('link.s_tasks') }}"><b>{{ a.tasks if a.has_code else '–' }}</b><span>남은 과제</span></a>
-  <a href="{{ url_for('study.wrong_notes', view='open') }}"><b>{{ a.wrong }}</b><span>이번 주 오답</span></a>
+  <a href="{{ url_for('link.s_tasks') }}"><b>{{ a.tasks if a.has_code else '–' }}{% if a.has_code %}<small>개</small>{% endif %}</b><span>남은 과제</span></a>
+  <a href="{{ url_for('study.wrong_notes', view='open') }}"><b>{{ a.wrong }}<small>개</small></b><span>이번 주 오답</span></a>
   <a href="{{ url_for('games.vocab_page') }}"><b>{{ a.vocab }}<small>/20</small></b><span>오늘 영단어</span></a>
 </div>
 

@@ -37,16 +37,14 @@ select { padding-right: 40px; min-width: 96px; text-overflow: ellipsis; }
 table.compact th { font-size: 13px; }
 .sched thead .sched-week { font-weight: 500; }
 .room-buttons .btn.big, .w3-enter-card .btn.big { min-height: 52px; }
-.field.shrink select { min-width: 148px; }
-.row > .field:not(.shrink):has(> select) { min-width: 200px; }
+.field.shrink select { width: auto; min-width: 96px; }
+.row > .field:not(.shrink):has(> select) { min-width: 160px; }
 
 /* 성적표 카드: 왼쪽 이름 칸을 넓혀 '대구 토요일 A반 평균'이 꺾이지 않게 (값의 왼쪽 줄이 한 줄로 선다) */
 .report-lines div { grid-template-columns: 132px minmax(0, 1fr); }
-/* 나란한 두 카드는 저마다의 높이로 (짧은 카드가 옆 카드만큼 늘어나 아래가 비지 않게) */
-.grid-2 { align-items: start; }
 /* 여러 줄 입력 칸이 낀 줄: 칸 이름의 윗줄을 맞추고 버튼은 아래 끝에 */
 .row:has(> .field > textarea) { align-items: flex-start; }
-.row:has(> .field > textarea) > .field.shrink:has(> .btn:only-child) { align-self: flex-end; }
+.row:has(> .field > textarea) > .field.shrink:has(> .btn:only-child) { margin-top: 25px; }      /* 칸 이름 한 줄의 높이만큼 내려 입력 칸의 윗줄과 맞춘다 */
 /* 로그인, 가입, 내 계정 카드: 제목과 첫 칸 이름 사이가 붙어 있었다 */
 .auth-wrap .card h1 { margin-bottom: 16px; }
 .auth-wrap .card h2 { margin-bottom: 14px; }
@@ -79,4 +77,20 @@ form.find select, .card > form > select:only-of-type { max-width: 240px; }
 /* 수업 회차의 요약 세 칸: 폰에서도 한 줄에 */
 @media (max-width: 560px) { .sched-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .sched-stat { padding: 10px; } .sched-stat b { font-size: 17px; } }
 /* 폰에서는 거르는 드롭다운과 파일 고르는 칸이 본문 너비를 다 쓴다 */
-@media (max-width: 900px) { form.find select, .card > form > select:only-of-type { max-width: none; } input[type=file] { width: 100%; } }
+@media (max-width: 900px) { form.find select, .card > form > select:only-of-type { max-width: none; } input[type=file]:not(.drop-input) { width: 100%; } }
+
+/* 난이도 세 버튼은 같은 너비로 (첫 버튼만 크고 파랗던 것) */
+.g-levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.g-levels .btn { min-height: 48px; padding: 0 6px; }
+/* 표 안의 칸은 윗줄을 맞춘다 (첨삭 표에서 유형 칸만 높아져 옆 칸과 어긋났다) */
+.mark-table td { vertical-align: top; }
+.mark-table td.num, .mark-table td.small { padding-top: 14px; }
+/* 달력 표가 카드 밖으로 넘치지 않게 */
+.table-wrap:has(> .sched-cal) { overflow-x: auto; }
+.sched-cal th, .sched-cal td { min-width: 96px; }
+/* 폰: 한 줄 폼에 혼자 있는 주요 버튼과 드롭다운은 본문 너비를 다 쓴다 */
+@media (max-width: 560px) {
+  .row > .field.shrink:has(> .btn.primary:only-child), .row > .field.shrink:has(> select) { flex: 1 1 100%; }
+  .row > .field.shrink > .btn.primary:only-child { width: 100%; min-height: 52px; }
+  .row > .field.shrink > select { width: 100%; }
+}
