@@ -46,38 +46,43 @@
 </div>
 
 <section class="panel" id="items" aria-labelledby="h-items">
-  <div class="sec-head"><h2 id="h-items">문항 지도{% call help('문항 지도') %}<p>칸 숫자는 그 회차를 본 전체 학생의 오답률이고, 진할수록 많이 틀린 문항이에요.</p><p>빨간 점은 오답률 상위 세 문항, 빨간 밑줄은 내가 틀린 문항이에요.</p><p>칸을 누르면 선지별 응답 비율이 보여요.</p>{% endcall %}</h2><span>답안 제출 {{ stats.n_answers }}명</span></div>
+  <div class="sec-head"><h2 id="h-items">문항 지도{% call help('문항 지도') %}<p>칸 숫자는 그 회차를 본 전체 학생의 정답률이고, 진할수록 많이 틀린 문항이에요.</p><p>빨간 점은 정답률 하위 세 문항, 빨간 테두리는 내가 틀린 문항이에요.</p><p>칸을 누르면 선지별 응답 비율이 보여요.</p>{% endcall %}</h2><span>답안 제출 {{ stats.n_answers }}명</span></div>
   {% if stats['items'] %}
+  {# 넓은 화면: 왼쪽에 문항 지도(다섯 칸씩), 오른쪽에 선지별 응답. 좁은 화면: 위아래 #}
+  <div class="im-wrap">
+  <div class="im-main">
   <ol class="item-map">
     {% for it in stats['items'] %}
       {% set lv = 0 if it.wrong_pct < 10 else (1 if it.wrong_pct < 25 else (2 if it.wrong_pct < 40 else (3 if it.wrong_pct < 55 else 4))) %}
       <li><a class="im heat-{{ lv }}{{ ' is-sel' if selected and selected.no == it.no }}{{ ' is-mine' if it.no in my_wrong }}"
              href="{{ request.path }}?{% if mock_param %}mock={{ mock_param }}&amp;{% endif %}q={{ it.no }}#items"
-             aria-label="{{ it.no }}번, 오답률 {{ it.wrong_pct }}%{{ ', 오답률 상위' if it.top }}{{ ', 내가 틀린 문항' if it.no in my_wrong }}">
+             aria-label="{{ it.no }}번, 정답률 {{ 100 - it.wrong_pct }}%{{ ', 정답률 하위' if it.top }}{{ ', 내가 틀린 문항' if it.no in my_wrong }}">
         <span class="im-no">{{ it.no }}</span>{% if it.top %}<span class="im-top" aria-hidden="true"></span>{% endif %}
-        <span class="im-pct">{{ it.wrong_pct }}<small>%</small></span>
+        <span class="im-pct">{{ 100 - it.wrong_pct }}<small>%</small></span>
       </a></li>
     {% endfor %}
   </ol>
-  <p class="im-key"><span><i class="im-top"></i>오답률 상위 3문항</span>{% if my_wrong %}<span><i class="im-mine"></i>내가 틀린 문항</span>{% endif %}</p>
-  
+  <p class="im-key"><span><i class="im-top"></i>정답률 하위 3문항</span>{% if my_wrong %}<span><i class="im-mine"></i>내가 틀린 문항</span>{% endif %}</p>
+  </div>
 
   {% if selected %}
   <div class="choice-panel">
     {% set mine = (marks[selected.no - 1] if marks is defined and marks and marks|length >= selected.no else '') %}
-    <h3>{{ selected.no }}번 선지별 응답 <span>오답률 {{ selected.wrong_pct }}%{% if key is defined %}<span class="sep" aria-hidden="true"></span>정답 {{ key[selected.no - 1] }}번{% endif %}{% if mine and mine != '0' %}<span class="sep" aria-hidden="true"></span>내 답 {{ mine }}번{% endif %}</span></h3>
+    <h3>{{ selected.no }}번 선지별 응답 <span>정답률 {{ 100 - selected.wrong_pct }}%{% if key is defined %}<span class="sep" aria-hidden="true"></span>정답 {{ key[selected.no - 1] }}번{% endif %}{% if mine and mine != '0' %}<span class="sep" aria-hidden="true"></span>내 답 {{ mine }}번{% endif %}</span></h3>
     <svg class="hbars" viewBox="0 0 400 130" role="img" aria-label="{{ selected.no }}번 선지별 응답 비율">
       {% for p in selected.choices %}
         {% set y = loop.index0 * 26 %}
         <text class="lab" x="20" y="{{ y + 17 }}" text-anchor="middle">{{ '①②③④⑤'[loop.index0] }}</text>
-        <line class="axis" x1="40" x2="40" y1="{{ y }}" y2="{{ y + 26 }}"></line>
         <rect class="hb{{ ' hb-key' if key is defined and key[selected.no - 1] == loop.index }}" x="40" y="{{ y + 7 }}" width="{{ (p * 3)|round(1) }}" height="12"></rect>
         <text class="pv" x="{{ 48 + p * 3 }}" y="{{ y + 17 }}">{{ p }}%{% if mine == loop.index|string %} (내 답){% endif %}</text>
       {% endfor %}
+      {# 축은 막대보다 나중에 그려 막대 위에 온다 #}
+      <line class="axis" x1="40" x2="40" y1="0" y2="{{ selected.choices|length * 26 }}"></line>
     </svg>
   </div>
   {% endif %}
+  </div>
   {% else %}
-  <p class="muted">전 문항에 답한 답안이 있어야 문항별 오답률이 나와요.</p>
+  <p class="muted">전 문항에 답한 답안이 있어야 문항별 정답률이 나와요.</p>
   {% endif %}
 </section>

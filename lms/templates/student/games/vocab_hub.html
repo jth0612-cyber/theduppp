@@ -17,7 +17,7 @@
   <a class="qz-review{{ ' is-empty' if not v.review }}" href="{{ url_for('games.vocab_review') if v.review else url_for('games.vocab_page') }}">
     <span class="qz-k">복습</span>
     <b>{{ v.review }}<small>단어</small></b>
-    <span class="qz-s">{% if v.review %}틀린 단어{% else %}오늘의 20단어로{% endif %}</span>
+    <span class="qz-s">{% if v.review %}틀린 단어{% else %}복습할 단어가 없어요{% endif %}</span>
   </a>
 </div>
 

@@ -20,7 +20,7 @@
   <h2>휴강{% call help('휴강') %}<p>시작 3주 전부터 학생 시간표 위에 표시 / 휴강 주에는 요일 칸에 '휴강'</p>{% endcall %}</h2>
   <form method="post" class="row">{{ csrf() }}<input type="hidden" name="action" value="break_add">
     <div class="field"><label for="b-class">반</label><select id="b-class" name="class_id"><option value="">모든 반</option>{% for c in classes %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></div>
-    <div class="field"><label for="b-starts">시작</label><input type="date" id="b-starts" name="starts" min="{{ today }}" required></div>
+    <div class="field"><label for="b-starts">시작</label><input type="date" id="b-starts" name="starts" min="{{ today }}" required data-min-for="b-ends"></div>
     <div class="field"><label for="b-ends">끝</label><input type="date" id="b-ends" name="ends" min="{{ today }}" required></div>
     <div class="field"><label for="b-note">사유 (선택)</label><input type="text" id="b-note" name="note" maxlength="40" placeholder="예: 중간고사"></div>
     <div class="field shrink"><button class="btn primary">넣기</button></div></form>

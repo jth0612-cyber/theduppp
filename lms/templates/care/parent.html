@@ -31,7 +31,7 @@
     {% if e.whys %}
     <details class="pr-fold"><summary>틀린 문항 {{ e.whys|length }}개 보기</summary>
     <ul class="pr-items">{% for a in e.whys %}<li>
-      <p class="pr-item-head"><b class="pr-no">{{ a.no }}번</b>{% if a.unit %}<span>{{ a.unit }}</span>{% endif %}{% if a.rate is not none %}<small class="muted">전체 오답률 {{ a.rate|round|int }}%</small>{% endif %}</p>
+      <p class="pr-item-head"><b class="pr-no">{{ a.no }}번</b>{% if a.unit %}<span>{{ a.unit }}</span>{% endif %}{% if a.rate is not none %}<small class="muted">전체 정답률 {{ (100 - a.rate)|round|int }}%</small>{% endif %}</p>
       {% if a.mine or a.key %}<p class="small muted">{% if a.mine %}학생 답 {{ a.mine if a.mine != "0" else "무응답" }}<span class="sep" aria-hidden="true"></span>{% endif %}정답 <u class="ans-key">{{ a.key }}</u></p>{% endif %}
       <dl class="pr-reasons">
         {% if a.picked %}<div><dt>학생이 선택한 오답 사유</dt><dd>{% for x in a.picked %}<span class="pr-chip">{{ x }}</span>{% endfor %}</dd></div>{% endif %}

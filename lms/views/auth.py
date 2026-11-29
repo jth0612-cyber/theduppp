@@ -66,8 +66,7 @@ def login():
             pending = query("SELECT password_hash FROM signup_requests WHERE student_no = ?", (username,), one=True)
             if pending and verify_password(pending["password_hash"], password):
                 error = "가입 승인 대기 중이에요. 선생님이 승인하면 로그인할 수 있어요."
-            flash(error, "error")
-            return render_template("login.html", username=username)
+            return render_template("login.html", username=username, error=error)
         login_user(user)
         _ip_attempts[("login", request.remote_addr or "")].pop()   # 성공한 로그인은 세지 않는다 (학원 와이파이는 IP 하나를 같이 쓴다)
         g.user = query("SELECT * FROM users WHERE id = ?", (user["id"],), one=True)

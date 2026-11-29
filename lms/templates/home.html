@@ -23,13 +23,13 @@
     <input type="text" id="door-id" name="username" placeholder="아이디" required autocomplete="username">
     <label class="sr-only" for="door-pw">비밀번호</label>
     <input type="password" id="door-pw" name="password" placeholder="비밀번호" required autocomplete="current-password">
-    <button class="btn primary" type="submit">입장</button>
+    <button class="btn primary" type="submit">로그인</button>
   </form>
   <p class="door-links">
-    <a class="text-link" href="{{ url_for('auth.signup') }}">학생코드로 가입</a>
+    <a class="text-link" href="{{ url_for('auth.signup') }}">회원가입</a>
     {% set oc = site_contact().openchat %}
     {% if oc %}<a class="text-link" href="{{ oc }}" target="_blank" rel="noopener noreferrer">비밀번호 분실</a>{% endif %}
-    {% if google_enabled() %}<a class="text-link" href="{{ url_for('google.start', mode='login') }}">Google 계정으로 입장</a>{% endif %}
+    {% if google_enabled() %}<a class="text-link" href="{{ url_for('google.start', mode='login') }}">Google 계정으로 로그인</a>{% endif %}
   </p>
 </section>
 

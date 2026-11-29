@@ -8,11 +8,12 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="field">
       <label for="username">아이디</label>
-      <input type="text" id="username" name="username" value="{{ username or '' }}" required autofocus autocomplete="username">
+      <input type="text" id="username" name="username" value="{{ username or '' }}" required {{ '' if error else 'autofocus' }} autocomplete="username">
     </div>
     <div class="field">
       <label for="password">비밀번호</label>
-      <input type="password" id="password" name="password" required autocomplete="current-password">
+      <input type="password" id="password" name="password" required autocomplete="current-password"{{ ' autofocus' if error }}>
+      {% if error %}<p class="field-err" role="alert">{{ error }}</p>{% endif %}
     </div>
     <button class="btn primary" type="submit">로그인</button>
   </form>

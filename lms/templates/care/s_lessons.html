@@ -15,7 +15,7 @@
 </ol>
 {% if others %}
 <section class="card" aria-labelledby="h-past">
-  <div class="sec-head"><h2 id="h-past">지난 수업</h2><span>{{ others|length }}개</span></div>
+  <div class="sec-head"><h2 id="h-past">다른 수업</h2><span>{{ others|length }}개</span></div>
   <ul class="list-rows">
     {% for l in others %}
     <li><a href="{{ url_for('care.s_lessons', l=l.id) }}"><span class="lr-main"><b class="lr-title">{{ l.title }}</b><span class="lr-sub">{{ l.day|d }}{% if l.files %}<span class="sep" aria-hidden="true"></span>노트 {{ l.files|length }}장{% endif %}{% if l.videos %}<span class="sep" aria-hidden="true"></span>강의 영상{% endif %}</span></span></a></li>

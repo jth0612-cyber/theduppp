@@ -164,7 +164,7 @@
 <div class="card">
   <div class="page-head">
     <div><h3>{% if n.pinned %}<span class="badge">고정</span> {% endif %}{{ tag_badge(n.tag) }} {{ n.title }}</h3>
-      <span class="small muted">{% if n.textbook %}{{ n.textbook }}<span class="sep" aria-hidden="true"></span>{% endif %}{{ n.created_at|dt }}<span class="sep" aria-hidden="true"></span><b>{{ n.readers }}/{{ n.members }}명 읽음</b><span class="sep" aria-hidden="true"></span>좋아요 {{ n.likes }}{% if n.renotified_at %}<span class="sep" aria-hidden="true"></span>안 읽은 학생에게 다시 알림 보냄 ({{ n.renotified_at|dt }}){% endif %}</span></div>
+      <span class="small muted">{% if n.textbook %}{{ n.textbook }}<span class="sep" aria-hidden="true"></span>{% endif %}{{ n.created_at|dt }}<span class="sep" aria-hidden="true"></span><b>{{ n.readers }}/{{ n.members }}명 읽음</b><span class="sep" aria-hidden="true"></span>확인 {{ n.likes }}명{% if n.renotified_at %}<span class="sep" aria-hidden="true"></span>안 읽은 학생에게 다시 알림 보냄 ({{ n.renotified_at|dt }}){% endif %}</span></div>
     <div class="row">
       <form method="post" action="{{ url_for('teacher.notice_pin', nid=n.id) }}">{{ csrf() }}<button class="btn small">{{ '고정 해제' if n.pinned else '맨 위 고정' }}</button></form>
       <form method="post" action="{{ url_for('teacher.notice_delete', nid=n.id) }}" data-confirm="이 공지를 삭제할까요?">
@@ -254,7 +254,7 @@
 {% elif tab == 'times' %}
 <section class="card">
   <h2>수업 시간</h2>
-  <p class="small muted">{% if group %}진도 그룹 <a href="{{ url_for('schedule.group', gid=group.id) }}">{{ group.name }}</a><span class="sep" aria-hidden="true"></span>주차마다 이 시간마다 수업 칸이 생겨요.{% else %}진도 그룹이 없어요. <a href="{{ url_for('schedule.groups') }}">수업 일정</a>에서 그룹에 넣으면 주차별 수업 칸이 생겨요.{% endif %}</p>
+  <p class="small muted">{% if group %}진도 그룹 <a href="{{ url_for('schedule.group', gid=group.id) }}">{{ group.name }}</a><span class="sep" aria-hidden="true"></span>매주 이 시간에 수업 칸이 생겨요.{% else %}진도 그룹이 없어요. <a href="{{ url_for('schedule.groups') }}">수업 일정</a>에서 그룹에 넣으면 주차별 수업 칸이 생겨요.{% endif %}</p>
   <form method="post" action="{{ url_for('schedule.slots', cid=cls.id) }}" class="row">{{ csrf() }}
     <div class="field shrink"><label for="sl-wd">요일</label><select id="sl-wd" name="weekday">{% for i in [5, 6, 0, 1, 2, 3, 4] %}<option value="{{ i }}">{{ weekdays[i] }}</option>{% endfor %}</select></div>
     <div class="field shrink"><label for="sl-p">교시</label><input type="text" id="sl-p" name="period" maxlength="10" placeholder="2교시" size="6"></div>

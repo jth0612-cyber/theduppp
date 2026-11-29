@@ -57,6 +57,11 @@ document.querySelectorAll("input[type=checkbox][data-confirm-off]").forEach(func
     askSheet(c.getAttribute("data-confirm-off"), function () { f._off_ok = true; f.requestSubmit ? f.requestSubmit() : f.submit(); }, true, c.getAttribute("data-confirm-label") || "");
   }, true);
 });
+// 날짜 두 칸(시작, 끝): 끝은 시작보다 이를 수 없다
+document.querySelectorAll("input[data-min-for]").forEach(function (a) {
+  var b = document.getElementById(a.getAttribute("data-min-for")); if (!b) return;
+  a.addEventListener("change", function () { if (!a.value) return; b.min = a.value; if (!b.value || b.value < a.value) b.value = a.value; });
+});
 // 점수 입력표: Enter 로 다음 칸 이동
 document.addEventListener("keydown", function (e) {
   if (e.key !== "Enter" || !e.target.classList.contains("score")) return;

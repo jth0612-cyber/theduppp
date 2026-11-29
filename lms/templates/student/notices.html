@@ -9,11 +9,13 @@
   <a href="{{ url_for('student.notices', tag=t, q=q or None) }}" class="{{ 'active' if tag == t }}">{{ '정오표' if t == '정오' else t }}</a>
   {% endfor %}
 </nav>
+{% if notices or q %}
 <form method="get" class="find find-wide" role="search">
   {% if tag %}<input type="hidden" name="tag" value="{{ tag }}">{% endif %}
   <label for="nq" class="sr-only">공지에서 찾기</label>
   <input type="search" id="nq" name="q" value="{{ q }}" placeholder="{{ notices|length }}건에서 찾기" enterkeyhint="search">
 </form>
+{% endif %}
 {% if tag == '정오' %}
   {% for book, items in notices|groupby('textbook') %}
   <section class="panel">
@@ -33,6 +35,6 @@
     </ul>
   </section>
 {% else %}
-  <section class="quiet-box"><p>{{ '찾는 공지가 없어요.' if q else '공지가 아직 없어요.' }}</p></section>
+  <section class="quiet-box"><p>{{ '찾는 공지가 없어요.' if q else (tag ~ ' 공지가 아직 없어요.' if tag else '공지가 아직 없어요.') }}</p>{% if tag or q %}<a class="btn" href="{{ url_for('student.notices') }}">전체 공지 보기</a>{% endif %}</section>
 {% endif %}
 {% endblock %}

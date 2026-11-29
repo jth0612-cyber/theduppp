@@ -39,3 +39,30 @@ table.compact th { font-size: 13px; }
 .room-buttons .btn.big, .w3-enter-card .btn.big { min-height: 52px; }
 .field.shrink select { min-width: 148px; }
 .row > .field:not(.shrink):has(> select) { min-width: 200px; }
+
+/* 성적표 카드: 왼쪽 이름 칸을 넓혀 '대구 토요일 A반 평균'이 꺾이지 않게 (값의 왼쪽 줄이 한 줄로 선다) */
+.report-lines div { grid-template-columns: 132px minmax(0, 1fr); }
+/* 나란한 두 카드는 저마다의 높이로 (짧은 카드가 옆 카드만큼 늘어나 아래가 비지 않게) */
+.grid-2 { align-items: start; }
+/* 여러 줄 입력 칸이 낀 줄: 칸 이름의 윗줄을 맞추고 버튼은 아래 끝에 */
+.row:has(> .field > textarea) { align-items: flex-start; }
+.row:has(> .field > textarea) > .field.shrink:has(> .btn:only-child) { align-self: flex-end; }
+/* 로그인, 가입, 내 계정 카드: 제목과 첫 칸 이름 사이가 붙어 있었다 */
+.auth-wrap .card h1 { margin-bottom: 16px; }
+.auth-wrap .card h2 { margin-bottom: 14px; }
+
+/* 문항 지도와 선지별 응답: 넓은 화면에서는 왼쪽에 지도(다섯 칸씩), 오른쪽에 그래프. 좁은 화면에서는 위아래 */
+.item-map { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (min-width: 901px) {
+  .im-wrap { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: 32px; align-items: start; }
+  .im-wrap .choice-panel { margin-top: 0; padding-top: 0; border-top: 0; }
+}
+.im { aspect-ratio: 1; }
+.im.is-mine { border: 2px solid var(--danger); }
+
+/* 목록 위의 거르는 드롭다운이 표 너비만큼 늘어나지 않게 */
+form.find select, .card > form > select:only-of-type { max-width: 240px; }
+/* 파일 고르는 칸(기본 모양)과 옆 버튼의 높이 */
+.row > input[type=file] { min-height: 48px; display: flex; align-items: center; }
+/* 자료 올리기 줄: 점선 상자가 낀 줄은 아래 끝을 맞춘다 */
+.row > .field > .drop { margin-bottom: 0; }

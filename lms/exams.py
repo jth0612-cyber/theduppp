@@ -3,7 +3,7 @@
 조교 시스템 인계 문서(성적 엑셀 기반 학습 유형 분석과 학부모 문자 생성)의 규칙을 그대로 옮겼다.
 - 숫자·통계 문장·학습 유형 판정은 전부 코드가 쓴다.
 - 문항별 분석 문장은 문항정보(보기함정·선지분석)로 만든다. 고른 답으로 원인을 짚을 수 있는 문항만 쓴다.
-- 학부모 문자는 학생이 속한 반의 통계만 쓴다. 반 응시 인원이 10명 미만이면 오답률·선택 비율 문장을 뺀다."""
+- 학부모 문자는 학생이 속한 반의 통계만 쓴다. 반 응시 인원이 10명 미만이면 정답률·선택 비율 문장을 뺀다."""
 import json
 import re
 from datetime import date, datetime
@@ -568,9 +568,9 @@ def _block(a, rep):
     head = f"{a['no']}번 오답 분석"
     bits = []
     if enough:
-        bits.append(f"반 오답률 {pct1(a['rate'])}%")
+        bits.append(f"반 정답률 {pct1(100 - a['rate'])}%")
     elif rep["all_enough"]:
-        bits.append(f"전체 오답률 {pct1(a['rate_all'])}%")
+        bits.append(f"전체 정답률 {pct1(100 - a['rate_all'])}%")
     if a["mine"]:
         bits.append(f"학생 답 {a['mine']} / 정답 {a['key']}")
     else:
@@ -615,9 +615,9 @@ def compose_sms(rep, name, overall="", extra=None, detail=None):
             easy = [a for a in rest if a["rate"] < SET["hard"]]
             hard = [a for a in rest if a["rate"] >= SET["hard"]]
             if easy:
-                paras.append(f"{_nums(easy)}번 · 반 오답률 {', '.join(pct1(a['rate']) + '%' for a in easy)}로 반 학생 대부분이 맞힌 문항이라 함께 복습이 필요합니다.")
+                paras.append(f"{_nums(easy)}번 · 반 정답률 {', '.join(pct1(100 - a['rate']) + '%' for a in easy)}로 반 학생 대부분이 맞힌 문항이라 함께 복습이 필요합니다.")
             if hard:
-                paras.append(f"{_nums(hard)}번 · 반 오답률 {', '.join(pct1(a['rate']) + '%' for a in hard)}로 반 전체가 어려워한 고난도 문항입니다.")
+                paras.append(f"{_nums(hard)}번 · 반 정답률 {', '.join(pct1(100 - a['rate']) + '%' for a in hard)}로 반 전체가 어려워한 고난도 문항입니다.")
         else:
             paras.append(f"{_nums(rest)}번도 함께 복습할 문항입니다.")
     if overall:
