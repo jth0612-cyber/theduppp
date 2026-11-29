@@ -24,5 +24,13 @@
   <p>와이파이나 데이터를 확인한 뒤 다시 눌러 주세요.</p>
   <button type="button" onclick="location.href='https://thedulab.com/'">다시 시도</button>
 </main>
+<script>
+// 서버에 다시 닿으면 알아서 돌아간다 (잠깐 끊겼을 때 버튼을 누를 필요가 없게)
+var HOME = 'https://thedulab.com/';
+// 그림 한 장이 제대로 받아질 때만 돌아간다 (서버가 오류로 답하는 동안에는 이 화면에 머문다)
+function back() { var i = new Image(); i.onload = function () { location.href = HOME; }; i.src = HOME + 'static/icons/icon-192.png?t=' + Date.now(); }
+setInterval(back, 3000);
+window.addEventListener('online', back);
+</script>
 </body>
 </html>
