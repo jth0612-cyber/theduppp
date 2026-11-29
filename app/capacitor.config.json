@@ -1,10 +1,10 @@
 {
-  "appId": "me.synology.jth4377.lab",
+  "appId": "com.thedulab.app",
   "appName": "통합과학 lab",
   "webDir": "www",
   "server": {
-    "url": "https://lab.jth4377.synology.me",
-    "allowNavigation": ["lab.jth4377.synology.me"],
+    "url": "https://thedulab.com",
+    "allowNavigation": ["thedulab.com"],
     "errorPath": "offline.html"
   },
   "appendUserAgent": "THeduApp/1.0",

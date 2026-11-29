@@ -2,7 +2,7 @@
   "name": "thedu-lab-app",
   "version": "1.0.0",
   "private": true,
-  "description": "정태혁 통합과학 lab 앱: 실제 사이트(https://lab.jth4377.synology.me)를 감싼 Capacitor 앱",
+  "description": "정태혁 통합과학 lab 앱: 실제 사이트(https://thedulab.com)를 감싼 Capacitor 앱",
   "scripts": {
     "sync": "cap sync",
     "android": "cap sync android && cd android && gradlew.bat assembleDebug"

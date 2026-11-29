@@ -1,8 +1,8 @@
 # 통합과학 lab 앱 (안드로이드·아이폰)
 
-실제 사이트 `https://lab.jth4377.synology.me` 를 그대로 띄우는 Capacitor 8 앱입니다. 화면·데이터는 사이트와 하나라, 사이트를 업데이트하면 앱도 바로 바뀝니다(스토어 재심사 없음). 앱을 다시 올려야 하는 때는 아이콘·이름·네이티브 기능을 바꿀 때뿐입니다.
+실제 사이트 `https://thedulab.com` 를 그대로 띄우는 Capacitor 8 앱입니다. 화면·데이터는 사이트와 하나라, 사이트를 업데이트하면 앱도 바로 바뀝니다(스토어 재심사 없음). 앱을 다시 올려야 하는 때는 아이콘·이름·네이티브 기능을 바꿀 때뿐입니다.
 
-- 앱 ID: `me.synology.jth4377.lab` / 이름: 통합과학 lab
+- 앱 ID: `com.thedulab.app` / 이름: 통합과학 lab
 - 설정: `capacitor.config.json` (사이트 주소, 연결이 끊겼을 때 보여 줄 `www/offline.html`, 사용자 에이전트 `THeduApp/1.0`)
 - 사이트는 사용자 에이전트로 앱을 알아보고(`lms/static/inapp.js` → `html.in-app`), 앱 안에서는 웹 푸시 버튼을 감춥니다.
 - 아이콘·시작 화면 원본: `assets/` (다시 만들기: `npx capacitor-assets generate --android --ios`)
@@ -28,7 +28,7 @@ cd android; .\gradlew.bat bundleRelease      # 플레이 스토어용: android\a
 
 ## 3. 아이폰 올리기 (애플 개발자 매년 99달러, 맥 없이 Codemagic 으로 빌드)
 
-1. Apple Developer Program 가입 → App Store Connect 에서 앱 만들기(번들 ID `me.synology.jth4377.lab`).
+1. Apple Developer Program 가입 → App Store Connect 에서 앱 만들기(번들 ID `com.thedulab.app`).
 2. App Store Connect → 사용자 및 액세스 → 통합 → **App Store Connect API 키** 만들기(역할: App Manager). 키 파일(.p8)·Issuer ID·Key ID 를 받습니다.
 3. Codemagic(codemagic.io) 가입 → 이 GitHub 저장소 추가 → Team settings → Integrations → App Store Connect 에 2번 키를 넣고 이름을 `THEDU_ASC` 로 저장.
 4. 앱의 Apple ID(숫자, App Store Connect 앱 정보)를 Codemagic 환경 변수 `APP_STORE_APPLE_ID` 로 넣습니다.
@@ -40,8 +40,8 @@ cd android; .\gradlew.bat bundleRelease      # 플레이 스토어용: android\a
 코드는 다 들어가 있습니다. 아래 파일 세 개만 넣으면 켜집니다. 파일이 없으면 앱·사이트는 알림 없이 그대로 동작합니다.
 
 1. console.firebase.google.com 에서 프로젝트 만들기(애널리틱스는 꺼도 됨).
-2. **안드로이드 앱 추가**: 패키지 이름 `me.synology.jth4377.lab` → `google-services.json` 을 받아 `app/android/app/` 에 넣고 다시 빌드.
-3. **iOS 앱 추가**: 번들 ID `me.synology.jth4377.lab` → `GoogleService-Info.plist` 를 받습니다.
+2. **안드로이드 앱 추가**: 패키지 이름 `com.thedulab.app` → `google-services.json` 을 받아 `app/android/app/` 에 넣고 다시 빌드.
+3. **iOS 앱 추가**: 번들 ID `com.thedulab.app` → `GoogleService-Info.plist` 를 받습니다.
    - Apple Developer → Keys 에서 **APNs 키(.p8)** 를 만들어 Firebase 프로젝트 설정 → 클라우드 메시징 → Apple 앱 구성에 올립니다.
    - Apple Developer → Identifiers → 이 앱 ID 에 **Push Notifications** 를 켭니다.
    - plist 를 base64 로 바꿔(`[Convert]::ToBase64String([IO.File]::ReadAllBytes("GoogleService-Info.plist"))`) Codemagic 환경 변수 `GOOGLE_SERVICE_INFO_PLIST` 로 넣습니다. 없으면 Codemagic 이 알림 없이 빌드합니다.

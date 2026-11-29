@@ -14,7 +14,7 @@ workflows:
     environment:
       ios_signing:
         distribution_type: app_store
-        bundle_identifier: me.synology.jth4377.lab
+        bundle_identifier: com.thedulab.app
       node: 22
       xcode: latest
     scripts:

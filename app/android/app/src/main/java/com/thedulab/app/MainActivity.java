@@ -1,4 +1,4 @@
-package me.synology.jth4377.lab;
+package com.thedulab.app;
 
 import android.os.Bundle;
 
