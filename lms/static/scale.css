@@ -66,3 +66,17 @@ form.find select, .card > form > select:only-of-type { max-width: 240px; }
 .row > input[type=file] { min-height: 48px; display: flex; align-items: center; }
 /* 자료 올리기 줄: 점선 상자가 낀 줄은 아래 끝을 맞춘다 */
 .row > .field > .drop { margin-bottom: 0; }
+/* 카드 제목 바로 아래에 칸 이름이 붙어 있던 곳(새 반 만들기, 조교 추가, 비밀번호 바꾸기) */
+.card > h2:not(:last-child), .card > form > h2:not(:last-child) { margin-bottom: 14px; }
+/* 폰에서 "내 소개" 줄: 이름은 윗줄에, 입력 칸과 저장은 아랫줄에 */
+@media (max-width: 560px) { .intro-form { flex-wrap: wrap; } .intro-form label { flex: 0 0 100%; } }
+
+/* 출결의 색은 어느 화면에서나 같다: 지각과 조퇴는 노랑, 결석은 빨강 (학생의 출결 화면도 출석 체크 화면과 같게) */
+.att-tag.att-2, .att-tag.att-3 { background: #fdf3d0; color: #7a5a00; }
+.att-sum .att-2 b, .att-sum .att-3 b { color: #a87a00; }
+/* 출석 체크(PC): 이름과 다섯 칸이 화면 양끝으로 벌어지지 않게 이름 칸을 고정하고 바로 옆에 둔다 */
+@media (min-width: 561px) { .att-rows li { justify-content: flex-start; } .att-rows .ar-name { flex: 0 0 240px; } }
+/* 수업 회차의 요약 세 칸: 폰에서도 한 줄에 */
+@media (max-width: 560px) { .sched-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .sched-stat { padding: 10px; } .sched-stat b { font-size: 17px; } }
+/* 폰에서는 거르는 드롭다운과 파일 고르는 칸이 본문 너비를 다 쓴다 */
+@media (max-width: 900px) { form.find select, .card > form > select:only-of-type { max-width: none; } input[type=file] { width: 100%; } }

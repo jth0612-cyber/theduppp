@@ -12,7 +12,7 @@
   {% for r in todo %}
     <li><a href="{{ url_for('books.analysis_home', mock=r.mock_id) }}#paper">
       <span class="lr-main"><b class="lr-title">{{ r.book }} {{ r.round_no }}회</b></span>
-      <span class="lr-end"><span class="badge open">시험지 내기</span></span>
+      <span class="lr-end"><span class="btn small">시험지 내기</span></span>
     </a></li>
   {% endfor %}
   </ul>

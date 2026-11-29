@@ -118,7 +118,7 @@
   <div class="table-wrap"><table class="cmp tl-4" data-rc-title="0">
     <thead><tr><th>반</th><th class="num">응시</th><th class="num">평균</th><th>많이 틀린 문항</th></tr></thead>
     <tbody>{% for c, st in cs.cls|dictsort %}<tr><td class="nowrap">{{ c }}</td><td class="num nowrap">{{ st.n }}명</td><td class="num nowrap">{{ fmt(st.avg) }}</td>
-      <td class="small">{% if st.n >= min_n %}{% set hi = [] %}{% for w in st.wrong %}{% if w >= 30 %}{% set _ = hi.append((w, loop.index)) %}{% endif %}{% endfor %}{% for w, i in (hi|sort(reverse=true))[:5] %}{{ i }}번({{ pct1(100 - w) }}%) {% else %}<span class="muted">없음</span>{% endfor %}{% else %}<span class="muted">{{ min_n }}명 미만이라 문자에 정답률을 쓰지 않음</span>{% endif %}</td></tr>{% endfor %}</tbody>
+      <td class="small">{% if st.n >= min_n %}{% set hi = [] %}{% for w in st.wrong %}{% if w >= 30 %}{% set _ = hi.append((w, loop.index)) %}{% endif %}{% endfor %}{% for w, i in (hi|sort(reverse=true))[:5] %}<span class="nowrap">{{ i }}번({{ pct1(100 - w) }}%)</span> {% else %}<span class="muted">없음</span>{% endfor %}{% else %}<span class="muted">{{ min_n }}명 미만이라 문자에 정답률을 쓰지 않음</span>{% endif %}</td></tr>{% endfor %}</tbody>
   </table></div>
 </section>
 

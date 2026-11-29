@@ -64,7 +64,7 @@
     </div>
     <dl class="report-lines">
       {% if rep %}<div><dt>{{ rep.cls }} 평균</dt><dd>{{ fmt(rep.st.avg) }}점<span class="sep" aria-hidden="true"></span>응시 {{ rep.st.n }}명</dd></div>{% endif %}
-      {% if my_wrong %}<div><dt>틀린 문항</dt><dd class="nums">{% for n in my_wrong|sort %}<span class="nowrap">{{ n }}번<small>({{ fmt(points[n - 1]) }})</small></span>{% if not loop.last %}<span class="sep" aria-hidden="true"></span>{% endif %}{% endfor %}</dd></div>{% else %}<div><dt>틀린 문항</dt><dd>없음</dd></div>{% endif %}{% if not stats.cuts %}<div><dt>예상 등급</dt><dd>응시 {{ min_for_cuts }}명부터 표시</dd></div>{% endif %}
+      {% if my_wrong %}<div><dt>틀린 문항</dt><dd class="nums">{% for n in my_wrong|sort %}<span class="nowrap">{{ n }}번<small>({{ fmt(points[n - 1]) }})</small>{% if not loop.last %}<span class="sep" aria-hidden="true"></span>{% endif %}</span> {% endfor %}</dd></div>{% else %}<div><dt>틀린 문항</dt><dd>없음</dd></div>{% endif %}{% if not stats.cuts %}<div><dt>예상 등급</dt><dd>응시 {{ min_for_cuts }}명부터 표시</dd></div>{% endif %}
       <div><dt>전체 응시자</dt><dd>{{ stats.n }}명</dd></div>
       {% if rec %}<div><dt>오답 기록</dt><dd><a href="{{ '#wr-board' if rec.state == 'ask' else '#wr' }}">{% if rec.state == 'left' %}이유 {{ rec.left|length }}문항 남음{% elif rec.state == 'ask' %}맞힌 문항 확인 남음{% else %}기록 완료{% endif %}</a></dd></div>{% endif %}
       {% if mock.kind == '복습 테스트' %}<div><dt>첨삭</dt><dd><a href="#paper">{% if not paper %}아직 안 냈어요{% elif paper.status == 'done' %}첨삭 완료{% else %}검사 중{% endif %}</a></dd></div>{% endif %}
