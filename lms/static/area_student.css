@@ -199,7 +199,8 @@ main fieldset.field.qtype-pick { background: none; padding: 0; }
 .mc-choice { height: auto; min-height: 48px; }
 .mc-question:focus { outline: none; }
 .tt-form .form-err { margin: 0 0 4px; }
-.tt-tones { gap: 6px; flex-wrap: wrap; }
-.tt-tone { flex: 0 0 28px; width: 28px; height: 28px; aspect-ratio: 1; }
+/* 색 고르는 원: 라디오를 품은 라벨에는 최소 높이 44px 규칙이 걸려 세로로 긴 타원이 됐다. 그 규칙을 풀고 정원으로 고정한다 */
+.tt-tones { gap: 8px; flex-wrap: wrap; }
+form .tt-tone:not(td *) { display: block; flex: 0 0 32px; width: 32px; height: 32px; min-height: 0; aspect-ratio: 1; }
 .or-hint { margin: 8px 0; }
 .g-end { gap: 8px; }

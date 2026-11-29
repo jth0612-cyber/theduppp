@@ -14,8 +14,8 @@ bp = Blueprint("rooms", __name__)
 # key: (이름, 지역 느낌 한 줄, 남기는 글 이름, 남기는 글 안내, 소리)
 PLACES = {
     "sento": ("노천탕", "탕 자리 8개, 화롯가 오두막 3채, 화롯가 칠판, 돌탑 마당", "휴게소 칠판", "몸 녹이고 나가며 한 줄 남기기", "water"),
-    "eki": ("바닷가 역", "승강장 의자, 3분마다 지나가는 열차, 역 노트", "역 노트", "기차를 기다리며 노트에 한 줄", "waves"),
-    "kissa": ("골목 찻집", "창가와 바 자리, 다다미방, 늘 비 오는 저녁", "냅킨 메모", "냅킨에 적어 두고 가기", "rain"),
+    "eki": ("바닷가 역", "승강장 의자, 3분마다 지나가는 열차, 역 노트, 돌탑", "역 노트", "기차를 기다리며 노트에 한 줄", "waves"),
+    "kissa": ("골목 찻집", "창가와 바 자리, 다다미방, 늘 비 오는 저녁, 돌탑", "냅킨 메모", "냅킨에 적어 두고 가기", "rain"),
 }
 # 장소 카드의 여행 포스터: 세로 일본어 이름, 영어 이름
 POSTER = {"sento": ("露天風呂", "OPEN-AIR BATH"), "eki": ("汐見浜駅", "SEASIDE STATION"),
@@ -131,21 +131,27 @@ def _ranking(place, since, ids=None, limit=10):
     return [dict(r, rank=i + 1) for i, r in enumerate(rows)]
 
 
-CAIRN_PLACE = "sento"       # 돌탑 마당이 있는 곳
-CAIRN_SPOTS = 6             # 마당에 세우는 돌탑 수: 내 것 하나와 이번 주에 많이 쌓은 순으로
+CAIRN_SPOTS = 6             # 한 장소에 세우는 돌탑 수: 내 것 하나와 높이 쌓은 순으로 다섯
+CAIRN_MAX = 10              # 10단까지. 열한 번째 돌을 올리면 무너진다
+
+
+def _cairn_mine(place, uid):
+    """내 돌탑: 지금 단 수, 손에 든 돌(이번 주 이 장소에서 끝낸 집중 수에서 이미 올린 돌을 뺀 것), 무너진 횟수."""
+    week = _since("week")
+    row = query("SELECT * FROM cairns WHERE user_id = ? AND place = ?", (uid, place), one=True)
+    fresh = row is not None and row["week"] == week          # 월요일이 지나면 새로 쌓는다
+    earned = query("SELECT COUNT(*) AS n FROM focus_logs WHERE user_id = ? AND place = ? AND ended_at >= ?", (uid, place, week), one=True)["n"]
+    used = row["used"] if fresh else 0
+    return {"name": "", "n": row["height"] if fresh else 0, "hand": max(0, earned - used), "falls": row["falls"] if row else 0, "me": True}
 
 
 def _cairns(place, uid):
-    """돌탑: 이 장소에서 이번 주에 기록된 집중 한 번마다 돌 하나. 월요일에 새로 쌓는다. 내 것이 맨 앞."""
-    if place != CAIRN_PLACE:
-        return []
-    rows = query("""SELECT u.id, u.nickname, COUNT(*) AS n, MAX(f.ended_at) AS last
-                    FROM focus_logs f JOIN users u ON u.id = f.user_id
-                    WHERE f.place = ? AND f.ended_at >= ? AND u.role = 'student' AND u.disabled = 0
-                    GROUP BY u.id ORDER BY n DESC, last""", (place, _since("week")))
-    mine = next((r["n"] for r in rows if r["id"] == uid), 0)
-    others = [{"name": r["nickname"] or "", "n": r["n"]} for r in rows if r["id"] != uid][:CAIRN_SPOTS - 1]
-    return [{"name": "", "n": mine, "me": True}] + others
+    """돌탑 마당에 보이는 돌탑: 내 것이 맨 앞, 그 뒤로 이번 주에 높이 쌓은 순. 방금 무너진 돌탑은 0단이어도 잠깐 보인다."""
+    rows = query("""SELECT u.id, u.nickname, c.height, c.falls FROM cairns c JOIN users u ON u.id = c.user_id
+                    WHERE c.place = ? AND c.week = ? AND c.user_id != ? AND u.disabled = 0
+                      AND (c.height > 0 OR c.fell_at >= datetime('now', 'localtime', '-30 seconds'))
+                    ORDER BY c.height DESC, c.fell_at DESC LIMIT ?""", (place, _since("week"), uid, CAIRN_SPOTS - 1))
+    return [_cairn_mine(place, uid)] + [{"id": r["id"], "name": r["nickname"] or "", "n": r["height"], "falls": r["falls"]} for r in rows]
 
 
 def _my_rank(place, since, uid):
@@ -276,7 +282,29 @@ def beat(place):
     db.commit()
     king = _king(place)
     return jsonify(members=[_member_json(m, uid, king) for m in _members(place)], today=_my_today(uid),
-                   board=_board(place))
+                   board=_board(place), cairns=_cairns(place, uid))
+
+
+@bp.route("/s/rooms/<place>/stone", methods=["POST"])
+@member_required
+def stone(place):
+    """손에 든 돌 하나를 내 돌탑에 올린다. 10단에서 하나 더 올리면 무너져 0단이 된다 (같은 방의 모두에게 보인다)."""
+    _place_or_404(place)
+    uid, week = g.user["id"], _since("week")
+    mine = _cairn_mine(place, uid)
+    if mine["hand"] <= 0:
+        return jsonify(ok=False, error="올릴 돌이 없어요. 여기서 5분 넘게 집중을 끝내면 돌이 하나 생겨요.", cairns=_cairns(place, uid))
+    fell = mine["n"] >= CAIRN_MAX
+    db = get_db()
+    db.execute("INSERT OR IGNORE INTO cairns (user_id, place, week) VALUES (?, ?, ?)", (uid, place, week))
+    db.execute("UPDATE cairns SET height = 0, used = 0 WHERE user_id = ? AND place = ? AND week != ?", (uid, place, week))
+    if fell:
+        db.execute("""UPDATE cairns SET week = ?, height = 0, used = used + 1, falls = falls + 1, fell_at = datetime('now', 'localtime')
+                      WHERE user_id = ? AND place = ?""", (week, uid, place))
+    else:
+        db.execute("UPDATE cairns SET week = ?, height = height + 1, used = used + 1 WHERE user_id = ? AND place = ?", (week, uid, place))
+    db.commit()
+    return jsonify(ok=True, fell=fell, cairns=_cairns(place, uid))
 
 
 @bp.route("/s/rooms/<place>/done", methods=["POST"])
@@ -294,7 +322,7 @@ def done(place):
             "WHERE user_id = ?", (uid,))
     if minutes >= 5:
         execute("INSERT INTO focus_logs (user_id, place, minutes) VALUES (?, ?, ?)", (uid, place, minutes))
-    return jsonify(ok=True, minutes=minutes, today=_my_today(uid), cairns=_cairns(place, uid) if minutes >= 5 else [])
+    return jsonify(ok=True, minutes=minutes, today=_my_today(uid), cairns=_cairns(place, uid), stone=minutes >= 5)
 
 
 HEARTH_PER_HUT = 4

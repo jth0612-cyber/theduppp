@@ -369,6 +369,7 @@ export default {
 
     return {
       seats: SEATS, seatNoun: "자리", heightAt,
+      cairnAt: [[2.7, 12.4], [2.7, 11.2], [2.7, 10.0], [2.7, 8.8], [2.7, 7.6], [2.7, 6.4]],                 // 골목 오른쪽 담 아래
       spawn: { x: 0.8, z: 11, yaw: Math.PI },
       cam: { pitch: 0.44, seated: 5.4, focus: 5.0, seatPitch: 0.22, focusPitch: 0.19 },   // 실내: 천장(3.4) 아래에 머물게 낮고 가깝게
       fog: { near: 14, far: 110, fnear: 4, ffar: 18 },

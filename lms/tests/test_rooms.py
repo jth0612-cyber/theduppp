@@ -5,7 +5,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from db import execute  # noqa: E402
+from db import execute, query  # noqa: E402
 from tests import test_study  # noqa: E402
 
 
@@ -44,25 +44,41 @@ class RoomsTest(unittest.TestCase):
         self.assertNotIn("닉0 (나)", b.get("/s/rooms/kissa").data.decode())
         self.assertIn("학생0", self.t.get("/t/rooms").data.decode())
 
-    def test_cairn_grows_per_focus_in_sento(self):
+    def _focus_once(self, c, place):
+        c.post(f"/s/rooms/{place}/beat", data={"action": "start", "plan": "15"})
+        with self.app.app_context():
+            execute("UPDATE room_presence SET focus_since = datetime('now', 'localtime', '-20 minutes')")
+        return c.post(f"/s/rooms/{place}/done", data={"minutes": "15"}).get_json()
+
+    def test_cairn_is_stacked_by_hand(self):
+        """집중을 끝내면 돌이 생기고, 직접 올려야 단이 는다. 세 장소 모두. 10단에서 하나 더 올리면 무너진다."""
         a, b = self.student(0), self.student(1)
-        self.assertIn("data-cairns", a.get("/s/rooms/sento").data.decode())
-        self.assertNotIn("data-cairns", a.get("/s/rooms/kissa").data.decode())      # 돌탑 마당은 노천탕에만
-        for n in (1, 2):
-            a.post("/s/rooms/sento/beat", data={"action": "start", "plan": "15"})
-            with self.app.app_context():
-                execute("UPDATE room_presence SET focus_since = datetime('now', 'localtime', '-20 minutes')")
-            r = a.post("/s/rooms/sento/done", data={"minutes": "15"}).get_json()
-            self.assertEqual((r["cairns"][0]["me"], r["cairns"][0]["n"]), (True, n))    # 집중을 끝낼 때마다 돌 하나
-        a.post("/s/rooms/sento/beat", data={"action": "start", "plan": "15"})
-        self.assertEqual(a.post("/s/rooms/sento/done", data={"minutes": "3"}).get_json()["cairns"], [])   # 5분이 안 되면 그대로
-        page = b.get("/s/rooms/sento").data.decode()                                 # 친구 화면: 내 것 0단, 옆에 친구 돌탑
-        self.assertIn('"n": 0', page)
-        self.assertIn('"n": 2', page)
-        self.assertIn("닉0", page)
-        with self.app.app_context():                                                # 지난주에 쌓은 돌은 세지 않는다
-            execute("UPDATE focus_logs SET ended_at = datetime('now', 'localtime', '-8 days')")
-        self.assertNotIn('"n": 2', b.get("/s/rooms/sento").data.decode())
+        for place in ("sento", "eki", "kissa"):
+            self.assertIn("data-stone", a.get(f"/s/rooms/{place}").data.decode())
+        r = a.post("/s/rooms/eki/stone").get_json()
+        self.assertFalse(r["ok"]); self.assertIn("올릴 돌이 없어요", r["error"])
+        r = self._focus_once(a, "eki")
+        self.assertEqual((r["stone"], r["cairns"][0]["me"], r["cairns"][0]["n"], r["cairns"][0]["hand"]), (True, True, 0, 1))   # 돌은 손에만 있다
+        r = a.post("/s/rooms/eki/stone").get_json()
+        self.assertEqual((r["ok"], r["fell"], r["cairns"][0]["n"], r["cairns"][0]["hand"]), (True, False, 1, 0))
+        self.assertEqual(a.post("/s/rooms/sento/stone").get_json()["ok"], False)                 # 돌은 그 장소에서만 쓴다
+        a.post("/s/rooms/eki/beat", data={"action": "start", "plan": "15"})
+        self.assertFalse(a.post("/s/rooms/eki/done", data={"minutes": "3"}).get_json()["stone"])   # 5분이 안 되면 돌이 안 생긴다
+        with self.app.app_context():                                                             # 돌 열 개를 더 번 것으로 해 둔다
+            uid = query("SELECT user_id FROM cairns", one=True)["user_id"]
+            for _ in range(10):
+                execute("INSERT INTO focus_logs (user_id, place, minutes) VALUES (?, 'eki', 10)", (uid,))
+        for n in range(2, 11):
+            self.assertEqual(a.post("/s/rooms/eki/stone").get_json()["cairns"][0]["n"], n)
+        seen = b.post("/s/rooms/eki/beat").get_json()["cairns"]                                   # 친구 화면: 내 것 0단, 옆에 친구의 10단
+        self.assertEqual((seen[0]["n"], seen[1]["n"], seen[1]["name"]), (0, 10, "닉0"))
+        r = a.post("/s/rooms/eki/stone").get_json()                                              # 열한 번째 돌
+        self.assertEqual((r["fell"], r["cairns"][0]["n"], r["cairns"][0]["falls"]), (True, 0, 1))
+        seen = b.post("/s/rooms/eki/beat").get_json()["cairns"]                                   # 방금 무너진 돌탑은 0단이어도 친구에게 보인다
+        self.assertEqual((seen[1]["n"], seen[1]["falls"]), (0, 1))
+        with self.app.app_context():                                                             # 월요일이 지나면 새로 쌓는다
+            execute("UPDATE cairns SET week = '2000-01-03', height = 7")
+        self.assertEqual(a.post("/s/rooms/eki/beat").get_json()["cairns"][0]["n"], 0)
 
     def test_3d_positions(self):
         a, b = self.student(0), self.student(1)

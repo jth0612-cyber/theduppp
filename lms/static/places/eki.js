@@ -582,6 +582,7 @@ export default {
 
     return {
       seats: SEATS, seatNoun: "자리", heightAt,
+      cairnAt: [[-2.6, 10.6], [-4.0, 10.9], [-5.4, 11.1], [-6.8, 11.2], [-8.2, 11.2], [-9.6, 11.1]],      // 역 앞마당, 들어오는 자리 왼쪽
       spawn: { x: 2, z: 8.5, yaw: Math.PI },
       cam: { pitch: 0.38, seatPitch: 0.2, focusPitch: 0.17 },
       fog: { near: 60, far: 260, fnear: 6, ffar: 40 },

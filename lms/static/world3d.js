@@ -254,7 +254,7 @@ function bamboo(x, z) {
 const trees = { broad: broadTree, pine: pineTree, cedar: cedarTree, bush, grass };
 const K = { THREE, scene, camera, TIME, PAL, mat, box, cyl, roof, textTexture, rand, srand, cedar, bamboo, trees, reduceMotion, isTouch };
 const P = PLACE.build(K);
-if (P.cairns && root.dataset.cairns) P.cairns(JSON.parse(root.dataset.cairns));
+let CAIRN = null;          // 돌탑 (아래에서 만든다)
 flora.finish();
 // 카메라가 벽·기둥·천장 속으로 들어가지 않게, 장소의 큰 물체를 '가림막'으로 모아 둔다 (작은 소품·잎·투명한 것은 뺀다)
 const occluders = [];
@@ -1012,6 +1012,7 @@ const ICON = {
   stop: '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
   bell: '<svg viewBox="0 0 24 24"><path d="M6 16c1-1 1-3 1-6a5 5 0 0 1 10 0c0 3 0 5 1 6zM10 19a2 2 0 0 0 4 0"/></svg>',
   dot: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></svg>',
+  stone: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="18" rx="7" ry="2.6"/><ellipse cx="12" cy="12.6" rx="5" ry="2.2"/><ellipse cx="12" cy="8" rx="3.2" ry="1.8"/></svg>',
 };
 const actionsEl = $("[data-actions]"), plansEl = $("[data-plans]"), chatEl = $("[data-chat]");
 // 판(칠판·역 노트)에 한 줄 쓰기
@@ -1034,6 +1035,7 @@ function render() {
   if (state !== "focus" && !ids.includes("hi")) ids.splice(Math.max(1, ids.length - (state === "sitting" ? 1 : 0)), 0, "hi");   // 누구에게나 하이!
   ids = ids.filter((id) => id !== "focus");                                  // 집중 시작은 따로 큰 버튼으로
   if (state === "free" && !ids.includes("jump")) ids.push("jump");          // 휴대폰·아이패드용 점프 버튼 (키보드는 스페이스)
+  if (state !== "focus" && CAIRN && CAIRN.hand() > 0) { LABEL.stone = "돌 올리기 " + CAIRN.hand(); ids.push("stone"); }   // 손에 돌이 있을 때만
   if (state !== "focus") stopArmed = 0;
   html = ids.map((id, i) => btn(id, i === 0 && state === "free")).join("");
   actionsEl.innerHTML = html;
@@ -1056,6 +1058,7 @@ plansEl.addEventListener("change", () => { ctaMin.textContent = chosenPlan() + "
 let stopArmed = 0;       // '그만하기'는 두 번 눌러야 끝난다 (잘못 눌러 집중이 끊기지 않게)
 function act(id, obj) {
   if (P.custom && P.custom[id]) return P.custom[id](E, obj);
+  if (id === "stone") return CAIRN ? CAIRN.place(obj) : undefined;
   if (id === "sit") { const s = nearestFreeSeat(); return s === null ? whisper(`빈 ${josa(P.seatNoun, "이", "가")} 없어요.`) : goSit(s); }
   if (id === "stand") return standUp();
   if (id === "gassho") { me.pose = me.pose === "gassho" ? (me.seat !== null ? "sit" : "stand") : "gassho"; if (me.pose === "gassho") whisper("두 손을 모았어요."); sync(true); return; }
@@ -1158,8 +1161,8 @@ function finishFocus(complete) {
   post(root.dataset.done, { minutes: complete ? planMin : minutes }).then((d) => {
     state = "sitting"; me.focus = false; audio.duck(false); audio.sfx("bowl");
     seatCam(false); render(); if (window.THDnd) window.THDnd.set(false);
-    const stone = d.cairns && d.cairns.length && P.cairns ? ` 돌탑 ${d.cairns[0].n}단` : "";
-    if (stone) P.cairns(d.cairns);
+    const stone = d.stone && CAIRN ? " 돌 하나가 생겼어요. 내 돌탑을 눌러 올려요." : "";
+    if (CAIRN && d.cairns) CAIRN.draw(d.cairns);
     const m = d.minutes >= 5 ? `${d.minutes}분 기록했어요. 오늘 모두 ${d.today}분.${stone}` : `5분이 안 돼서 기록하지 않았어요. 오늘 ${d.today}분`;
     whisper(m, 5000); msgEl.textContent = m;
     sync(true);
@@ -1208,6 +1211,7 @@ setInterval(beatLoop, 300);
 function onBeat(d) {
   if (!d || !d.members) return;
   if (d.board && P.board) P.board(d.board);
+  if (d.cairns && CAIRN) CAIRN.draw(d.cairns);
   const seen = new Set();
   d.members.forEach((m) => {
     if (m.me) {
@@ -1396,6 +1400,94 @@ const clock = new THREE.Clock();
 let frames = 0, slowT = 0;
 if (P.fog) { scene.fog.near = P.fog.near; scene.fog.far = P.fog.far; }
 updateCamera(0, true);
+// ---------------------------------------------------------------- 돌탑 (세 장소 공통)
+// 집중을 한 번 끝내면 돌 하나가 손에 생긴다. 내 돌탑을 누르면 걸어가서 하나 올린다. 10단까지 쌓이고, 열한 번째에 무너진다.
+// 무너지는 모습은 같은 방의 모두에게 보인다 (서버가 돌탑마다 무너진 횟수를 알려 주고, 그 수가 늘면 흩어지는 돌을 그린다).
+CAIRN = (() => {
+  const at = P.cairnAt;
+  if (!at || !root.dataset.stone) return null;
+  const yard = new THREE.Group(); scene.add(yard);
+  const MAXN = 10, flying = [], seenFalls = new Map();
+  let list = [], last = "", slabs = [], busy = false, drop = null;
+  const label = (text, mine) => {
+    const t = textTexture(text, { w: 384, h: 96, font: "600 40px 'Noto Sans KR', sans-serif", fg: mine ? "#fff" : "#2a2622", bg: mine ? "rgba(30,28,24,0.82)" : "rgba(255,252,246,0.86)", radius: 48 });
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true }));
+    s.scale.set(1.5, 0.375, 1); s.renderOrder = 10; return s;
+  };
+  const stone = (i, k) => {
+    const r = Math.max(0.13, 0.34 * Math.pow(0.91, k));
+    const st = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), mat((i * 7 + k) % 3 ? 0x5a5f63 : 0x6c7074));
+    st.scale.y = 0.5; st.rotation.y = i * 1.3 + k * 2.1; st.userData.h = r * 0.62; st.userData.noOcclude = true; return st;
+  };
+  function tumble(i, n) {                                  // 쌓여 있던 돌이 사방으로 굴러 흩어진다
+    const [x, z] = at[i], y0 = heightAt(x, z) + 0.1; let y = y0;
+    for (let k = 0; k < n; k++) {
+      const st = stone(i, k); st.position.set(x, y + st.userData.h / 2, z); y += st.userData.h; scene.add(st);
+      const a = (k * 2.4 + i) % (Math.PI * 2), sp = 0.8 + (k % 4) * 0.45;
+      flying.push({ m: st, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp, vy: 1.2 + (k % 3) * 0.6, t: 0, floor: y0 + 0.06, spin: 2 + k % 3 });
+    }
+  }
+  function draw(l) {
+    const key = JSON.stringify(l || []);
+    if (key === last) return;
+    const first = !last; last = key; list = l || [];
+    slabs.forEach((m) => { const k = P.picks.indexOf(m); if (k >= 0) P.picks.splice(k, 1); });
+    slabs = []; yard.clear();
+    list.slice(0, at.length).forEach((c, i) => {
+      const [x, z] = at[i], g = new THREE.Group(); g.position.set(x, heightAt(x, z), z); yard.add(g);
+      const slab = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.56, 0.1, 9), mat(c.me ? 0xa7abae : 0x8a8d90)); slab.position.y = 0.05; g.add(slab);
+      slab.userData.action = "stone"; slab.userData.cairn = i; slabs.push(slab); P.picks.unshift(slab);     // 누르면 돌을 올리거나(내 것) 단 수를 알려 준다
+      let y = 0.1;
+      for (let k = 0; k < Math.min(c.n, MAXN); k++) {
+        const st = stone(i, k); st.position.set(Math.sin(i * 5 + k * 2.4) * 0.03, y + st.userData.h / 2, Math.cos(i * 3 + k * 1.7) * 0.03); g.add(st); y += st.userData.h;
+        st.userData.action = "stone"; st.userData.cairn = i; slabs.push(st); P.picks.unshift(st);
+        if (c.me && drop === "wait" && k === c.n - 1) { drop = { m: st, to: st.position.y, t: 0 }; st.position.y += 1.3; }      // 방금 올린 돌은 위에서 내려앉는다
+      }
+      const text = c.me ? "내 돌탑 " + c.n + "단" + (c.hand ? ", 돌 " + c.hand + "개" : "") : c.name + " " + c.n + "단";
+      const tag = label(text, !!c.me); tag.position.y = y + 0.42 + (i % 2) * 0.34; g.add(tag);
+      const id = c.me ? "me" : c.id;
+      if (!first && seenFalls.has(id) && c.falls > seenFalls.get(id)) {
+        tumble(i, MAXN); audio.sfx("cushion");
+        if (!c.me) whisper(c.name + "님의 돌탑이 무너졌어요.", 3600);
+      }
+      seenFalls.set(id, c.falls || 0);
+    });
+    if (drop === "wait") drop = null;
+    render();
+  }
+  function tick(dt) {
+    if (drop && drop.m) { drop.t += dt; const k = Math.min(1, drop.t / 0.32); drop.m.position.y = drop.to + 1.3 * (1 - k * k); if (k >= 1) drop = null; }
+    for (let i = flying.length - 1; i >= 0; i--) {
+      const f = flying[i]; f.t += dt; f.vy -= 9 * dt;
+      f.m.position.x += f.vx * dt; f.m.position.z += f.vz * dt; f.m.position.y = Math.max(f.floor, f.m.position.y + f.vy * dt);
+      if (f.m.position.y <= f.floor) { f.vy = 0; f.vx *= 0.9; f.vz *= 0.9; } else f.m.rotation.x += f.spin * dt;
+      if (f.t > 2.6) { scene.remove(f.m); flying.splice(i, 1); }
+    }
+  }
+  const mine = () => list[0] || { n: 0, hand: 0 };
+  function send() {
+    if (busy) return; busy = true;
+    post(root.dataset.stone, {}).then((d) => {
+      if (!d.ok) { whisper(d.error || "다시 시도해 주세요.", 4200); if (d.cairns) draw(d.cairns); return; }
+      if (d.fell) { seenFalls.set("me", d.cairns[0].falls); draw(d.cairns); tumble(0, MAXN); audio.sfx("cushion"); whisper("열한 번째 돌에 돌탑이 무너졌어요. 1단부터 다시 쌓아요.", 4600); }
+      else { drop = "wait"; draw(d.cairns); audio.sfx("cushion"); whisper(d.cairns[0].n >= MAXN ? "10단을 다 쌓았어요. 하나 더 올리면 무너져요." : "돌을 올렸어요. " + d.cairns[0].n + "단", 3200); }
+      sync(true);
+    }).catch(() => whisper("연결이 불안정해요. 잠시 뒤 다시 눌러 주세요.")).finally(() => { busy = false; });
+  }
+  function place(obj) {
+    const i = obj && obj.userData.cairn !== undefined ? obj.userData.cairn : 0, c = list[i];
+    if (c && !c.me) return whisper(c.name + "님의 돌탑, " + c.n + "단");
+    if (state === "focus") return whisper("집중 중이에요. 먼저 '그만하기'를 눌러 주세요.");
+    if (mine().hand <= 0) return whisper("올릴 돌이 없어요. 여기서 5분 넘게 집중을 끝내면 돌이 하나 생겨요.", 4200);
+    const [x, z] = at[0], near = Math.hypot(me.pos.x - x, me.pos.z - z) < 1.6;
+    if (near) { E.face(x, z); return send(); }
+    const a = Math.atan2(me.pos.x - x, me.pos.z - z), pts = P.planWalk(me.pos, { x: x + Math.sin(a) * 0.95, z: z + Math.cos(a) * 0.95 });
+    if (!pts || !pts.length || !E.walk(pts, () => { E.face(x, z); send(); })) send();
+  }
+  return { draw, tick, place, hand: () => mine().hand };
+})();
+if (CAIRN && root.dataset.cairns) CAIRN.draw(JSON.parse(root.dataset.cairns));
+
 function frame() {
   requestAnimationFrame(frame);
   if (document.hidden) return;
@@ -1414,6 +1506,7 @@ function frame() {
     if (p.t <= 0) { p.obj.visible = false; if (p.obj.userData.tmp) scene.remove(p.obj); pops.splice(i, 1); }
   }
   if (P.update) P.update(dt, clock.elapsedTime, E);
+  if (CAIRN) CAIRN.tick(dt);
   if (flies) {
     const p = flies.geometry.attributes.position, b = flies.userData.base, t = clock.elapsedTime;
     for (let i = 0; i < b.length; i++) p.setXYZ(i, b[i][0] + Math.sin(t * 0.3 + i) * 0.8, b[i][1] + Math.sin(t * 0.7 + i * 2) * 0.3, b[i][2] + Math.cos(t * 0.25 + i) * 0.8);

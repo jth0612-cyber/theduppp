@@ -615,6 +615,18 @@ CREATE TABLE IF NOT EXISTS focus_logs (
     ended_at    TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
 );
 CREATE INDEX IF NOT EXISTS idx_focus_user ON focus_logs(user_id, ended_at);
+-- 돌탑: 집중을 한 번 끝내면 돌 하나가 생기고, 학생이 직접 올린다. 장소마다 내 돌탑 하나, 월요일마다 새로 쌓는다.
+-- used = 이번 주에 올린 돌 수(무너진 것 포함), height = 지금 단 수(10단까지), falls = 무너진 횟수(화면이 무너지는 모습을 보일 때 견준다)
+CREATE TABLE IF NOT EXISTS cairns (
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    place       TEXT NOT NULL,
+    week        TEXT NOT NULL,
+    height      INTEGER NOT NULL DEFAULT 0,
+    used        INTEGER NOT NULL DEFAULT 0,
+    falls       INTEGER NOT NULL DEFAULT 0,
+    fell_at     TEXT,
+    PRIMARY KEY (user_id, place)
+);
 -- 내 공부 화면에서 직접 재는 공부 시간. 돌고 있는 타이머는 학생마다 하나, 끝내면 timer_logs 에 초 단위로 남긴다.
 -- (소도시 명상 집중 기록 focus_logs 와 섞지 않는다: 장소별 순위와 명상 현황에 들어가면 안 된다)
 CREATE TABLE IF NOT EXISTS study_timers (

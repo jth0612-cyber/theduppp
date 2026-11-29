@@ -383,30 +383,8 @@ export default {
     lantern(-8.6, 1.5); lantern(4.2, -6.5); lantern(-0.5, 7.6);
 
     // ---------------------------------------------------------------- 돌탑 마당
-    // 들어오는 길 왼쪽 눈밭. 이번 주 이 탕에서 집중을 끝낸 횟수만큼 돌이 올라간다(서버 rooms._cairns). 첫 자리가 내 돌탑.
+    // 들어오는 길 왼쪽 눈밭. 돌탑은 world3d.js 가 그린다 (세 장소 공통). 첫 자리가 내 돌탑.
     const CAIRN_AT = [[-4.8, 7.4], [-6.4, 6.5], [-8.0, 5.8], [-9.6, 5.2], [-11.2, 4.8], [-12.8, 4.5]];
-    const CAIRN_MAX = 12;                       // 그보다 많이 쌓으면 이름표의 숫자로만 는다
-    const cairnYard = new THREE.Group(); scene.add(cairnYard);
-    function cairnLabel(text, me) {
-      const t = textTexture(text, { w: 384, h: 96, font: "600 40px 'Noto Sans KR', sans-serif", fg: me ? "#fff" : "#2a2622", bg: me ? "rgba(30,28,24,0.82)" : "rgba(255,252,246,0.86)", radius: 48 });
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true }));
-      s.scale.set(1.5, 0.375, 1); s.renderOrder = 10; return s;
-    }
-    function drawCairns(list) {
-      cairnYard.clear();
-      list.slice(0, CAIRN_AT.length).forEach((c, i) => {
-        const [x, z] = CAIRN_AT[i], g = new THREE.Group(); g.position.set(x, 0, z); cairnYard.add(g);
-        const slab = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.56, 0.1, 9), mat(0x8a8d90)); slab.position.y = 0.05; g.add(slab);
-        let y = 0.1;
-        for (let k = 0; k < Math.min(c.n, CAIRN_MAX); k++) {
-          const r = Math.max(0.11, 0.34 * Math.pow(0.9, k)), h = r * 0.62;
-          const st = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), mat((i * 7 + k) % 3 ? 0x5a5f63 : 0x6c7074));
-          st.scale.y = 0.5; st.position.set(Math.sin(i * 5 + k * 2.4) * 0.03, y + h / 2, Math.cos(i * 3 + k * 1.7) * 0.03);
-          st.rotation.y = i * 1.3 + k * 2.1; g.add(st); y += h;
-        }
-        const tag = cairnLabel((c.me ? "내 돌탑" : c.name) + " " + c.n + "단", !!c.me); tag.position.y = y + 0.42 + (i % 2) * 0.34; g.add(tag);      // 이름표가 옆 돌탑과 겹치지 않게 번갈아 높인다
-      });
-    }
 
     // ---------------------------------------------------------------- 내리는 눈
     const flakes = (() => {
@@ -525,7 +503,7 @@ export default {
       },
       remote: { splash: (E, av) => splash(E, av, false) },
       // 서버가 오두막별로 보낸다: { "0": [...], "1": [...], "2": [...] }
-      cairns: drawCairns,
+      cairnAt: CAIRN_AT,
       board(b) { if (Array.isArray(b)) drawBoard(b, 0); else for (let i = 0; i < HUTS.length; i++) drawBoard((b && b[i]) || [], i); },
       chat: { can: (s) => !!s && s.kind === "hearth", placeholder: "칠판에 한 줄 (화롯가 친구들에게)", done: "칠판에 기록했어요.", hint: "화롯가 방석에 앉으면 칠판에 작성할 수 있어요." },
       sounds: {
