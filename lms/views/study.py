@@ -520,13 +520,11 @@ def build_report(student_id):
     types = sysdata.type_counts(sysdata.wrong_notes(code))
     summary = []
     for kd in kinds:
-        from views.care import score_parts, change_text
+        from views.care import score_parts
         rows = kd["rows"]; last = rows[-1]; prev = rows[-2] if len(rows) > 1 else None
         v, top, unit = score_parts(last)                       # 복습 테스트는 맞힌 문항 수, 모의고사는 점수 (환산하지 않는다)
-        vals = [score_parts(m)[0] for m in rows]
-        ch = change_text(last, prev, head="직전보다")
-        sub = ch["text"] if ch else f"평균 {analysis._fmt(round(sum(vals) / len(vals), 1))}{unit}"
-        summary.append({"k": f"최근 {kd['kind']}", "v": f"{analysis._fmt(v)}", "unit": f"/{analysis._fmt(top)}{unit}", "sub": sub})
+        # 직전 시험과 견주는 글은 적지 않는다 (2026-11-30 운영자 지시)
+        summary.append({"k": f"최근 {kd['kind']}", "v": f"{analysis._fmt(v)}", "unit": f"/{analysis._fmt(top)}{unit}", "sub": ""})
     top = (types[0] if types else None) or ((reasons[0]["reason"], reasons[0]["n"]) if reasons else None)
     if top:
         summary.append({"k": "가장 많이 틀린 이유", "v": top[0], "unit": "", "sub": f"{top[1]}문항", "text": True})

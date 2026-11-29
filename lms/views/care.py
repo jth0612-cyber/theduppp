@@ -379,9 +379,6 @@ def parent_report(student_id, limit=6):
     if last:
         v, top, unit = score_parts(last)
         lines.append(f"{last['title']} {num_fmt(v)}/{num_fmt(top)}{unit}, 반 평균 {last['avg']}점이에요.")
-        ch = change_text(last, prev, head=f"이전 {last['kind'] or '시험'}보다")
-        if ch:
-            lines.append(ch["text"])
     if weak:
         low = [u["unit"] for u in units[:6] if u["pct"] == weak["unit"]["pct"]] or [weak["unit"]["unit"]]   # 아래 막대에 보이는 단원 중 같은 값은 모두
         lines.append(f"최근 시험에서 가장 많이 틀린 단원: {', '.join(low)} ({num_fmt(weak['unit']['total'])}점 중 {num_fmt(weak['unit']['got'])}점)")
@@ -448,26 +445,13 @@ def rate_chart(exams_out):
             "every": max(1, -(-len(pts) // 10))}                # 가로축 글자가 겹치지 않게 (점 10개 넘으면 건너뛰기)
 
 
-def change_text(last, prev, head="지난 회차보다"):
-    """직전 같은 종류 시험과 견준 한 줄. 환산하지 않는다: 복습 테스트는 맞힌 문항 수, 모의고사는 점수. 견줄 수 없으면 None."""
-    if not (last and prev):
-        return None
-    (v, top, unit), (pv, ptop, _) = score_parts(last), score_parts(prev)
-    if top != ptop or v == pv:
-        return None
-    d = v - pv
-    if unit == "문항":
-        return {"up": d > 0, "text": f"{head} {num_fmt(abs(d))}문항 {'더 맞혔어요' if d > 0 else '덜 맞혔어요'}"}
-    return {"up": d > 0, "text": f"{head} {num_fmt(abs(d))}점 {'올랐어요' if d > 0 else '내려갔어요'}"}
-
-
 def kind_view(exams_out, kind, n=6):
     """한 종류(복습 테스트 / 모의고사)만: 최근 n회, 맨 위 회차, 직전 같은 종류 대비 변화, 득점률 그래프."""
     ex = [e for e in exams_out if e["kind"] == kind][:n]
     last = ex[0] if ex else None
     prev = ex[1] if len(ex) > 1 else None
     delta = (last["rate"] - prev["rate"]) if last and prev and last["rate"] is not None and prev["rate"] is not None else None
-    change = change_text(last, prev)                          # 위 카드에 적는 변화 (환산 없이 문항 수나 점수로)
+    change = None                                              # 직전 회차와 견주는 글은 적지 않는다 (2026-11-30 운영자 지시)
     return {"exams": ex, "last": last, "delta": delta, "change": change, "chart": rate_chart(ex), "lines": []}
 
 
