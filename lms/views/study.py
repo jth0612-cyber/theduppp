@@ -515,10 +515,29 @@ def build_report(student_id):
         rows = [m for m in mocks if m["kind"] == k]
         if rows:
             kinds.append({"kind": k, "rows": rows, "chart": rate_chart(list(reversed(rows)))})
-    return {"s": s, "chart": chart, "mocks": mocks, "kinds": kinds, "reasons": reasons, "focus": focus,
+    # 맨 위 요약: 줄글이나 표를 읽지 않아도 지금 상태가 보이게 (이름, 큰 값, 덧말)
+    units = sysdata.report(code)
+    types = sysdata.type_counts(sysdata.wrong_notes(code))
+    summary = []
+    for kd in kinds:
+        rows = kd["rows"]; last = rows[-1]; prev = rows[-2] if len(rows) > 1 else None
+        sub = f"평균 {analysis._fmt(round(sum(m['score'] for m in rows) / len(rows), 1))}점"
+        if prev and prev["full"] == last["full"] and last["score"] != prev["score"]:
+            d = last["score"] - prev["score"]
+            sub = f"직전보다 {analysis._fmt(abs(d))}점 {'올랐어요' if d > 0 else '내렸어요'}"
+        summary.append({"k": f"최근 {kd['kind']}", "v": f"{analysis._fmt(last['score'])}", "unit": f"/{analysis._fmt(last['full'])}점", "sub": sub})
+    top = (types[0] if types else None) or ((reasons[0]["reason"], reasons[0]["n"]) if reasons else None)
+    if top:
+        summary.append({"k": "가장 많이 틀린 이유", "v": top[0], "unit": "", "sub": f"{top[1]}문항", "text": True})
+    if units:
+        season = sorted(units)[-1]
+        low = min((u for u in units[season] if u.get("pct") is not None), key=lambda u: u["pct"], default=None)
+        if low:
+            summary.append({"k": "약한 단원", "v": low["unit"], "unit": "", "sub": f"맞힌 비율 {round(low['pct'])}%", "text": True})
+    return {"s": s, "chart": chart, "mocks": mocks, "kinds": kinds, "reasons": reasons, "focus": focus, "summary": summary,
             "today": date.today().isoformat(), "code": code, "sys_scores": sys_scores,
-            "units": sysdata.report(code), "learn": sysdata.learn_type(code), "study": sysdata.study_type(code),
-            "sys_types": sysdata.type_counts(sysdata.wrong_notes(code)), "sfmt": sysdata.fmt}
+            "units": units, "learn": sysdata.learn_type(code), "study": sysdata.study_type(code),
+            "sys_types": types, "sfmt": sysdata.fmt}
 
 
 @bp.route("/t/students/<int:sid>/report")

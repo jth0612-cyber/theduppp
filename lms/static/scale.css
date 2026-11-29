@@ -261,3 +261,13 @@ td.dist::before { word-spacing: normal; }
 .learn-facts dd { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--ink); }
 .learn-facts small { font-size: 11.5px; color: var(--muted); }
 @media (max-width: 720px) { .learn-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* 학습 리포트 맨 위의 요약: 지금 점수, 직전 대비, 가장 많이 틀린 이유, 약한 단원 */
+.rs-sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 24px; }
+.rs-sum > div { display: grid; align-content: start; gap: 3px; padding: 14px 14px 12px; border-radius: 14px; background: var(--sheet); box-shadow: 0 1px 3px rgba(25, 31, 40, .06); }
+.rs-sum dt { font-size: 12.5px; color: var(--muted); font-weight: 500; }
+.rs-sum dd { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; font-variant-numeric: tabular-nums; color: var(--ink); }
+.rs-sum dd small { font-size: 13px; font-weight: 500; color: var(--muted); margin-left: 2px; }
+.rs-sum dd.is-text { font-size: 18px; line-height: 1.35; word-break: keep-all; }
+.rs-sum > div > small { font-size: 12.5px; color: var(--muted); }
+@media (max-width: 720px) { .rs-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rs-sum > div:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media print { .rs-sum > div { box-shadow: none; border: 1px solid #ccc; } }

@@ -456,7 +456,7 @@ class Care(unittest.TestCase):
         self._exam()
         page = self.ta.get(f"/t/students/{self.s1}/report").data.decode()
         self.assertNotIn("기록된 시험 성적이 없습니다", page)
-        self.assertIn("복습 테스트 1회", page); self.assertIn("4 / 10", page)
+        self.assertIn("최근 복습 테스트", page); self.assertIn(">1회</td>", page); self.assertIn("4 / 10", page)
 
     def test_parent_report_and_weak_unit(self):
         mid = self._exam()
