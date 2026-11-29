@@ -718,14 +718,23 @@ def classify_profile(hist):
             t = TYPE_NAME[top[0][1]]
         else:
             t = "복합형"
-    basis = f"시험 {n}회, 평균 득점률 {round(avg_rate * 100)}%"
+    # 화면에는 줄글 대신 숫자 칸(facts)으로 보인다. basis는 문자에 붙는 한 줄이고, 구로 끝나므로 마침표를 붙이지 않는다.
+    # 평균은 "득점률"이라는 말 대신 시험 종류별 평균 점수로 적는다 (2026-11-30 운영자 지시)
+    by_kind = {}
+    for h in hist:
+        m = h["mock"]; kind = (m["kind"] if "kind" in m.keys() else "") or "시험"
+        by_kind.setdefault(kind, []).append((h["r"]["score"], h["full"]))
+    kind_avg = [(k, round(sum(s for s, _ in v) / len(v), 1), max(f for _, f in v)) for k, v in by_kind.items()]
+    basis = f"시험 {n}회" + "".join(f", {k} 평균 {a:g}점" for k, a, _ in kind_avg)
+    facts = [("시험", f"{n}회", "")] + [(f"{k} 평균", f"{a:g}점", f"{f:g}점 만점") for k, a, f in kind_avg]
     if classified:
         top = max(((c, tp) for tp, c in counts.items()), default=(0, ""))
         basis += f", 분류된 오답 {len(classified)}개 중 {top[1]} {top[0]}개({round(100 * top[0] / len(classified))}%)"
+        facts.append((f"{top[1]} 오답", f"{top[0]}개", f"분류된 {len(classified)}개 중 {round(100 * top[0] / len(classified))}%"))
     if easy_share is not None:
         basis += f", 쉬운 문항 오답 비율 {round(easy_share * 100)}%"
-    basis += "."
-    return {"type": t, "basis": basis, "coach": COACH[t], "trust": trust, "n_exams": n, "avg_rate": avg_rate,
+        facts.append(("쉬운 문항 오답", f"{round(easy_share * 100)}%", "내 오답 가운데"))
+    return {"type": t, "basis": basis, "facts": facts, "coach": COACH[t], "trust": trust, "n_exams": n, "avg_rate": avg_rate,
             "counts": counts, "easy_share": easy_share, "hard_rate": (hard_right / hard_total) if hard_total else None,
             "trend": trend, "weak": weak, "n_wrong": len(wrongs), "n_classified": len(classified)}
 

@@ -15,7 +15,7 @@
 
 <div class="grid grid-2">
   <div class="card">
-    <h2>성적 추이 <span class="small muted">{{ kind }} 득점률</span></h2>
+    <h2>성적 추이 <span class="small muted">{{ kind }}, 100점 환산</span></h2>
     {{ kind_tabs(kind, 'teacher.student_detail', kind_counts, sid=s.id) }}
     {% if chart.pts|length > 1 %}
     {% with label = kind %}{% include "_rate_chart.html" %}{% endwith %}
@@ -65,11 +65,11 @@
   {{ kind_tabs(kind, 'teacher.student_detail', kind_counts, sid=s.id, _anchor='mocks') }}
   {% if k.exams %}
   <div class="table-wrap"><table class="cmp tl-5" data-rc-title="0">
-    <tr><th>시험</th><th class="num">점수</th><th class="num">반 평균</th><th class="num">득점률</th><th class="num">틀린 문항</th></tr>
+    <tr><th>시험</th><th class="num">점수</th><th class="num">반 평균</th><th class="num">100점 환산</th><th class="num">틀린 문항</th></tr>
     {% for e in k.exams[:14] %}
     <tr><td>{{ e.title }}{% if e.date %}<br><span class="small muted">{{ e.date|d }}</span>{% endif %}</td>
       <td class="num">{{ '%g'|format(e.score) }} / {{ '%g'|format(e.full) }}</td><td class="num">{{ e.avg }}</td>
-      <td class="num">{{ e.rate if e.rate is not none else '-' }}%</td><td class="num">{{ e.n_wrong }} / {{ e.n }}</td></tr>
+      <td class="num">{{ e.rate if e.rate is not none else '-' }}</td><td class="num">{{ e.n_wrong }} / {{ e.n }}</td></tr>
     {% endfor %}
   </table></div>
   {% else %}<p class="muted">올라온 {{ kind }} 결과가 없어요.</p>{% endif %}

@@ -22,7 +22,7 @@
     {% with chart = kd.chart, label = kd.kind %}{% include "_rate_chart.html" %}{% endwith %}{% endif %}{% endfor %}
     {% elif r.chart %}
     {% set chart = r.chart %}
-    <svg class="chart" viewBox="0 0 {{ chart.w }} {{ chart.h }}" role="img" aria-label="득점률 추이">
+    <svg class="chart" viewBox="0 0 {{ chart.w }} {{ chart.h }}" role="img" aria-label="점수 추이">
       {% for pct in [0, 50, 100] %}{% set y = chart.pad + (chart.h - 2 * chart.pad) * (1 - pct / 100) %}
         <line class="grid-line" x1="{{ chart.pad }}" x2="{{ chart.w - chart.pad }}" y1="{{ y }}" y2="{{ y }}"></line><text x="2" y="{{ y + 4 }}">{{ pct }}</text>{% endfor %}
       <polyline class="line" points="{{ chart.polyline }}"></polyline>

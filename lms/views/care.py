@@ -379,7 +379,7 @@ def parent_report(student_id, limit=6):
     if last:
         lines.append(f"{last['title']} {num_fmt(last['score'])}/{num_fmt(last['full'])}점, 반 평균 {last['avg']}점이에요.")
         if delta:
-            lines.append(f"득점률이 이전 {last['kind'] or '시험'}보다 {abs(delta)}%p {'올랐' if delta > 0 else '내려갔'}어요.")
+            lines.append(f"이전 {last['kind'] or '시험'}보다 100점 환산으로 {abs(delta)}점 {'올랐' if delta > 0 else '내려갔'}어요.")
     if weak:
         low = [u["unit"] for u in units[:6] if u["pct"] == weak["unit"]["pct"]] or [weak["unit"]["unit"]]   # 아래 막대에 보이는 단원 중 같은 값은 모두
         lines.append(f"최근 시험에서 가장 많이 틀린 단원: {', '.join(low)} ({num_fmt(weak['unit']['total'])}점 중 {num_fmt(weak['unit']['got'])}점)")
