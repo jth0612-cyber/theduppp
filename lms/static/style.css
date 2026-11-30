@@ -2862,3 +2862,13 @@ td.nowrap { white-space: nowrap; }
 .pr-fold { margin-top: 14px; border-top: 1px solid var(--rule); }
 .pr-fold summary { padding: 12px 0 2px; font-size: 14px; font-weight: 600; color: var(--accent-ink); cursor: pointer; }
 .pr-fold[open] summary { margin-bottom: 2px; }
+
+/* 학부모 리포트는 이 파일만 불러온다(scale.css 없음). 리포트에 쓰는 뒤늦은 규칙은 여기에 둔다 */
+/* 시험 카드의 숫자는 가로 칸 대신 세로 줄로: 이름표 왼쪽, 값 오른쪽 (2026-11-30 운영자 결정. 칸 수가 달라도 줄이 어긋나지 않는다) */
+.pr-tiles, .pr-tiles.two, .pr-tiles.four { display: block; margin: 12px 0 0; }
+.pr-tiles > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 9px 2px; background: none; border-radius: 0; border-bottom: 1px solid var(--line); text-align: left; }
+.pr-tiles > div:last-child { border-bottom: 0; }
+.pr-tiles dt { font-size: 14px; }
+.pr-tiles dd { margin: 0; font-size: 16px; }
+.pr-cut-tiles { margin-top: 0; border-top: 1px solid var(--line); }
+.pr-units li > span > small { display: block; }
