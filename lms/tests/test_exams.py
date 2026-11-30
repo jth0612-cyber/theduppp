@@ -131,15 +131,9 @@ class Pure(unittest.TestCase):
         st = {"main": "안정형", "sub": "", "desc": "과제를 꾸준히 해내고, 푼 만큼 시험에서도 결과가 나오고 있습니다.",
               "practice": "과제 중 가장 어려운 3문항을 시간을 재고 풀기"}
         t = exams.study_block(st, rep, [rep])
-        self.assertEqual(t.split("\n"), ["공부 유형: 안정형", st["desc"],
-                                         "이번 시험에서는 반 학생 대부분이 맞힌 16번을 놓쳤습니다. 과제와 시험 사이에 차이가 있는지 살펴보겠습니다.",
-                                         "이번 주 실천: 과제 중 가장 어려운 3문항을 시간을 재고 풀기"])
-        st["main"] = "미이행형"
-        self.assertNotIn("확인됩니다", exams.study_block(st, rep, [rep]))     # 시험으로 확인할 수 없음 → 잇는 문장 없음
-        st["main"] = "심화 도전형"                                     # 어려운 문항만 틀렸을 때 (예전에는 KeyError로 학부모 문자 화면이 500)
-        for w in rep["wrongs"]:
-            w["rate"] = 90
-        self.assertIn("기본 문항은 모두 맞혔고", exams.study_block(st, rep, [rep]))
+        self.assertEqual(t.split("\n"), ["공부 유형: 안정형", st["desc"], "이번 주 실천: 과제 중 가장 어려운 3문항을 시간을 재고 풀기"])   # 이번 시험을 평하는 문장은 없다
+        st["main"] = "심화 도전형"                                     # 어려운 문항만 틀렸을 때도 오류 없이
+        self.assertNotIn("확인됩니다", exams.study_block(st, rep, [rep]))
 
     def test_profile_rules(self):
         def h(rate, wrongs, enough=True, n=10):

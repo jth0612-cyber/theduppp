@@ -641,11 +641,11 @@ COACH = {
     "개념 보강형": "틀린 문항의 단원 개념을 개념서로 다시 정리한 뒤, 같은 단원 문항을 다시 풉니다.",
     "자료 해석 보강형": "그래프와 표의 축, 단위, 기울기가 뜻하는 것을 말로 먼저 정리하고 푸는 연습이 필요합니다.",
     "조건 독해 보강형": "문제의 조건과 단서에 표시하며 읽고, 보기를 판단하기 전에 조건을 한 번 더 확인하는 습관이 필요합니다.",
-    "계산 점검형": "풀이 방향은 맞습니다. 단위와 계산 과정을 적어 두고 검산하는 습관이 필요합니다.",
+    "계산 점검형": "단위와 계산 과정을 적어 두고 검산하는 습관이 필요합니다.",
     "시간 운영 보강형": "문항 순서와 시간 배분을 정해 두고 푸는 연습이 필요합니다.",
-    "심화 도전형": "기본 문항은 안정적입니다. 반 전체가 어려워한 고난도 문항 유형을 따로 모아 연습합니다.",
-    "실전 완성형": "실수 없이 안정적입니다. 실전 모의고사에서 시간 운영을 점검하는 단계입니다.",
-    "복합형": "오답이 한 유형으로 몰리지 않습니다. 가장 많은 두 유형부터 차례로 점검합니다.",
+    "심화 도전형": "반 전체가 어려워한 고난도 문항 유형을 따로 모아 연습합니다.",
+    "실전 완성형": "실전 모의고사에서 시간 운영을 점검합니다.",
+    "복합형": "가장 많은 두 유형부터 차례로 점검합니다.",
     "판단 보류": "시험이 더 쌓이면 유형을 판정합니다.",
 }
 
@@ -753,77 +753,9 @@ def study_block(st, rep, hist):
     """st: sysdata.study_type() 결과. 잇는 문장은 신호가 없으면 뺀다."""
     if not st or not st.get("main") or st["main"].startswith("보류"):
         return ""
-    main = re.split(r"[,·/]", st["main"])[0].strip()
-    few = not rep["enough"]
-    easy = [] if few else [a for a in rep["wrongs"] if a["rate"] < SET["hard"]]
-    above = rep["st"]["avg"] is not None and rep["r"]["score"] >= rep["st"]["avg"]
-    classified = [a for a in rep["wrongs"] if a["type"]]
-    past_units = {a["unit"] for h in hist if h["mock"]["id"] != rep["mock"]["id"] for a in h["wrongs"] if a["unit"]}
-    repeated = [a for a in rep["wrongs"] if a["unit"] and a["unit"] in past_units]
-    perfect = not rep["wrong"]
-    nums = lambda xs: ", ".join(str(a["no"]) for a in xs)
-    s = ""
-    if main == "안정형":
-        if easy:
-            s = f"이번 시험에서는 반 학생 대부분이 맞힌 {nums(easy)}번을 놓쳤습니다. 과제와 시험 사이에 차이가 있는지 살펴보겠습니다."
-        elif not above:
-            s = ""                                          # 반 평균보다 낮았다는 말은 하지 않는다 (점수가 이미 있다. 2026-11-30 운영자 결정)
-        else:
-            s = "이번 시험도 반 평균 이상으로, 같은 모습이 확인됩니다." if few else \
-                "이번 시험도 반 평균 이상이고 반 학생 대부분이 맞힌 문항을 모두 맞혀, 같은 모습이 확인됩니다."
-    elif main == "개념 다지기형":
-        concept = [a for a in classified if a["type"] == "개념 부족"]
-        others = [t for t in ERR_TYPES if t != "개념 부족" and any(a["type"] == t for a in classified)]
-        if perfect:
-            s = "이번 시험은 만점으로, 개념이 자리를 잡아 가고 있습니다."
-        elif classified and len(concept) * 2 >= len(classified):
-            s = f"이번 시험 오답 {len(rep['wrong'])}개 중 {len(concept)}개가 개념 부족으로 분류되어, 같은 모습이 확인됩니다."
-        elif repeated:
-            s = f"{nums(repeated)}번은 지난 시험에서도 틀렸던 단원({', '.join(dict.fromkeys(a['unit'] for a in repeated))})이라, 같은 모습이 확인됩니다."
-        elif others:
-            s = f"이번 시험 오답은 개념 부족보다 {', '.join(others[:2])} 쪽이 많았습니다."
-    elif main == "해설 참고형":
-        if above:
-            s = "이번 시험은 반 평균 이상입니다. 혼자 끝까지 푸는 힘이 올라오고 있습니다."
-        elif easy:
-            s = f"혼자 푸는 시험에서 반 학생 대부분이 맞힌 {nums(easy)}번을 놓쳐, 같은 모습이 확인됩니다."
-        else:
-            s = ""
-    elif main == "심화 도전형":
-        if few:
-            s = ""
-        elif perfect:
-            s = "이번 시험은 고난도 문항까지 모두 맞혔습니다."
-        elif not easy:
-            s = f"기본 문항은 모두 맞혔고, 틀린 {nums(rep['wrongs'])}번은 반 전체가 어려워한 문항이라 같은 모습이 확인됩니다."
-        else:
-            s = f"이번에는 반 학생 대부분이 맞힌 {nums(easy)}번도 놓쳐, 기본 문항 점검을 함께 하겠습니다."
-    elif main.startswith("마무리 다듬기형"):
-        slips = [a for a in classified if a["type"] in ("계산 실수", "조건 독해")]
-        if perfect:
-            s = "이번 시험은 실수 없이 만점입니다. 확인하는 습관이 자리를 잡아 가고 있습니다."
-        elif slips:
-            s = f"이번 시험에서도 {nums(slips)}번을 {', '.join(dict.fromkeys(a['type'] for a in slips))} 오류로 놓쳐, 같은 모습이 확인됩니다."
-        elif easy:
-            s = f"이번 시험에서도 반 학생 대부분이 맞힌 {nums(easy)}번을 놓쳐, 같은 모습이 확인됩니다."
-        elif not few:
-            s = "이번 시험에서는 쉬운 문항 실수가 없었습니다. 확인하는 습관이 자리를 잡아 가고 있습니다."
-    elif main.startswith("불안"):
-        if above:
-            s = "이번 시험도 반 평균 이상으로, 실제 실력이 스스로 느끼는 것보다 높다는 점이 확인됩니다."
-    elif main == "양치기형":
-        if repeated:
-            s = f"{nums(repeated)}번은 지난 시험에서도 틀렸던 단원({', '.join(dict.fromkeys(a['unit'] for a in repeated))})입니다. 오답을 다시 푸는 시간이 필요한 모습이 확인됩니다."
-        elif len(hist) > 1 and rep["wrong"]:
-            s = "이번 시험에서는 지난 시험과 같은 단원의 오답이 없었습니다."
-    elif main == "벼락치기형":
-        n = rep["mock"]["n_items"]
-        start = n * 2 // 3 + 1
-        back = [w for w in rep["wrong"] if w >= start]
-        if len(rep["wrong"]) >= 2 and len(back) >= 0.6 * len(rep["wrong"]):
-            s = f"오답 {len(rep['wrong'])}개 중 {len(back)}개가 뒤쪽 문항({start}번 이후)에 몰려 있어, 같은 모습이 확인됩니다."
+    # 이번 시험을 평하는 잇는 문장은 넣지 않는다: 수치는 문자 위쪽에 이미 있고, 여기는 할 일만 알린다 (2026-11-30 운영자 결정)
     head = f"공부 유형: {st['main']}" + (f" (보조: {st['sub']})" if st.get("sub") else "")
-    lines = [head, st.get("desc", "")] + ([s] if s else []) + ([f"이번 주 실천: {st['practice']}"] if st.get("practice") else [])
+    lines = [head, st.get("desc", "")] + ([f"이번 주 실천: {st['practice']}"] if st.get("practice") else [])
     return "\n".join(x for x in lines if x)
 
 
