@@ -67,7 +67,7 @@
     {% for c in classes %}
     <tr>
       <td><a href="{{ url_for('teacher.class_detail', cid=c.id) }}">{{ c.name }}</a></td>
-      <td class="muted">{{ c.description }}</td>
+      <td class="muted rc-wide">{{ c.description }}</td>
       <td class="num">{{ c.student_count }}</td>
     </tr>
     {% endfor %}

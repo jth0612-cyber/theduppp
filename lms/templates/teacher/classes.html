@@ -39,7 +39,7 @@
     <tr>
       <td><span class="badge {{ 'type' if c.track == '단과' else 'gray' }}">{{ c.track }}</span></td>
       <td><a href="{{ url_for('teacher.class_detail', cid=c.id) }}">{{ c.name }}</a></td>
-      <td class="muted">{{ c.description }}</td>
+      <td class="muted rc-wide">{{ c.description }}</td>
       <td class="num">{{ c.student_count }}</td>
       <td class="num">{% if c.exam_avg is not none %}{{ '%g'|format(c.exam_avg) }}<small class="muted">/{{ '%g'|format(c.exam_full) }}문항</small>{% else %}-{% endif %}</td>
       <td class="num">{% if c.mock_avg is not none %}{{ '%g'|format(c.mock_avg) }}<small class="muted">/{{ '%g'|format(c.mock_full) }}점</small>{% else %}-{% endif %}</td>

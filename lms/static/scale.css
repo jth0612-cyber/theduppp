@@ -463,11 +463,16 @@ main:has(#ses-att:checked) .ses-p:not(.ses-p-att), main:has(#ses-rec:checked) .s
   dl.rs-sum:not(.dash-tiles) dd { font-size: 18px; }
 }
 
-/* 34차: 폰의 줄 묶음(표가 카드로 바뀐 것)은 이름표와 값을 한 줄에 최대 두 쌍. 긴 칸과 버튼 칸은 한 줄을 다 쓴다 */
+/* 34차, 35차: 폰의 줄 묶음(표가 카드로 바뀐 것)은 두 칸 격자. 칸마다 이름표와 값을 붙여 쓴다(값이 옆 칸 이름표에 붙어 읽히지 않게).
+   제목, 긴 칸, 버튼이나 사진이 든 칸은 줄 전체를 쓴다. 질문 목록(q-table)은 제 규칙을 그대로 쓴다 */
 @media (max-width: 720px) {
-  main table.rowcards td:not(.rc-title):not(.rc-tag):not(.rc-none) { flex: 0 0 calc(50% - 7px); min-width: 0; justify-content: space-between; }
-  main table.rowcards td.rc-wide, main table.rowcards td:has(button, form, input, select, .btn, img), main table.rowcards td.al-left { flex: 1 1 100%; justify-content: flex-start; }
-  main table.rowcards td:not(.rc-title):not(.rc-tag)::before { flex: none; }
+  main table.rowcards:not(.q-table) tr:not(.rc-head) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 20px; align-items: baseline; }
+  main table.rowcards:not(.q-table) td { min-width: 0; justify-content: flex-start; }
+  main table.rowcards:not(.q-table) td:is(.rc-title, .rc-wide, .hard-cell, .al-left), main table.rowcards:not(.q-table) td:has(button, form, input, select, .btn, img) { grid-column: 1 / -1; }
+  main table.rowcards td::before { flex: none; }
+  main table.rowcards:not(.q-table) td.rc-wide:not(:has(button, form, .btn, img)) { display: block; text-align: left !important; }
+  main table.rowcards:not(.q-table) td.rc-wide:not(:has(button, form, .btn, img))::before { margin-right: 6px; }
+}
 }
 @media (max-width: 720px) { .tp-acts { flex-wrap: wrap; width: 100%; } .tp-acts .btn { flex: 1 1 0; min-height: 48px; justify-content: center; } main table.rowcards td.rc-wide form { width: 100%; } }
 
@@ -490,3 +495,11 @@ main:has(#ses-att:checked) .ses-p:not(.ses-p-att), main:has(#ses-rec:checked) .s
 }
 .round-dd > ul a { justify-content: space-between; gap: 12px; }
 @media (max-width: 720px) { main table.rowcards td.rc-wide { justify-content: flex-start; } }
+
+/* 35차: 마감 점검 */
+@media (max-width: 560px) {
+  dl.rs-sum:not(.dash-tiles) > div > small { flex: 0 0 100%; text-align: right; }
+  .att-filter { gap: 6px; } .att-filter label > span { padding: 0 10px; font-size: 13px; }
+  .wa-item.is-done:not(:has(.wr-edit input:checked)) .wr-opt { width: 100%; box-sizing: border-box; }
+}
+@media (min-width: 901px) { h3 + dl.kv-rows { max-width: 320px; } }
