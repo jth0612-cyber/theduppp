@@ -17,11 +17,25 @@
   <div class="sched-stat"><span class="small muted">상태</span><b>{% if s.week_off %}휴강 주{% elif s.brk %}휴강 (주요 일정){% else %}{{ s.status }}{% endif %}</b>{% if s.brk and s.brk.note %}<span class="small muted">{{ s.brk.note }}</span>{% endif %}</div>
 </div>
 
-<section class="card">
+<div class="seg-pick ses-tabs" role="tablist" aria-label="이 수업에서 할 일">
+  <label><input type="radio" name="ses" id="ses-att" checked><span>출석</span></label>
+  <label><input type="radio" name="ses" id="ses-rec"><span>수업 기록{% if lessons %} {{ lessons|length }}{% endif %}</span></label>
+  <label><input type="radio" name="ses" id="ses-book"><span>배부 교재</span></label>
+</div>
+
+<section class="card ses-p ses-p-att">
   <h2>출석{% call help('출석') %}<p>시트 출결은 같은 날 이 반 수업에 자동으로 반영돼요 <span class="badge gray">시트</span>. 직접 수정한 칸은 시트가 덮어쓰지 않아요.</p><p>출석 수는 지각과 조퇴를 포함해요.</p><p>선택한 칸을 다시 누르면 해제돼요.</p>{% endcall %}</h2>
   <div class="row">
     <form method="post" class="inline-form">{{ csrf() }}<input type="hidden" name="action" value="all_present"><button class="btn small">미체크 학생 모두 출석</button></form>
     <form method="post" class="inline-form">{{ csrf() }}<input type="hidden" name="action" value="sys"><button class="btn small">시트 출결 가져오기</button></form>
+  </div>
+  {% set cnt = namespace(none=0, late=0, early=0, absent=0) %}{% for r in roster %}{% if not r.state %}{% set cnt.none = cnt.none + 1 %}{% elif r.state == '지각' %}{% set cnt.late = cnt.late + 1 %}{% elif r.state == '조퇴' %}{% set cnt.early = cnt.early + 1 %}{% elif r.state == '결석' %}{% set cnt.absent = cnt.absent + 1 %}{% endif %}{% endfor %}
+  <div class="chip-pick att-filter" role="radiogroup" aria-label="보일 학생">
+    <label><input type="radio" name="af" id="af-all" checked><span>전체 {{ roster|length }}</span></label>
+    <label><input type="radio" name="af" id="af-none"><span>미체크 {{ cnt.none }}</span></label>
+    <label><input type="radio" name="af" id="af-late"><span>지각 {{ cnt.late }}</span></label>
+    <label><input type="radio" name="af" id="af-early"><span>조퇴 {{ cnt.early }}</span></label>
+    <label><input type="radio" name="af" id="af-absent"><span>결석 {{ cnt.absent }}</span></label>
   </div>
   <form method="post" data-att>{{ csrf() }}<input type="hidden" name="action" value="attend">
     <ul class="att-rows">
@@ -44,7 +58,7 @@
     <div class="field shrink"><button class="btn">추가</button></div></form>
 </section>
 
-<section class="card">
+<section class="card ses-p ses-p-rec">
   <h2>수업</h2>
   <form method="post" class="row">{{ csrf() }}<input type="hidden" name="action" value="status">
     <div class="field shrink"><div class="seg-pick" role="radiogroup" aria-label="수업 상태">
@@ -54,10 +68,10 @@
   </form>
 </section>
 
-<section class="card" id="lesson">
+<section class="card ses-p ses-p-rec" id="lesson">
   <h2>수업 기록{% call help('수업 기록') %}<p>이 날짜의 수업 기록으로 등록돼요.</p>{% endcall %}</h2>
   {% if lessons %}<ul class="plain-list">{% for l in lessons %}<li><a href="{{ url_for('care.t_lesson', lid=l.id) }}">{{ l.title }}</a><span class="small muted">{{ ('노트 ' ~ l.n_files ~ '장') if l.n_files else '사진 없음' }}</span></li>{% endfor %}</ul>{% endif %}
-  <details><summary>{{ '추가 등록' if lessons else '등록' }}</summary>
+  <details{{ '' if lessons else ' open' }}><summary>{{ '추가 등록' if lessons else '등록' }}</summary>
   <form method="post" action="{{ url_for('care.t_lessons') }}" enctype="multipart/form-data">{{ csrf() }}
     <input type="hidden" name="class_id" value="{{ class_id }}"><input type="hidden" name="day" value="{{ s.day }}"><input type="hidden" name="session" value="{{ sid }}">
     <div class="field"><label for="sl-title">주제</label><input type="text" id="sl-title" name="title" maxlength="120" required placeholder="예: TOPIC 24 산과 염기, 중화 반응"></div>
@@ -68,7 +82,7 @@
   </form></details>
 </section>
 
-<section class="card">
+<section class="card ses-p ses-p-book">
   <h2>배부 교재{% call help('배부 교재') %}<p>주차에 배정한 교재가 기본으로 이 수업에 들어가요. 이 수업만 제외하거나 추가할 수 있어요. 출석한 학생 수만큼 세어요.</p>{% endcall %}</h2>
   <div class="table-wrap"><table data-rc-title="0">
     <tr><th>교재</th><th>구분</th><th>배부</th><th></th></tr>

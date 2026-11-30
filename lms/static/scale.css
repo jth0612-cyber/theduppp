@@ -382,3 +382,25 @@ form.intro-form { flex-wrap: wrap; margin-top: 16px; }
 dl.pr-tiles.four { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 @media (min-width: 560px) { dl.pr-tiles.four { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
 td:has(> .tp-thumbs)::after { content: none !important; }
+
+/* 수업 화면: 출석 / 수업 기록 / 배부 교재 탭 (2026-11-30 운영자 결정). 스크립트 없이 라디오와 :has 로 */
+.ses-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 0 12px; }
+.ses-tabs label { display: block; }
+.ses-tabs label > span { display: flex; align-items: center; justify-content: center; min-height: 44px; }
+main:has(#ses-att:checked) .ses-p:not(.ses-p-att), main:has(#ses-rec:checked) .ses-p:not(.ses-p-rec), main:has(#ses-book:checked) .ses-p:not(.ses-p-book) { display: none; }
+/* 출석 거르기: 수를 누르면 그 학생만 */
+.att-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+.att-filter label { cursor: pointer; }
+.att-filter input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.att-filter label > span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--bg); color: var(--muted); font-size: 14px; font-weight: 600; }
+.att-filter input:checked + span { background: var(--accent-soft); color: var(--accent); }
+.att-filter input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ses-p-att:has(#af-none:checked) .att-rows > li:not(:has(.ar-none:checked)),
+.ses-p-att:has(#af-late:checked) .att-rows > li:not(:has(input[value="지각"]:checked)),
+.ses-p-att:has(#af-early:checked) .att-rows > li:not(:has(input[value="조퇴"]:checked)),
+.ses-p-att:has(#af-absent:checked) .att-rows > li:not(:has(input[value="결석"]:checked)) { display: none; }
+
+/* 학생 질문 상세의 사진은 작은 그림 세 칸(누르면 크게). 답변이 바로 보이게 (2026-11-30 운영자 결정) */
+.q-photos.q-thumbs { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+.q-photos.q-thumbs .question-img { width: 100%; max-height: 150px; object-fit: cover; }
+.paper-sec .card.mt { margin-top: 14px; }

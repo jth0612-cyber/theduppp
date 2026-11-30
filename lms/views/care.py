@@ -72,6 +72,20 @@ def paper_of(mid, student_id):
     return dict(p, reviewer=_staff_name(p["reviewed_by"])), files, marks
 
 
+@bp.route("/s/papers/<int:mid>")
+@student_required
+def s_paper_page(mid):
+    """복습 테스트 첨삭: 시험지 제출과 첨삭 결과. 시험 분석 화면에 있던 칸을 1:1 관리 쪽으로 옮겼다 (2026-11-30 운영자 결정)."""
+    me = _me()
+    if not query("SELECT 1 FROM exam_results WHERE mock_id = ? AND student_id = ?", (mid, me["id"]), one=True):
+        abort(404)
+    mock = query("SELECT m.id, m.round_no, b.title AS book_title, b.kind FROM mocks m JOIN books b ON b.id = m.book_id WHERE m.id = ?", (mid,), one=True)
+    paper, files, marks = paper_of(mid, me["id"])
+    if mock is None or (mock["kind"] != "복습 테스트" and not paper):
+        abort(404)
+    return render_template("student/paper.html", mock=mock, paper=paper, paper_files=files, paper_marks=marks)
+
+
 @bp.route("/s/analysis/<int:mid>/paper", methods=["POST"])
 @student_required
 def s_paper(mid):
@@ -80,7 +94,7 @@ def s_paper(mid):
     if not query("SELECT 1 FROM exam_results WHERE mock_id = ? AND student_id = ?", (mid, me["id"]), one=True):
         abort(404)
     p = query("SELECT * FROM exam_papers WHERE mock_id = ? AND student_id = ?", (mid, me["id"]), one=True)
-    back = url_for("books.analysis_home", mock=mid) + "#paper"
+    back = url_for("care.s_paper_page", mid=mid)
     kind = query("SELECT b.kind FROM mocks m JOIN books b ON b.id = m.book_id WHERE m.id = ?", (mid,), one=True)
     if not p and (not kind or kind["kind"] != "복습 테스트"):        # 시험지 첨삭은 복습 테스트만 (모의고사는 1:1 피드백)
         flash("모의고사는 Full 모의고사 피드백으로 요청해 주세요.", "error")
@@ -150,7 +164,7 @@ def t_paper(pid):
         audit("paper_review", f"paper:{pid}")
         from views.pwa import notify_student
         notify_student(p["student_id"], "복습 테스트 첨삭 완료", exams.exam_title(rep["mock"]),
-                       url_for("books.analysis_home", mock=p["mock_id"]) + "#paper")
+                       url_for("care.s_paper_page", mid=p["mock_id"]))
         flash(f"{p['name']} 학생 복습 테스트 첨삭을 저장했어요.", "ok")
         return redirect(url_for("care.t_paper", pid=pid))        # 등록은 등록만. 이전, 다음, 닫기는 따로 누른다
     _, files, marks = paper_of(p["mock_id"], p["student_id"])

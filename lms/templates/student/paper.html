@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ mock.book_title }} {{ mock.round_no }}회 첨삭 | 정태혁 통합과학 lab{% endblock %}
+{% block content %}
+<p class="crumb"><a href="{{ url_for('feedback.s_list') }}">← 1:1 관리</a></p>
+<div class="page-head"><h1>{{ mock.book_title }} {{ mock.round_no }}회 첨삭</h1><a class="btn" href="{{ url_for('books.analysis_home', mock=mock.id) }}">시험 분석</a></div>
+<section class="paper-sec" id="paper" aria-label="복습 테스트 첨삭">
+    <ol class="hw-steps" aria-label="진행 상태">
+    <li class="{{ 'on' if paper }}"><b>시험지 제출</b><span>{{ paper.submitted_at|dt if paper else '-' }}</span></li>
+    <li class="{{ 'on' if paper }}{{ ' now' if paper and paper.status != 'done' }}"><b>첨삭</b><span>{% if paper and paper.status != 'done' %}첨삭 대기{% elif paper %}완료{% else %}-{% endif %}</span></li>
+    <li class="{{ 'on' if paper and paper.status == 'done' }}"><b>문항별 첨삭</b><span>{% if paper and paper.status == 'done' %}{{ paper.reviewed_at|dt }}<span class="sep" aria-hidden="true"></span>{{ paper.reviewer }}{% else %}-{% endif %}</span></li>
+  </ol>
+  {% if paper and paper.status == 'done' and paper.comment %}<section class="mock-review"><h2>첨삭 코멘트 <span>{{ paper.reviewer }}</span></h2><div class="pre">{{ paper.comment }}</div></section>{% endif %}
+  {% if paper and paper.status == 'done' and paper_marks %}
+  <ul class="pm-list" aria-label="문항별 첨삭">{% for no, pm in paper_marks|dictsort %}<li><b>{{ no }}번</b>{% if pm.reason %} <span class="badge">{{ pm.reason }}</span>{% endif %} {{ pm.memo }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if paper_files %}<div class="q-photos">{% for fid in paper_files %}<a href="{{ url_for('student.file', fid=fid, inline=1) }}" target="_blank" rel="noopener"><img class="question-img" src="{{ url_for('student.file', fid=fid, inline=1) }}" alt="내 시험지 사진 {{ loop.index }}"></a>{% endfor %}</div>{% endif %}
+  {% if not paper or paper.status != 'done' %}
+  <form method="post" action="{{ url_for('care.s_paper', mid=mock.id) }}" enctype="multipart/form-data" class="card mt">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><input type="file" id="pp-image" name="image" multiple accept=".png,.jpg,.jpeg,image/png,image/jpeg" required class="drop-input">
+      <label for="pp-image" class="drop"><b>시험지 사진 선택</b><span>PNG, JPG 6장까지{% if paper %}<span class="sep" aria-hidden="true"></span>다시 제출하면 이전 사진은 삭제돼요{% endif %}</span></label></div>
+    <div class="field"><label for="pp-note">조교에게 한 줄</label><input type="text" id="pp-note" name="note" maxlength="1000" placeholder="선택" value="{{ paper.note if paper else '' }}"></div>
+    <button class="btn primary">{{ '다시 제출' if paper else '시험지 제출' }}</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

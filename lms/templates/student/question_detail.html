@@ -33,7 +33,7 @@
 <div class="card">
   <div class="pre">{{ q.body }}</div>
   {% set photos = question_photos(q) %}{% if photos %}
-    <div class="q-photos mt">{% for fid in photos %}<a href="{{ url_for('student.file', fid=fid, inline=1) }}" target="_blank" rel="noopener"><img class="question-img" src="{{ url_for('student.file', fid=fid, inline=1) }}" alt="첨부 사진 {{ loop.index }}"></a>{% endfor %}</div>
+    <div class="q-photos q-thumbs mt">{% for fid in photos %}<a href="{{ url_for('student.file', fid=fid, inline=1) }}" target="_blank" rel="noopener"><img class="question-img" src="{{ url_for('student.file', fid=fid, inline=1) }}" alt="첨부 사진 {{ loop.index }}"></a>{% endfor %}</div>
   {% endif %}
 </div>
 

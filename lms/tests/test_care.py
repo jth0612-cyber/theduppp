@@ -252,7 +252,7 @@ class Care(unittest.TestCase):
         page = self.ta.get(f"/t/papers/{p['id']}").data.decode()
         self.assertIn("4번 풀이 봐 주세요", page); self.assertIn('name="r3"', page); self.assertNotIn('name="r1"', page)  # 틀린 문항만
         self.ta.post(f"/t/papers/{p['id']}", data={"r3": "계산 실수", "m3": "몰 비를 1:1로 계산", "r4": "자료 해석", "comment": "그래프 축부터 확인"})
-        page = self.c1.get(f"/s/analysis?mock={mid}").data.decode()
+        page = self.c1.get(f"/s/analysis?mock={mid}").data.decode() + self.c1.get(f"/s/papers/{mid}").data.decode()   # 첨삭 칸은 따로 연 화면에 있다
         self.assertIn("몰 비를 1:1로 계산", page); self.assertIn("그래프 축부터 확인", page); self.assertIn("박조교 조교 첨삭", page)
         r = self.c1.post(f"/s/analysis/{mid}/paper", data={"image": [(io.BytesIO(PNG), "b.png")]}, content_type="multipart/form-data",
                          follow_redirects=True)
@@ -301,7 +301,7 @@ class Care(unittest.TestCase):
         with self.app.app_context():
             self.assertIsNone(query("SELECT 1 FROM exam_papers", one=True))              # 모의고사에는 시험지 첨삭 없음
         page = self.c1.get(f"/s/analysis?mock={rmid}").data.decode()
-        self.assertIn('id="h-paper"', page); self.assertNotIn('id="h-fb"', page)       # 복테 회차: 시험지 첨삭 칸만
+        self.assertIn(f'/s/papers/{rmid}"', page); self.assertNotIn('id="h-fb"', page); self.assertEqual(self.c1.get(f"/s/papers/{rmid}").status_code, 200); self.assertEqual(self.c1.get(f"/s/papers/{mmid}").status_code, 404)       # 복테 회차: 시험지 첨삭 칸만
         nav = self.ta.get("/t/").data.decode()
         self.assertIn("질문과 첨삭", nav); self.assertNotIn("1:1 관리", nav)             # 답할 것 세 가지는 한 메뉴
         for u in ("/t/questions", "/t/papers", "/t/feedback"):                            # 세 목록 위에 서로 오가는 칩

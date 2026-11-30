@@ -114,7 +114,7 @@ def ask(mid):
     kind = query("SELECT b.kind FROM mocks m JOIN books b ON b.id = m.book_id WHERE m.id = ?", (mid,), one=True)
     if t is None and kind["kind"] != "모의고사":                     # 1:1 피드백은 모의고사만 (복습 테스트는 시험지 첨삭)
         flash("복습 테스트는 복습 테스트 첨삭(시험지 사진)으로 요청해 주세요.", "error")
-        return redirect(url_for("books.analysis_home", mock=mid) + "#paper")
+        return redirect(url_for("care.s_paper_page", mid=mid))
     if t is None:
         tid = execute("INSERT INTO feedback_threads (mock_id, user_id) VALUES (?, ?)", (mid, g.user["id"]))
     else:
