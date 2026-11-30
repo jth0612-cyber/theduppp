@@ -42,7 +42,7 @@
 {%- set groups = [
   (None, [
     ('teacher.dashboard', '대시보드', 'dash', ep == 'teacher.dashboard', 0),
-    ('teacher.questions', '질문과 첨삭', 'chat', ep.startswith('teacher.question') or ep in ('care.t_papers', 'care.t_paper', 'link.t_task_photos') or ep.startswith('feedback.'), (question_wait or 0) + (paper_wait or 0) + (feedback_wait or 0) + (task_wait or 0)),
+    ('teacher.questions', 'Q&A 및 관리', 'chat', ep.startswith('teacher.question') or ep in ('care.t_papers', 'care.t_paper', 'link.t_task_photos') or ep.startswith('feedback.'), (question_wait or 0) + (paper_wait or 0) + (feedback_wait or 0) + (task_wait or 0)),
     ('care.t_lessons', '수업 기록', 'folder', ep in ('care.t_lessons', 'care.t_lesson'), 0),
     ('books.teacher_books', '시험 관리', 'book', ep in ('books.teacher_books', 'books.teacher_book', 'books.teacher_mock', 'books.mock_sms'), 0),
     ('teacher.classes', '반', 'users', ep.startswith('teacher.class'), 0),
