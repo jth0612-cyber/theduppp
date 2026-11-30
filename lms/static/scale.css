@@ -367,12 +367,10 @@ form.intro-form { flex-wrap: wrap; margin-top: 16px; }
 .wa-item .wr-more { clear: none; }
 .wa-item::after { content: ""; display: block; clear: both; }
 /* 강사 폰 대시보드: 숫자 칸 셋을 한 줄에 */
-@media (max-width: 560px) { .dash-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } .dash-tiles > div { padding: 12px 10px 10px; } .dash-tiles dd { font-size: 20px; } }
 /* 단원별 정답률: 문항 수는 늘 단원 이름 아래 줄에 */
 .pr-units li > span > small, .unit-bars li > span > small { display: block; }
 /* 성적 변화: 그래프 카드와 회차 목록 카드 사이에 접힌 단원별 정답률 */
 .sys-scores + details.unit-sec { margin: 0 0 12px; }
-@media (max-width: 560px) { dl.rs-sum.dash-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } dl.rs-sum.dash-tiles > div:last-child { grid-column: auto !important; } }
 /* 30차: 사진을 아직 안 낸 과제의 제출 버튼은 줄 너비를 다 쓴다 (왼쪽이 비어 보였다) */
 .task-omr:not(:has(.task-thumb)) .btn { width: 100%; margin-left: 0; justify-content: center; min-height: 48px; }
 
@@ -404,3 +402,27 @@ main:has(#ses-att:checked) .ses-p:not(.ses-p-att), main:has(#ses-rec:checked) .s
 .q-photos.q-thumbs { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
 .q-photos.q-thumbs .question-img { width: 100%; max-height: 150px; object-fit: cover; }
 .paper-sec .card.mt { margin-top: 14px; }
+
+/* 폰에서는 정보 칸을 한 줄에 최대 둘까지만 (2026-11-30 운영자 결정). 짝수는 두 칸, 홀수는 세로 줄(이름표 왼쪽, 값 오른쪽) */
+@media (max-width: 560px) {
+  /* 두 칸 */
+  .ah-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ah-stats a + a { border-left: 0; }
+  .ah-stats a:nth-child(even) { border-left: 1px solid var(--edge); }
+  .ah-stats a:nth-child(n+3) { border-top: 1px solid var(--edge); }
+  .att-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wa-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .room-now { grid-template-columns: 1fr; }
+  /* 세로 줄 */
+  .my-stats:not(.my-stats-2) { display: block; text-align: left; }
+  .my-stats:not(.my-stats-2) > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--edge); }
+  .my-stats:not(.my-stats-2) > div:last-child { border-bottom: 0; }
+  .my-stats:not(.my-stats-2) dt { flex-direction: row; gap: 10px; font-size: 15px; }
+  .my-stats:not(.my-stats-2) dd { margin: 0; font-size: 18px; }
+  dl.rs-sum.dash-tiles, .sched-stats { display: block; padding: 4px 16px; border-radius: 16px; background: var(--sheet); box-shadow: 0 1px 3px rgba(25, 31, 40, .06); }
+  dl.rs-sum.dash-tiles > div, .sched-stats > .sched-stat { display: flex; flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding: 11px 0; border: 0; border-bottom: 1px solid var(--edge); border-radius: 0; background: none; box-shadow: none; }
+  dl.rs-sum.dash-tiles > div:last-child, .sched-stats > .sched-stat:last-child { border-bottom: 0; }
+  dl.rs-sum.dash-tiles dt, .sched-stat > span:first-child { font-size: 14px; }
+  dl.rs-sum.dash-tiles dd, .sched-stat b { font-size: 17px; }
+  .sched-stat > span:nth-child(n+3) { flex: 0 0 100%; text-align: right; }
+}
