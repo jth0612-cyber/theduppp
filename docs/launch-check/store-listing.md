@@ -62,7 +62,7 @@ Play Console의 칸 이름은 기억으로 적었다. 화면과 다르면 화면
 
 ### 앱 이름
 
-통합과학 lab
+THedu
 
 ### 간단한 설명 (Play, 80자 이내)
 
@@ -135,7 +135,7 @@ Native features: push notifications (Firebase Cloud Messaging) for answers and n
 
 | 칸 | 값 |
 |---|---|
-| 이름 | 통합과학 lab |
+| 이름 | THedu |
 | 부제 | 정태혁 통합과학 수강생용 학습 관리 |
 | 번들 ID | com.thedulab.app |
 | SKU | thedulab-app (바깥에 보이지 않는 관리용 값) |

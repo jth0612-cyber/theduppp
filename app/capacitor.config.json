@@ -1,6 +1,6 @@
 {
   "appId": "com.thedulab.app",
-  "appName": "통합과학 lab",
+  "appName": "THedu",
   "webDir": "www",
   "server": {
     "url": "https://thedulab.com",

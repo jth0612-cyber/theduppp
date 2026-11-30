@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">통합과학 lab</string>
-    <string name="title_activity_main">통합과학 lab</string>
+    <string name="app_name">THedu</string>
+    <string name="title_activity_main">THedu</string>
     <string name="package_name">com.thedulab.app</string>
     <string name="custom_url_scheme">com.thedulab.app</string>
 </resources>
