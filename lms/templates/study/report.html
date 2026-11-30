@@ -41,9 +41,9 @@
 
   {% if r.units %}
   <section class="rs-sec">
-    <h2>단원별 이해도</h2>
+    <h2>단원별 정답률</h2>
     {% for season, units in r.units|dictsort|reverse %}
-    <p class="small muted rs-sub">{{ season }}<span class="sep" aria-hidden="true"></span>그 단원 문항에서 맞힌 배점 비율</p>
+    <p class="small muted rs-sub">{{ season }} 전체<span class="sep" aria-hidden="true"></span>득점 기준</p>
     <ul class="rs-bars">{% for u in units %}{% set p = (u.pct or 0)|round|int %}
       <li><span>{{ u.unit }}</span><span class="mini-bar"><span class="pg-fill w-{{ (p // 10 * 10)|int }}{{ ' is-low' if p < 60 }}"></span></span><b>{{ p }}%</b></li>{% endfor %}</ul>
     {% endfor %}
