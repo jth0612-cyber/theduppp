@@ -286,6 +286,27 @@ class Upload(unittest.TestCase):
         self.assertIn("오답 분석", page); self.assertIn("자료 해석", page); self.assertIn("반 선택 비율", page)
         # 학생은 문자·업로드 화면을 볼 수 없다
         self.assertNotEqual(s.get(f"/t/mocks/{self.mid}/sms").status_code, 200)
+        # 센드엠: 키가 없으면 단추도 발송 경로도 없다
+        self.assertNotIn("명 발송", page := self.ta.get(f"/t/mocks/{self.mid}/sms").data.decode())
+        self.assertEqual(self.ta.post(f"/t/mocks/{self.mid}/sms/send", data={"sid": self.sid["학생00"]}).status_code, 404)
+        import os, sendm
+        from unittest import mock
+        sent = []
+
+        def fake(body, request_id):
+            sent.append((body, request_id))
+            return {"code": "0" if body["receiveNos"] != "010-1234-5601" else "102", "message": "x", "data": {"msgId": len(sent)}}
+        with mock.patch.dict(os.environ, {"SENDM_USER_ID": "u", "SENDM_API_KEY": "k", "SENDM_CALLER": "02-000-0000"}),                 mock.patch.object(sendm, "_post", fake), mock.patch.object(sendm.threading, "Thread", lambda target, args, **k: type("T", (), {"start": lambda s: target(*args)})()):
+            self.assertIn("12명 발송", self.ta.get(f"/t/mocks/{self.mid}/sms").data.decode())
+            r = self.ta.post(f"/t/mocks/{self.mid}/sms/send", data={"sid": self.sid["학생00"]}, follow_redirects=True).data.decode()
+            self.assertIn("발송했어요", r); self.assertIn("다시 발송", r)
+            self.assertEqual(sent[0][0]["receiveNos"], "010-1234-5600"); self.assertEqual(sent[0][0]["smsType"], "LMS")
+            self.assertTrue(sent[0][0]["message"].startswith("[정태혁 통합과학]"))
+            self.ta.post(f"/t/mocks/{self.mid}/sms/send", data={})         # 나머지 11명. 접수 거부된 한 명은 다시 대상에 남는다
+            self.assertEqual(len(sent), 12)
+            page = self.ta.get(f"/t/mocks/{self.mid}/sms").data.decode()
+            self.assertIn("1명 발송", page); self.assertIn("발송함", page)
+            s.post(f"/t/mocks/{self.mid}/sms/send", data={}); self.assertEqual(len(sent), 12)      # 학생은 발송할 수 없다
 
     def test_practice_class_isolated(self):
         """실장 TEST반: 가상 학생 50명, 연습 회차에서만 채점되고 실제 회차에는 섞이지 않는다."""

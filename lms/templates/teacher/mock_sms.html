@@ -7,8 +7,9 @@
 <p class="crumb"><a href="{{ url_for('books.mock_sms', mid=m.id, q=keep.q, cls=keep.cls, type=keep.type) }}">← 학부모 문자</a></p>
 <div class="page-head">
   <div><h1>{{ one.r.name }} <span class="small muted">{{ one.r.cls }}</span></h1>
-    <p class="muted small">{{ title }}<span class="sep" aria-hidden="true"></span>{{ one.phone or '연락처 없음' }}<span class="sep" aria-hidden="true"></span>{{ one.bytes }}바이트{% if one.state %}<span class="sep" aria-hidden="true"></span>{{ one.state }}{% endif %}</p></div>
-  <button type="button" class="btn primary" data-copy="sms-{{ one.r.student_id }}">문자 복사</button>
+    <p class="muted small">{{ title }}<span class="sep" aria-hidden="true"></span>{{ one.phone or '연락처 없음' }}<span class="sep" aria-hidden="true"></span>{{ one.bytes }}바이트{% if one.state %}<span class="sep" aria-hidden="true"></span>{{ one.state }}{% endif %}{% if one.sent %}<span class="sep" aria-hidden="true"></span>발송 {{ one.sent|dt }}{% endif %}</p></div>
+  <div class="row"><button type="button" class="btn{{ '' if can_send and not one.state else ' primary' }}" data-copy="sms-{{ one.r.student_id }}">문자 복사</button>
+    {% if can_send and not one.state %}<form method="post" action="{{ url_for('books.mock_sms_send', mid=m.id) }}" data-confirm="{{ one.r.name }} 학부모에게 {{ '다시 ' if one.sent }}발송할까요?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="type" value="{{ keep.type or '' }}"><input type="hidden" name="cls" value="{{ keep.cls or '' }}"><input type="hidden" name="q" value="{{ keep.q or '' }}"><input type="hidden" name="sid" value="{{ one.r.student_id }}"><button class="btn primary">{{ '다시 발송' if one.sent else '문자 발송' }}</button></form>{% endif %}</div>
 </div>
 <div class="card sms-item">
   <pre class="sms-text" id="sms-{{ one.r.student_id }}">{{ one.text }}</pre>
@@ -27,7 +28,8 @@
   <div><h1>학부모 문자{% call help('학부모 문자') %}<p>반 통계 기준이고 2000바이트 이내예요.</p>{% endcall %}</h1>
     <p class="muted small">{{ title }}<span class="sep" aria-hidden="true"></span>{{ all_n }}명</p></div>
   <div class="row"><a class="btn" href="{{ url_for('books.ta_notes_csv') }}">피드백 모음 다운로드</a>
-    <a class="btn" href="{{ url_for('books.mock_sms', mid=m.id, csv=1, type=keep.type) }}">엑셀 다운로드</a></div>
+    <a class="btn" href="{{ url_for('books.mock_sms', mid=m.id, csv=1, type=keep.type) }}">엑셀 다운로드</a>
+    {% if can_send and to_send %}<form method="post" action="{{ url_for('books.mock_sms_send', mid=m.id) }}" data-confirm="{{ cls or '모든 반' }} {{ to_send }}명에게 발송할까요? 되돌릴 수 없어요."><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="type" value="{{ keep.type or '' }}"><input type="hidden" name="cls" value="{{ keep.cls or '' }}"><input type="hidden" name="q" value="{{ keep.q or '' }}"><button class="btn primary">{{ to_send }}명 발송</button></form>{% endif %}</div>
 </div>
 <nav class="tabs" aria-label="문자 종류">{% for v, label in (('result', '수업 직후 결과'), ('detail', '상세 피드백'), ('full', '문항 분석')) %}<a href="{{ url_for('books.mock_sms', mid=m.id, q=keep.q, cls=keep.cls, type=v if v != 'result' else None) }}" class="{{ 'is-on' if kind == v }}"{% if kind == v %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
 <form method="get" class="find find-wide" role="search">
@@ -42,7 +44,7 @@
     {% for x in rows %}
     <li><a href="{{ url_for('books.mock_sms', mid=m.id, sid=x.r.student_id, q=keep.q, cls=keep.cls, type=keep.type) }}">
       <span class="lr-main"><b class="lr-title">{{ x.r.name }}</b><span class="lr-sub">{{ x.r.cls }}<span class="sep" aria-hidden="true"></span>{{ x.phone or '연락처 없음' }}</span></span>
-      <span class="lr-end">{% if x.state %}<span class="badge danger">{{ x.state }}</span>{% elif x.r.ta_note %}<span class="badge answered">피드백 있음</span>{% endif %}</span></a></li>
+      <span class="lr-end">{% if x.state %}<span class="badge danger">{{ x.state }}</span>{% elif x.sent %}<span class="badge answered">발송함</span>{% elif x.r.ta_note %}<span class="badge answered">피드백 있음</span>{% endif %}</span></a></li>
     {% endfor %}
   </ul>
   {% if total > rows|length %}<p class="center mt"><a class="btn" href="{{ url_for('books.mock_sms', mid=m.id, q=keep.q, cls=keep.cls, type=keep.type, n=n + 20) }}">20명 더 보기 <span class="small muted">{{ rows|length }}/{{ total }}</span></a></p>{% endif %}

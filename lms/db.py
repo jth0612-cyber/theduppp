@@ -340,6 +340,19 @@ CREATE TABLE IF NOT EXISTS audit_log (
     created_at  TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
 );
 CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_log(created_at);
+-- 학부모 문자 발송 기록 (sendm.py). 번호와 본문은 남기지 않는다
+CREATE TABLE IF NOT EXISTS sms_log (
+    id          INTEGER PRIMARY KEY,
+    mock_id     INTEGER NOT NULL,
+    student_id  INTEGER NOT NULL,
+    kind        TEXT NOT NULL,
+    ok          INTEGER NOT NULL,
+    msg_id      TEXT NOT NULL DEFAULT '',
+    note        TEXT NOT NULL DEFAULT '',
+    by_user     INTEGER,
+    sent_at     TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+);
+CREATE INDEX IF NOT EXISTS idx_sms_log_mock ON sms_log(mock_id, kind, student_id);
 -- ---------- 교재 분석실 ----------
 -- 교재 (이용 기간이 끝나면 분석실을 볼 수 없다)
 CREATE TABLE IF NOT EXISTS books (

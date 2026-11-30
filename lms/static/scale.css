@@ -516,3 +516,7 @@ main table td.num, main table th.num, main table.cmp td.num, .prog td.num, .prog
 .pay-tbl th, .pay-tbl td { padding-left: 4px; padding-right: 4px; }
 .pay-tbl th.num { white-space: nowrap; width: 14% !important; }
 .pay-tbl .vline { border-left: 1px solid var(--edge); }
+
+/* 문자 발송 단추: 폼에 든 단추도 옆 단추와 같은 줄, 같은 높이 */
+.page-head .row > form { display: inline-flex; margin: 0; }
+.page-head .row > form .btn { margin: 0; }

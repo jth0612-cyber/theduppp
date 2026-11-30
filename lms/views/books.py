@@ -514,6 +514,66 @@ def omr_clear(mid):
     return redirect(url_for("books.teacher_mock", mid=mid, tab="omr") + "#omr")
 
 
+def _sms_kind():
+    v = request.values.get("type")
+    return v if v in ("detail", "full") else "result"
+
+
+def _sms_one(mid, r, kind, cs):
+    """한 명의 문자: 연락처, 상태, 원문. result·detail: exams.weekly_sms, full: 예전 분석 문자(exams.compose_sms)"""
+    import exams
+    from views.care import parent_token
+    phone = decrypt(r["parent_phone_enc"])
+    link = f"{request.url_root.rstrip('/')}{url_for('care.parent_page', token=parent_token(r['student_id']))}"
+    if kind == "full":
+        text = exams.sms_for(mid, r["student_id"], cs) + f"\n\n학생 리포트: {link}"
+    else:
+        week_no = exams.week_tests(mid, r["student_id"])[0]          # 지난주 문자의 주소도 그 주차로 열리게
+        text = exams.weekly_sms(mid, r["student_id"], kind, f"{link}?w={week_no or 'm%d' % mid}")
+    return {"r": r, "phone": phone, "state": "수신미동의" if not r["sms_ok"] else ("연락처없음" if not phone else ""),
+            "text": text, "bytes": exams.sms_bytes(text)}
+
+
+def _sms_sent(mid, kind):
+    """이 회차, 이 종류의 문자를 접수시킨 학생: {student_id: 마지막 발송 시각}"""
+    return {x["student_id"]: x["at"] for x in query(
+        "SELECT student_id, MAX(sent_at) AS at FROM sms_log WHERE mock_id = ? AND kind = ? AND ok = 1 GROUP BY student_id", (mid, kind))}
+
+
+@bp.route("/t/mocks/<int:mid>/sms/send", methods=["POST"])
+@staff_required
+def mock_sms_send(mid):
+    """센드엠으로 학부모 문자 발송. sid 가 있으면 그 한 명(다시 보내기 가능), 없으면 고른 반에서 아직 안 보낸 학생 모두."""
+    import exams
+    import sendm
+    m = exams.load_mock(mid) or abort(404)
+    if not m["n_items"] or not sendm.ready():
+        abort(404)
+    cs, kind = exams.class_stats(mid), _sms_kind()
+    sid, cls = request.form.get("sid", type=int), request.form.get("cls", "")
+    back = url_for("books.mock_sms", mid=mid, sid=sid, q=request.form.get("q") or None, cls=cls or None, type=kind if kind != "result" else None)
+    if sid:
+        rows = [r for r in cs["rows"] if r["student_id"] == sid] or abort(404)
+    else:
+        done = _sms_sent(mid, kind)
+        rows = [r for r in cs["rows"] if (not cls or r["cls"] == cls) and r["student_id"] not in done]
+    ones = [x for x in (_sms_one(mid, r, kind, cs) for r in rows) if not x["state"]]
+    if not ones:
+        flash("발송할 학생이 없어요.", "error")
+        return redirect(back)
+    stamp = datetime.now().strftime("%Y%m%d%H") if sid else date.today().strftime("%Y%m%d")   # 한 명 다시 보내기는 한 시간에 한 번
+    jobs = [{"phone": x["phone"], "text": x["text"], "request_id": f"m{mid}-s{x['r']['student_id']}-{kind}-{stamp}",
+             "mock_id": mid, "student_id": x["r"]["student_id"], "kind": kind, "by_user": g.user["id"]} for x in ones]
+    sendm.dispatch(jobs, current_app.config["DATABASE"], wait=bool(sid))
+    audit("sms_send", f"mock:{mid} {kind} " + (f"student:{sid}" if sid else f"n:{len(jobs)} cls:{cls or '모든 반'}"))
+    if sid:
+        last = query("SELECT ok, note FROM sms_log WHERE mock_id = ? AND student_id = ? AND kind = ? ORDER BY id DESC LIMIT 1", (mid, sid, kind), one=True)
+        flash("발송했어요." if last and last["ok"] else f"발송하지 못했어요. {last['note'] if last else ''}".strip(), "ok" if last and last["ok"] else "error")
+    else:
+        flash(f"{len(jobs)}명에게 발송하고 있어요.", "ok")
+    return redirect(back)
+
+
 @bp.route("/t/mocks/<int:mid>/sms")
 @staff_required
 def mock_sms(mid):
@@ -523,23 +583,17 @@ def mock_sms(mid):
     if not m["n_items"]:
         abort(404)
     cs = exams.class_stats(mid)
-    from views.care import parent_token
-    root = request.url_root.rstrip("/")
+    import sendm
+    kind = _sms_kind()
+    sent = _sms_sent(mid, kind) if sendm.ready() else {}
 
     def head(r):                                   # 목록 한 줄: 문자를 만들지 않는다
         phone = decrypt(r["parent_phone_enc"])
-        return {"r": r, "phone": phone, "state": "수신미동의" if not r["sms_ok"] else ("연락처없음" if not phone else "")}
+        return {"r": r, "phone": phone, "state": "수신미동의" if not r["sms_ok"] else ("연락처없음" if not phone else ""),
+                "sent": sent.get(r["student_id"])}
 
-    kind = request.args.get("type") if request.args.get("type") in ("detail", "full") else "result"
-
-    def full(r):                                   # 한 명의 문자 원문. result·detail: exams.weekly_sms, full: 예전 분석 문자(exams.compose_sms)
-        link = f"{root}{url_for('care.parent_page', token=parent_token(r['student_id']))}"
-        if kind == "full":
-            text = exams.sms_for(mid, r["student_id"], cs) + f"\n\n학생 리포트: {link}"
-        else:
-            week_no = exams.week_tests(mid, r["student_id"])[0]          # 지난주 문자의 주소도 그 주차로 열리게
-            text = exams.weekly_sms(mid, r["student_id"], kind, f"{link}?w={week_no or 'm%d' % mid}")
-        return dict(head(r), text=text, bytes=exams.sms_bytes(text))
+    def full(r):
+        return dict(_sms_one(mid, r, kind, cs), sent=sent.get(r["student_id"]))
 
     if request.args.get("csv"):
         # 엑셀 한 파일: '전체' 시트와 반마다 한 시트 (2026-11-30 운영자 결정)
@@ -575,10 +629,12 @@ def mock_sms(mid):
         i = next((k for k, x in enumerate(rows) if x["student_id"] == sid), None)
         nxt = rows[i + 1] if i is not None and i + 1 < len(rows) else None
         audit("sms_view", f"mock:{mid} student:{sid}")
-        return render_template("teacher/mock_sms.html", m=m, kind=kind, one=full(r), nxt=nxt, keep=keep, title=exams.exam_title(m))
+        return render_template("teacher/mock_sms.html", m=m, kind=kind, one=full(r), nxt=nxt, keep=keep, title=exams.exam_title(m), can_send=sendm.ready())
     n = max(20, min(request.args.get("n", 20, type=int), 2000))
     audit("sms_view", f"mock:{mid}")
-    return render_template("teacher/mock_sms.html", m=m, kind=kind, one=None, rows=[head(r) for r in rows[:n]], total=len(rows), all_n=len(cs["rows"]), n=n,
+    heads = [head(r) for r in rows]
+    return render_template("teacher/mock_sms.html", m=m, kind=kind, one=None, rows=heads[:n], total=len(rows), all_n=len(cs["rows"]), n=n,
+                           can_send=sendm.ready(), to_send=sum(1 for x in heads if not x["state"] and not x["sent"]) if not word else 0,
                            classes=sorted({r["cls"] for r in cs["rows"]}), word=word, cls=cls, keep=keep, title=exams.exam_title(m))
 
 
