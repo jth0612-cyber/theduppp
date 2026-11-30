@@ -42,17 +42,7 @@
   <div class="learn-card" id="h-learn"><h2>누적 학습 유형<span class="sep" aria-hidden="true"></span>{{ prof.type }}</h2>
     <dl class="learn-facts">{% for k, v, sub in prof.facts %}<div><dt>{{ k }}</dt><dd>{{ v }}{% if sub and sub.startswith('/') %}<small>{{ sub }}</small>{% endif %}</dd>{% if sub and not sub.startswith('/') %}<small>{{ sub }}</small>{% endif %}</div>{% endfor %}</dl></div>
   {% endif %}
-  <ul class="ss-list">
-    {% for e in o.exams %}
-    <li class="ss-row">
-      <div class="ss-main"><a class="ss-go" href="{{ url_for('books.analysis_home', mock=e.mock_id) }}"><b>{{ e.title }}</b></a><span class="small muted">{{ (e.date or '')|d }}<span class="sep" aria-hidden="true"></span>틀린 문항 {{ e.n_wrong }}개{% if e.wrong_nos %}<span class="sep" aria-hidden="true"></span>{{ e.wrong_nos|join(', ') }}{% endif %}</span></div>
-      <div class="ss-num"><span class="ss-score"><b>{{ fmt(e.score) }}</b><small> / {{ fmt(e.full) }}{{ '문항' if e.kind == '복습 테스트' else '점' }}</small></span><span class="small muted">반 평균 {{ fmt(e.avg) }}</span></div>
-    </li>
-    {% endfor %}
-  </ul>
-</section>
-{% endfor %}
-
+  </section>
 {% if units %}
 <details class="fold-sec unit-sec" id="h-unit">
   <summary>단원별 정답률 <span class="small muted">최근 6회</span></summary>
@@ -73,6 +63,18 @@
 </div>
 </details>
 {% endif %}
+<section class="card sys-scores" aria-label="{{ o.kind }} 회차별 점수">
+  <ul class="ss-list">
+    {% for e in o.exams %}
+    <li class="ss-row">
+      <div class="ss-main"><a class="ss-go" href="{{ url_for('books.analysis_home', mock=e.mock_id) }}"><b>{{ e.title }}</b></a><span class="small muted">{{ (e.date or '')|d }}<span class="sep" aria-hidden="true"></span>틀린 문항 {{ e.n_wrong }}개{% if e.wrong_nos %}<span class="sep" aria-hidden="true"></span>{{ e.wrong_nos|join(', ') }}{% endif %}</span></div>
+      <div class="ss-num"><span class="ss-score"><b>{{ fmt(e.score) }}</b><small> / {{ fmt(e.full) }}{{ '문항' if e.kind == '복습 테스트' else '점' }}</small></span><span class="small muted">반 평균 {{ fmt(e.avg) }}</span></div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+
 
 {% if not sys_scores and not has_omr %}<div class="card"><p class="muted">아직 성적이 없어요.</p></div>{% endif %}
 {% endblock %}

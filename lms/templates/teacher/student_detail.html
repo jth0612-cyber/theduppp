@@ -63,7 +63,7 @@
 <div class="card">
   {% if rep.units %}
   <h2>단원별 정답률 <span class="small muted">최근 6회</span></h2>
-  <p class="small">{% for u in rep.units %}<span class="{{ 'badge open' if u.pct < 80 else 'badge' }}">{{ u.unit }} {{ u.pct }}%</span> {% endfor %}</p>
+  <p class="small">{% for u in rep.units %}<span class="{{ 'badge danger' if u.pct < 50 else 'badge open' if u.pct < 80 else 'badge' }}">{{ u.unit }} {{ u.pct }}%</span> {% endfor %}</p>
   {% endif %}
 </div>
 

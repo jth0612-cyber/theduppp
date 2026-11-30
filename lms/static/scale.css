@@ -356,5 +356,22 @@ td.dist::before { word-spacing: normal; }
 @media (min-width: 1100px) { .att-rows { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; } }
 
 /* 30차: 내 계정의 학습상담 소개는 좁은 카드 안이라 이름표를 한 줄로 올리고 입력 칸이 너비를 다 쓴다 */
-.account-form ~ .intro-form, form.intro-form { flex-wrap: wrap; margin-top: 16px; box-shadow: none; }
-.intro-form label { flex: 0 0 100
+form.intro-form { flex-wrap: wrap; margin-top: 16px; }
+.intro-form label { flex: 0 0 100%; }
+.intro-form input[type=text] { flex: 1 1 200px; min-width: 0; }
+
+/* 30차: 마감 점검 */
+/* 시험 분석: "이유 수정"은 선지 분석과 같은 줄 오른쪽 끝 */
+.wa-item.is-done .wr-edit { float: right; min-height: 32px; }
+.wa-item .wr-saved:empty { display: none; }
+.wa-item .wr-more { clear: none; }
+.wa-item::after { content: ""; display: block; clear: both; }
+/* 강사 폰 대시보드: 숫자 칸 셋을 한 줄에 */
+@media (max-width: 560px) { .dash-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } .dash-tiles > div { padding: 12px 10px 10px; } .dash-tiles dd { font-size: 20px; } }
+/* 단원별 정답률: 문항 수는 늘 단원 이름 아래 줄에 */
+.pr-units li > span > small, .unit-bars li > span > small { display: block; }
+/* 성적 변화: 그래프 카드와 회차 목록 카드 사이에 접힌 단원별 정답률 */
+.sys-scores + details.unit-sec { margin: 0 0 12px; }
+@media (max-width: 560px) { dl.rs-sum.dash-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } dl.rs-sum.dash-tiles > div:last-child { grid-column: auto !important; } }
+/* 30차: 사진을 아직 안 낸 과제의 제출 버튼은 줄 너비를 다 쓴다 (왼쪽이 비어 보였다) */
+.task-omr:not(:has(.task-thumb)) .btn { width: 100%; margin-left: 0; justify-content: center; min-height: 48px; }

@@ -381,7 +381,7 @@ def parent_report(student_id, limit=6):
         lines.append(f"{last['title']} {num_fmt(v)}/{num_fmt(top)}{unit}, 반 평균 {last['avg']}점이에요.")
     if weak:
         low = [u["unit"] for u in units[:6] if u["pct"] == weak["unit"]["pct"]] or [weak["unit"]["unit"]]   # 아래 막대에 보이는 단원 중 같은 값은 모두
-        lines.append(f"최근 시험에서 가장 많이 틀린 단원: {', '.join(low)} ({weak['unit']['total']}문항 중 {weak['unit']['got']}문항 정답)")
+        lines.append(f"최근 시험에서 가장 많이 틀린 단원: {', '.join(low)} (정답률 {weak['unit']['pct']}%)")
     # 이번 주차 상세 피드백: 가장 최근 시험과 같은 주차(진도 일정표)에 본 시험들
     # 주차별 상세 피드백: 같은 주차(진도 일정표)에 본 시험끼리 묶는다. 최근 주차가 먼저, 주차 안에서는 복습 테스트가 먼저
     weeks = {}
