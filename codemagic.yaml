@@ -68,4 +68,4 @@ workflows:
     publishing:
       app_store_connect:
         auth: integration
-        submit_to_testflight: true
+        submit_to_testflight: false      # 올리기만 한다. 내부 테스터는 심사 없이 바로 설치한다. 외부 테스터 심사는 TestFlight 테스트 정보를 채운 뒤 true 로
