@@ -258,10 +258,7 @@
         var c = el("button", "or-chip", label); c.type = "button";
         c.addEventListener("click", function () {
           if (seq.indexOf(k) >= 0) return;
-          seq.push(k);
-          if (seq.length === item.items.length - 1) {          // 마지막 하나는 자리가 정해져 있으니 자동으로
-            for (var r = 0; r < item.items.length; r++) if (seq.indexOf(r) < 0) seq.push(r);
-          }
+          seq.push(k);                                         // 마지막 하나도 직접 누른다 (2026-11-30 운영자 결정: 하나를 누르는데 둘이 들어가면 고장처럼 보인다)
           draw();
         });
         pool.appendChild(c); return c;
@@ -279,7 +276,7 @@
           slots.appendChild(li);
         }
         chips.forEach(function (c, k) { c.disabled = seq.indexOf(k) >= 0; });
-        ok.disabled = seq.length < item.items.length - 1;      // 한 칸만 남았으면 확인할 때 남은 것을 채운다
+        ok.disabled = seq.length < item.items.length;
         ok.textContent = ok.disabled ? "순서를 채우면 확인" : "확인";
       };
       box.appendChild(slots); box.appendChild(pool);
