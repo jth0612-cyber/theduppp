@@ -272,7 +272,7 @@ class Care(unittest.TestCase):
         self.assertEqual(self.ta.get(f"/t/mocks/{mid}/omr/{self.s2}").status_code, 404)   # 결과 없는 학생
         self.assertNotEqual(self.c1.get(f"/t/mocks/{mid}/omr/{self.s1}").status_code, 200)  # 학생은 못 본다
         mine = self.c1.get("/s/scores").data.decode()
-        self.assertIn("틀린 문항 2개", mine); self.assertIn("3, 4", mine)
+        self.assertIn("틀린 문항 2개", mine); self.assertNotIn("3, 4", mine)   # 번호는 회차를 열어야 보인다 (2026-11-30 운영자 결정)
 
     def test_followup_comes_right_after_main_answer(self):
         with self.app.app_context():
