@@ -353,6 +353,14 @@ CREATE TABLE IF NOT EXISTS sms_log (
     sent_at     TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
 );
 CREATE INDEX IF NOT EXISTS idx_sms_log_mock ON sms_log(mock_id, kind, student_id);
+-- 학부모 전체 문자 (views/teacher.py parent_sms). 받은 학생은 sms_log 에 mock_id 0, kind 'b<id>' 로 남는다
+CREATE TABLE IF NOT EXISTS sms_blast (
+    id          INTEGER PRIMARY KEY,
+    body        TEXT NOT NULL,
+    n           INTEGER NOT NULL,
+    by_user     INTEGER,
+    created_at  TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+);
 -- ---------- 교재 분석실 ----------
 -- 교재 (이용 기간이 끝나면 분석실을 볼 수 없다)
 CREATE TABLE IF NOT EXISTS books (

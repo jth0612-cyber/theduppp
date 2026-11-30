@@ -1136,3 +1136,65 @@ def audit_log():
                  (PAGE_SIZE * 2, (page - 1) * PAGE_SIZE * 2))
     return render_template("teacher/audit.html", rows=rows, page=page,
                            pages=max(1, math.ceil(total / (PAGE_SIZE * 2))))
+
+
+@bp.route("/sms", methods=["GET", "POST"])
+@staff_required
+def parent_sms():
+    """학부모 전체 문자: 내용 하나를 고른 반이나 학생의 학부모에게 보낸다 (센드엠). 먼저 '확인'으로 인원과 요금을 본 뒤 발송한다."""
+    import exams
+    import sendm
+    from flask import current_app
+    classes = [dict(r, students=[]) for r in query("SELECT id, name FROM classes WHERE archived = 0 AND is_test = 0 ORDER BY name")]
+    by_cls = {c["id"]: c for c in classes}
+    for r in query("""SELECT s.id, s.name, s.class_id, s.parent_phone_enc, s.sms_ok FROM students s
+                      WHERE s.active = 1 ORDER BY s.name"""):
+        if r["class_id"] in by_cls:
+            phone = decrypt(r["parent_phone_enc"])
+            by_cls[r["class_id"]]["students"].append({"id": r["id"], "name": r["name"], "phone": phone,
+                                                      "state": "수신미동의" if not r["sms_ok"] else ("연락처없음" if not phone else "")})
+    body = request.form.get("body", "").replace("\r\n", "\n").strip()
+    pick_all = request.form.get("all") == "1"
+    pick_cls = {int(x) for x in request.form.getlist("cls") if x.isdigit()}
+    pick_sid = {int(x) for x in request.form.getlist("sid") if x.isdigit()}
+    pv = None
+    if request.method == "POST":
+        chosen = [s for c in classes for s in c["students"] if pick_all or c["id"] in pick_cls or s["id"] in pick_sid]
+        seen, to, dup = set(), [], 0
+        for s in chosen:
+            if s["state"]:
+                continue
+            d = "".join(ch for ch in s["phone"] if ch.isdigit())
+            if d in seen:
+                dup += 1
+                continue
+            seen.add(d)
+            to.append((s["id"], d))
+        nbytes = exams.sms_bytes(body)
+        long_ = nbytes > 90
+        pv = {"n": len(to), "off": sum(1 for s in chosen if s["state"] == "수신미동의"), "nophone": sum(1 for s in chosen if s["state"] == "연락처없음"),
+              "dup": dup, "bytes": nbytes, "kind": "장문" if long_ else "단문", "cost": f"{len(to) * (33 if long_ else 11):,}"}
+        err = "내용을 입력해 주세요." if not body else "2000바이트를 넘었어요." if nbytes > 2000 else "받는 사람을 선택해 주세요." if not chosen else \
+            "발송할 수 있는 번호가 없어요." if not to else ""
+        if err:
+            flash(err, "error")
+        elif request.form.get("do") == "send":
+            if not sendm.ready():
+                abort(404)
+            if request.form.get("expect") != str(len(to)):
+                flash("받는 사람이 바뀌었어요. 다시 확인해 주세요.", "error")
+            else:
+                bid = execute("INSERT INTO sms_blast (body, n, by_user) VALUES (?, ?, ?)", (body, len(to), g.user["id"]))
+                jobs = [{"phone": "#".join(d for _, d in to[i:i + 1000]), "text": body, "request_id": f"b{bid}-{i // 1000}", "mock_id": 0,
+                         "student_ids": [sid for sid, _ in to[i:i + 1000]], "kind": f"b{bid}", "by_user": g.user["id"]} for i in range(0, len(to), 1000)]
+                sendm.dispatch(jobs, current_app.config["DATABASE"])
+                audit("sms_blast", f"blast:{bid} n:{len(to)}")
+                flash(f"{len(to)}개 번호로 발송하고 있어요.", "ok")
+                return redirect(url_for("teacher.parent_sms"))
+    for c in classes:
+        c["picked"] = sum(1 for s in c["students"] if s["id"] in pick_sid)
+    blasts = query("""SELECT b.*, u.display_name AS who, (SELECT SUM(ok) FROM sms_log l WHERE l.mock_id = 0 AND l.kind = 'b' || b.id) AS ok,
+                             (SELECT COUNT(*) FROM sms_log l WHERE l.mock_id = 0 AND l.kind = 'b' || b.id) AS n_log
+                      FROM sms_blast b LEFT JOIN users u ON u.id = b.by_user ORDER BY b.id DESC LIMIT 20""")
+    return render_template("teacher/sms.html", classes=classes, total=sum(len(c["students"]) for c in classes), body=body, pick_all=pick_all,
+                           pick_cls=pick_cls, pick_sid=pick_sid, pv=pv, can_send=sendm.ready(), blasts=blasts)

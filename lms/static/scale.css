@@ -524,3 +524,16 @@ main table td.num, main table th.num, main table.cmp td.num, .prog td.num, .prog
 /* 파일을 끌어 올렸을 때 놓을 자리 표시 */
 form.is-dragover { outline: 2px dashed var(--accent); outline-offset: 6px; border-radius: 12px; background: var(--accent-soft); }
 label.drop.is-dragover { border-color: var(--accent); background: var(--accent-soft); }
+
+/* 학부모 문자: 반마다 한 줄(반 전체 체크, 학생 선택 펼침) */
+.sms-form { max-width: 720px; }
+.sms-pick { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding: 8px 0; border-top: 1px solid var(--edge); }
+.sms-pick details { flex: 1 1 100%; }
+.sms-pick summary { color: var(--muted); cursor: pointer; }
+.sms-names { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px 12px; margin: 8px 0 4px; }
+.sms-pv { max-width: 360px; margin: 4px 0 12px; }
+
+/* 학부모 문자: 접힌 '학생 선택'은 반 이름과 같은 줄 오른쪽 */
+.sms-pick { align-items: center; padding: 4px 0; }
+.sms-pick > .consent, .sms-form .field > .consent { margin: 0; }
+.sms-pick details:not([open]) { flex: 0 0 auto; margin-left: auto; }

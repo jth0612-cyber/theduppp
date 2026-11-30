@@ -295,18 +295,29 @@ class Upload(unittest.TestCase):
 
         def fake(body, request_id):
             sent.append((body, request_id))
-            return {"code": "0" if body["receiveNos"] != "010-1234-5601" else "102", "message": "x", "data": {"msgId": len(sent)}}
+            return {"code": "0" if body["receiveNos"] != "01012345601" else "102", "message": "x", "data": {"msgId": len(sent)}}
         with mock.patch.dict(os.environ, {"SENDM_USER_ID": "u", "SENDM_API_KEY": "k", "SENDM_CALLER": "02-000-0000"}),                 mock.patch.object(sendm, "_post", fake), mock.patch.object(sendm.threading, "Thread", lambda target, args, **k: type("T", (), {"start": lambda s: target(*args)})()):
             self.assertIn("12명 발송", self.ta.get(f"/t/mocks/{self.mid}/sms").data.decode())
             r = self.ta.post(f"/t/mocks/{self.mid}/sms/send", data={"sid": self.sid["학생00"]}, follow_redirects=True).data.decode()
             self.assertIn("발송했어요", r); self.assertIn("다시 발송", r)
-            self.assertEqual(sent[0][0]["receiveNos"], "010-1234-5600"); self.assertEqual(sent[0][0]["smsType"], "LMS")
+            self.assertEqual(sent[0][0]["receiveNos"], "01012345600"); self.assertEqual(sent[0][0]["smsType"], "LMS")
             self.assertTrue(sent[0][0]["message"].startswith("[정태혁 통합과학]"))
             self.ta.post(f"/t/mocks/{self.mid}/sms/send", data={})         # 나머지 11명. 접수 거부된 한 명은 다시 대상에 남는다
             self.assertEqual(len(sent), 12)
             page = self.ta.get(f"/t/mocks/{self.mid}/sms").data.decode()
             self.assertIn("1명 발송", page); self.assertIn("발송함", page)
             s.post(f"/t/mocks/{self.mid}/sms/send", data={}); self.assertEqual(len(sent), 12)      # 학생은 발송할 수 없다
+            # 학부모 전체 문자: 확인으로 인원을 본 뒤 발송, 한 요청에 번호를 # 로 이어 보낸다
+            page = self.ta.get("/t/sms").data.decode()
+            self.assertIn("학부모 문자", page); self.assertIn("모든 반", page)
+            pv = self.ta.post("/t/sms", data={"body": "내일 수업은 10시에 시작합니다.", "all": "1", "do": "preview"}).data.decode()
+            self.assertIn("13개 번호로 발송", pv); self.assertIn("같은 번호 제외", pv); self.assertEqual(len(sent), 12)
+            self.ta.post("/t/sms", data={"body": "내일 수업은 10시에 시작합니다.", "all": "1", "do": "send", "expect": "3"})
+            self.assertEqual(len(sent), 12)                                  # 확인한 인원과 다르면 보내지 않는다
+            self.ta.post("/t/sms", data={"body": "내일 수업은 10시에 시작합니다.", "sid": [self.sid["학생00"], self.sid["학생02"]], "do": "send", "expect": "2"})
+            self.assertEqual(sent[-1][0]["receiveNos"], "01012345600#01012345602"); self.assertEqual(sent[-1][0]["smsType"], "SMS")
+            self.assertIn("내일 수업은", self.ta.get("/t/sms").data.decode())
+            self.assertNotEqual(s.get("/t/sms").status_code, 200)
 
     def test_practice_class_isolated(self):
         """실장 TEST반: 가상 학생 50명, 연습 회차에서만 채점되고 실제 회차에는 섞이지 않는다."""

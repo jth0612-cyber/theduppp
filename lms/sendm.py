@@ -30,6 +30,7 @@ def send(phone, text, request_id):
     """한 명에게 보낸다. (접수됨, msgId, 설명). 접수는 통신사 전달 성공이 아니다.
     request_id 가 같으면 센드엠이 24시간 안의 중복 발송을 막는다."""
     nbytes = sum(2 if ord(c) > 127 else 1 for c in text)
+    phone = "#".join(p for p in ("".join(ch for ch in x if ch.isdigit()) for x in str(phone).split("#")) if p)   # 여러 명은 # 로 잇는다 (한 번에 1,000명까지)
     body = {"callerNo": os.environ["SENDM_CALLER"].strip(), "message": text, "receiveNos": phone,
             "smsType": "LMS" if nbytes > 90 else "SMS", "adYn": "N"}
     try:
@@ -45,14 +46,15 @@ def _run(jobs, db_path):
     for j in jobs:
         ok, msg_id, note = send(j["phone"], j["text"], j["request_id"])
         conn = sqlite3.connect(db_path, timeout=15)
-        conn.execute("INSERT INTO sms_log (mock_id, student_id, kind, ok, msg_id, note, by_user) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                     (j["mock_id"], j["student_id"], j["kind"], int(ok), str(msg_id or ""), note, j["by_user"]))
+        conn.executemany("INSERT INTO sms_log (mock_id, student_id, kind, ok, msg_id, note, by_user) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                         [(j["mock_id"], sid, j["kind"], int(ok), str(msg_id or ""), note, j["by_user"])
+                          for sid in (j.get("student_ids") or [j["student_id"]])])
         conn.commit()
         conn.close()
 
 
 def dispatch(jobs, db_path, wait=False):
-    """jobs: [{phone, text, request_id, mock_id, student_id, kind, by_user}]. 요청을 막지 않도록 뒤에서 보낸다."""
+    """jobs: [{phone, text, request_id, mock_id, student_id 또는 student_ids, kind, by_user}]. 요청을 막지 않도록 뒤에서 보낸다."""
     if not jobs or not ready():
         return
     if wait:

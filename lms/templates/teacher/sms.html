@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "_macros.html" import help %}
+{% from "_macros.html" import csrf %}
+{% block title %}학부모 문자 | 정태혁 통합과학 lab{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>학부모 문자{% call help('학부모 문자') %}<p>수업 안내용이에요. 홍보 문자는 발송할 수 없어요.</p><p>수신 미동의, 연락처 없는 학생은 제외돼요. 같은 번호는 한 번만 발송해요.</p><p>90바이트까지 단문, 2000바이트까지 장문이에요.</p>{% endcall %}</h1>
+  {% if not can_send %}<p class="muted small">이 사이트는 문자 발송이 꺼져 있어요</p>{% endif %}</div></div>
+
+<form method="post" class="card sms-form">
+  {{ csrf() }}
+  <div class="field"><label for="sms-body">내용</label>
+    <textarea id="sms-body" name="body" rows="6" maxlength="1000" required>{{ body }}</textarea></div>
+  <div class="field"><label>받는 사람</label>
+    <label class="consent"><input type="checkbox" name="all" value="1"{{ ' checked' if pick_all }}> 모든 반 <span class="muted small">{{ total }}명</span></label>
+    {% for c in classes %}
+    <div class="sms-pick">
+      <label class="consent"><input type="checkbox" name="cls" value="{{ c.id }}"{{ ' checked' if c.id in pick_cls }}> {{ c.name }} <span class="muted small">{{ c.students|length }}명</span></label>
+      {% if c.students %}<details{{ ' open' if c.picked }}><summary class="small">학생 선택{% if c.picked %} {{ c.picked }}명{% endif %}</summary>
+        <p class="sms-names">{% for s in c.students %}<label class="consent"><input type="checkbox" name="sid" value="{{ s.id }}"{{ ' checked' if s.id in pick_sid }}> {{ s.name }}{% if s.state %} <span class="badge danger">{{ s.state }}</span>{% endif %}</label>{% endfor %}</p>
+      </details>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% if pv %}
+  <dl class="kv-rows sms-pv" aria-label="발송 확인">
+    <div><dt>받는 번호</dt><dd>{{ pv.n }}개</dd></div>
+    {% if pv.off %}<div><dt>수신 미동의 제외</dt><dd>{{ pv.off }}명</dd></div>{% endif %}
+    {% if pv.nophone %}<div><dt>연락처 없음 제외</dt><dd>{{ pv.nophone }}명</dd></div>{% endif %}
+    {% if pv.dup %}<div><dt>같은 번호 제외</dt><dd>{{ pv.dup }}명</dd></div>{% endif %}
+    <div><dt>길이</dt><dd>{{ pv.bytes }}바이트 ({{ pv.kind }})</dd></div>
+    <div><dt>요금</dt><dd>{{ pv.cost }}원</dd></div>
+  </dl>
+  <input type="hidden" name="expect" value="{{ pv.n }}">
+  {% endif %}
+  <div class="row">
+    <button class="btn{{ '' if pv and pv.n and can_send else ' primary' }}" name="do" value="preview">확인</button>
+    {% if pv and pv.n and can_send %}<button class="btn primary" name="do" value="send" data-confirm="{{ pv.n }}개 번호로 발송할까요? 되돌릴 수 없어요.">{{ pv.n }}개 번호로 발송</button>{% endif %}
+  </div>
+</form>
+
+{% if blasts %}
+<section class="card">
+  <h2>발송 기록</h2>
+  <div class="table-wrap"><table class="ledger compact" data-rc-title="1">
+    <thead><tr><th>발송</th><th>내용</th><th class="num">접수</th><th class="num">실패</th><th>보낸 사람</th></tr></thead>
+    <tbody>{% for b in blasts %}<tr><td class="small">{{ b.created_at|dt }}</td><td class="small">{{ b.body|truncate(60, True, '…') }}</td>
+      <td class="num">{{ b.ok or 0 }}</td><td class="num">{{ (b.n_log or 0) - (b.ok or 0) }}</td><td class="small muted">{{ b.who or '' }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+{% endblock %}
