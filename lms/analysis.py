@@ -220,17 +220,28 @@ def grade_for(score, cuts):
 def _band(i, width, full_score, buckets, step):
     lo = round(i * width / step) * step
     hi = full_score if i == buckets - 1 else round(((i + 1) * width - step) / step) * step
-    return f"{_fmt(lo)}–{_fmt(hi)}"
+    return _fmt(lo) if lo == hi else f"{_fmt(lo)}–{_fmt(hi)}"
+
+
+def _each(full_score, buckets, step):
+    """나올 수 있는 점수가 구간 수 안팎이면(10문항 복습 테스트) 구간으로 묶지 않고 점수마다 한 줄. 줄 수를 돌려준다(아니면 0)."""
+    return int(round(full_score / step)) + 1 if full_score and full_score / buckets <= step else 0
 
 
 def distribution(scores, full_score, buckets=10, step=1):
     """점수 구간별 비율(%). 마지막 구간은 만점을 포함한다. step: 점수 단위(0.5점 배점이면 0.5)."""
+    n = len(scores) or 1
+    each = _each(full_score, buckets, step)
+    if each:
+        counts = [0] * each
+        for sc in scores:
+            counts[min(each - 1, max(0, int(round(sc / step))))] += 1
+        return [{"label": _fmt(i * step), "pct": round(100 * c / n), "count": c} for i, c in enumerate(counts)]
     width = full_score / buckets
     counts = [0] * buckets
     for sc in scores:
         idx = min(buckets - 1, int(sc // width)) if width else 0
         counts[idx] += 1
-    n = len(scores) or 1
     return [{"label": _band(i, width, full_score, buckets, step), "pct": round(100 * c / n), "count": c}
             for i, c in enumerate(counts)]
 
@@ -238,6 +249,9 @@ def distribution(scores, full_score, buckets=10, step=1):
 def bucket_label(score, full_score, buckets=10, step=1):
     if score is None:
         return None
+    each = _each(full_score, buckets, step)
+    if each:
+        return _fmt(min(each - 1, max(0, int(round(score / step)))) * step)
     width = full_score / buckets
     i = min(buckets - 1, int(score // width)) if width else 0
     return _band(i, width, full_score, buckets, step)
