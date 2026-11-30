@@ -17,7 +17,9 @@
     <h1>{{ r.s.name }} <span>{{ r.s.cls }}</span></h1>
   </header>
   {% if week %}
-  {% if r.weeks|length > 1 %}<nav class="chip-links pr-weeks" aria-label="주차">{% for w in r.weeks %}<a href="{{ url_for('care.parent_page', token=token, w=w.key if not loop.first else None) }}" class="{{ 'is-on' if w.key == week.key }}"{% if w.key == week.key %} aria-current="page"{% endif %}>{{ w.name }}</a>{% endfor %}</nav>{% endif %}
+  {% if r.weeks|length > 1 %}<details class="pr-week-dd"><summary>{{ week.name }}</summary>
+    <ul>{% for w in r.weeks %}<li><a href="{{ url_for('care.parent_page', token=token, w=w.key if not loop.first else None) }}" class="{{ 'is-on' if w.key == week.key }}"{% if w.key == week.key %} aria-current="page"{% endif %}>{{ w.name }}</a></li>{% endfor %}</ul>
+  </details>{% endif %}
   <h2 class="pr-sec">{% if week.no %}{{ week.no }}주차 {% endif %}상세 피드백</h2>
   {% for e in week.exams %}
   <section class="pr-card">

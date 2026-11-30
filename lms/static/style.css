@@ -2872,3 +2872,13 @@ td.nowrap { white-space: nowrap; }
 .pr-tiles dd { margin: 0; font-size: 16px; }
 .pr-cut-tiles { margin-top: 0; border-top: 1px solid var(--line); }
 .pr-units li > span > small { display: block; }
+
+/* 학부모 리포트의 주차 선택: 단추 줄 대신 드롭다운 (2026-11-30 운영자 결정). 스크립트 없이 details 로 */
+.pr-week-dd { position: relative; display: inline-block; margin: 0 0 8px; }
+.pr-week-dd > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 16px; border-radius: 12px; background: var(--sheet, #fff); box-shadow: 0 1px 3px rgba(25, 31, 40, .08); font-size: 15px; font-weight: 700; }
+.pr-week-dd > summary::-webkit-details-marker { display: none; }
+.pr-week-dd > summary::after { content: "›"; transform: rotate(90deg); color: var(--muted); font-size: 18px; font-weight: 400; }
+.pr-week-dd[open] > summary::after { transform: rotate(-90deg); }
+.pr-week-dd > ul { position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; min-width: 140px; max-height: 300px; overflow: auto; margin: 0; padding: 6px; list-style: none; border-radius: 12px; background: var(--sheet, #fff); box-shadow: 0 6px 24px rgba(25, 31, 40, .16); }
+.pr-week-dd > ul a { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: inherit; text-decoration: none; font-size: 15px; }
+.pr-week-dd > ul a.is-on { background: var(--accent-soft, #e8f0fb); color: var(--accent, #2b66c2); font-weight: 700; }
