@@ -520,3 +520,7 @@ main table td.num, main table th.num, main table.cmp td.num, .prog td.num, .prog
 /* 문자 발송 단추: 폼에 든 단추도 옆 단추와 같은 줄, 같은 높이 */
 .page-head .row > form { display: inline-flex; margin: 0; }
 .page-head .row > form .btn { margin: 0; }
+
+/* 파일을 끌어 올렸을 때 놓을 자리 표시 */
+form.is-dragover { outline: 2px dashed var(--accent); outline-offset: 6px; border-radius: 12px; background: var(--accent-soft); }
+label.drop.is-dragover { border-color: var(--accent); background: var(--accent-soft); }

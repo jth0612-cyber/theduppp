@@ -710,3 +710,55 @@ document.querySelectorAll(".is-staff main table:not(.sched):not(.sched-cal):not(
     });
   });
 })();
+
+// ---------- 파일 끌어다 놓기 (2026-11-30 운영자 결정) ----------
+// 파일 칸이 하나뿐인 폼이나 카드 위에 놓으면 그 칸에 들어간다. 사진 칸(.drop-input)은 담기만 하고,
+// 파일만 받는 칸(채점 엑셀, 문항 그림, CSV)은 바로 등록한다. 칸 밖에 놓은 파일이 브라우저에서 열려 화면이 넘어가는 것도 막는다.
+(function () {
+  var hot = null;
+  var isFiles = function (e) { var t = e.dataTransfer && e.dataTransfer.types; return !!t && [].indexOf.call(t, "Files") >= 0; };
+  var inputOf = function (el) {
+    for (; el && el.querySelectorAll && el !== document.body; el = el.parentNode) {            // 본문(main)까지만 본다. 메뉴 위에 놓은 것은 받지 않는다
+      var q = el.querySelectorAll("input[type=file]:not([disabled])");
+      if (q.length === 1) return q[0].closest("details:not([open])") ? null : q[0];
+      if (q.length > 1) return null;
+      if (el.tagName === "MAIN") return null;
+    }
+    return null;
+  };
+  var zoneOf = function (inp) { return (inp.id && inp.form && inp.form.querySelector('label.drop[for="' + inp.id + '"]')) || inp.form || inp.parentNode; };
+  var mark = function (z) { if (hot === z) return; if (hot) hot.classList.remove("is-dragover"); hot = z; if (z) z.classList.add("is-dragover"); };
+  var fits = function (inp, f) {
+    var acc = (inp.getAttribute("accept") || "").toLowerCase().split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+    if (!acc.length) return true;
+    var name = f.name.toLowerCase(), type = (f.type || "").toLowerCase();
+    return acc.some(function (a) { return a.charAt(0) === "." ? name.slice(-a.length) === a : (a.slice(-2) === "/*" ? type.indexOf(a.slice(0, -1)) === 0 : type === a); });
+  };
+  document.addEventListener("dragover", function (e) {
+    if (!isFiles(e)) return;
+    e.preventDefault();
+    var inp = inputOf(e.target);
+    e.dataTransfer.dropEffect = inp ? "copy" : "none";
+    mark(inp ? zoneOf(inp) : null);
+  });
+  document.addEventListener("dragleave", function (e) { if (!e.relatedTarget) mark(null); });
+  document.addEventListener("drop", function (e) {
+    if (!isFiles(e)) return;
+    e.preventDefault(); mark(null);
+    var inp = inputOf(e.target);
+    if (!inp) return;
+    var files = [].filter.call(e.dataTransfer.files, function (f) { return fits(inp, f); });
+    if (!inp.multiple) files = files.slice(0, 1);
+    var box = inp.closest(".field") || inp.parentNode, p = box.querySelector("[data-auto-err]");
+    if (!files.length) {
+      if (!p) { p = document.createElement("p"); p.className = "field-err"; p.setAttribute("data-auto-err", ""); p.setAttribute("role", "alert"); box.appendChild(p); }
+      p.textContent = "이 칸에 등록할 수 없는 파일이에요.";
+      return;
+    }
+    if (p) p.remove();
+    var dt = new DataTransfer(); files.forEach(function (f) { dt.items.add(f); });
+    inp.files = dt.files;
+    inp.dispatchEvent(new Event("change", { bubbles: true }));
+    if (!inp.classList.contains("drop-input") && inp.form) { if (inp.form.requestSubmit) inp.form.requestSubmit(); else inp.form.submit(); }
+  });
+})();
