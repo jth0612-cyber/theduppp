@@ -8,6 +8,9 @@
 {% for k in kinds %}{% if rounds.get(k) %}
 <section class="card round-grid-card" aria-labelledby="h-{{ loop.index }}">
   <h2 id="h-{{ loop.index }}">{{ k }} <span class="small muted">1~{{ rounds[k]|length }}회<span class="sep" aria-hidden="true"></span>결과 있음 {{ rounds[k]|selectattr('n')|list|length }}회</span></h2>
+  <details class="pr-week-dd round-dd"><summary>회차 선택</summary>
+    <ul>{% for r in rounds[k] %}{% if r.n or loop.index <= (rounds[k]|selectattr('n')|list|length) + 1 %}<li><a href="{{ url_for('books.teacher_mock', mid=r.id) }}">{{ r.round_no }}회{% if r.n %} <span class="muted">{{ r.n }}명</span>{% endif %}</a></li>{% endif %}{% endfor %}</ul>
+  </details>
   {% set ns = namespace(last=0) %}{% for r in rounds[k] %}{% if r.n %}{% set ns.last = loop.index %}{% endif %}{% endfor %}{% set cut = ns.last + 1 %}
   <ol class="round-grid">
     {% for r in rounds[k][:cut] %}<li><a href="{{ url_for('books.teacher_mock', mid=r.id) }}" class="{{ 'has' if r.n }}"><b>{{ r.round_no }}</b><span>{% if r.n %}{{ r.n }}명{% else %}–{% endif %}</span></a></li>{% endfor %}

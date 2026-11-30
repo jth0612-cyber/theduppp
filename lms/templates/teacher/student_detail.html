@@ -63,7 +63,7 @@
 <div class="card">
   {% set kunits = rep.units_by.get(kind, []) %}{% if kunits %}
   <h2>단원별 정답률 <span class="small muted">최근 {{ kind }} 6회</span></h2>
-  <p class="small">{% for u in kunits %}<span class="{{ 'badge danger' if u.pct < 50 else 'badge open' if u.pct < 80 else 'badge' }}">{{ u.unit }} {{ u.pct }}%</span> {% endfor %}</p>
+  <dl class="kv-rows unit-kv">{% for u in kunits %}<div><dt>{{ u.unit }} <small class="muted">{{ u.got }}/{{ u.total }}{{ u.label }}</small></dt><dd class="{{ 'txt-danger' if u.pct < 50 }}">{{ u.pct }}%</dd></div>{% endfor %}</dl>
   {% endif %}
 </div>
 

@@ -462,3 +462,31 @@ main:has(#ses-att:checked) .ses-p:not(.ses-p-att), main:has(#ses-rec:checked) .s
   dl.rs-sum:not(.dash-tiles) dt { font-size: 14px; }
   dl.rs-sum:not(.dash-tiles) dd { font-size: 18px; }
 }
+
+/* 34차: 폰의 줄 묶음(표가 카드로 바뀐 것)은 이름표와 값을 한 줄에 최대 두 쌍. 긴 칸과 버튼 칸은 한 줄을 다 쓴다 */
+@media (max-width: 720px) {
+  main table.rowcards td:not(.rc-title):not(.rc-tag):not(.rc-none) { flex: 0 0 calc(50% - 7px); min-width: 0; justify-content: space-between; }
+  main table.rowcards td.rc-wide, main table.rowcards td:has(button, form, input, select, .btn, img), main table.rowcards td.al-left { flex: 1 1 100%; justify-content: flex-start; }
+  main table.rowcards td:not(.rc-title):not(.rc-tag)::before { flex: none; }
+}
+@media (max-width: 720px) { .tp-acts { flex-wrap: wrap; width: 100%; } .tp-acts .btn { flex: 1 1 0; min-height: 48px; justify-content: center; } main table.rowcards td.rc-wide form { width: 100%; } }
+
+/* 34차: 강사 폰 화면 */
+.hard-cell { display: grid; grid-template-columns: repeat(5, max-content); gap: 4px 14px; }
+.hard-it { display: inline-flex; gap: 6px; align-items: baseline; font-variant-numeric: tabular-nums; }
+.hard-it b { font-weight: 600; }
+.unit-kv { columns: 2; column-gap: 28px; }
+.unit-kv > div { break-inside: avoid; }
+.grp-head, .tp-head { max-width: 360px; }
+.round-dd { display: none; }
+@media (max-width: 720px) {
+  main table.rowcards td.hard-cell { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; }
+  main table.rowcards td.hard-cell::before { grid-column: 1 / -1; }
+  .hard-it { justify-content: space-between; padding: 6px 10px; border-radius: 8px; background: var(--bg); }
+  .unit-kv { columns: 1; }
+  .grp-head, .tp-head { max-width: none; }
+  .round-dd { display: inline-block; }
+  .round-grid-card .round-grid, .round-grid-card .more-rows { display: none; }
+}
+.round-dd > ul a { justify-content: space-between; gap: 12px; }
+@media (max-width: 720px) { main table.rowcards td.rc-wide { justify-content: flex-start; } }

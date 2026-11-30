@@ -9,14 +9,14 @@
 </nav>
 <div class="card">
   {% if rows %}
-  <div class="table-wrap"><table>
+  <div class="table-wrap"><table data-rc-title="1">
     <thead><tr><th>사진</th><th>학생</th><th>반</th><th>과제</th><th>기한</th><th>{{ '확인' if done else '제출' }}</th>{% if not done %}<th></th>{% endif %}</tr></thead>
     <tbody>{% for p in rows %}<tr>
       <td><span class="tp-thumbs">{% for fid in p.files %}<a class="tp-thumb" href="{{ url_for('student.file', fid=fid, inline=1) }}" target="_blank" rel="noopener"><img src="{{ url_for('student.file', fid=fid, inline=1) }}" alt="{{ p.name }} OMR 사진 {{ loop.index }}" loading="lazy"></a>{% endfor %}</span></td>
       <td>{{ p.name }} <span class="small muted">{{ p.student_no }}</span></td><td class="muted nowrap">{{ p.cls }}</td>
-      <td>{{ p.book }}{% if p.range %} <span class="muted">{{ p.range }}</span>{% endif %}</td><td class="nowrap">{{ p.day|d }}</td>
+      <td class="rc-wide">{{ p.book }}{% if p.range %} <span class="muted">{{ p.range }}</span>{% endif %}</td><td class="nowrap">{{ p.day|d }}</td>
       <td class="small muted nowrap">{{ (p.checked_at if done else p.created_at)|dt }}</td>
-      {% if not done %}<td><form method="post" action="{{ url_for('link.t_task_photo_check', pid=p.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><span class="row tp-acts"><button class="btn primary">확인 완료</button><button class="btn" name="again" value="1">다시 제출 요청</button></span></form></td>{% endif %}
+      {% if not done %}<td class="rc-wide"><form method="post" action="{{ url_for('link.t_task_photo_check', pid=p.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><span class="row tp-acts"><button class="btn primary">확인 완료</button><button class="btn" name="again" value="1">다시 제출 요청</button></span></form></td>{% endif %}
     </tr>{% endfor %}</tbody>
   </table></div>
   {% else %}<p class="muted">{{ '확인한 사진이 없어요.' if done else '확인을 기다리는 사진이 없어요.' }}</p>{% endif %}
