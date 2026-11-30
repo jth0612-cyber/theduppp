@@ -70,7 +70,8 @@
   {% if selected %}
   <div class="choice-panel">
     {% set mine = (marks[selected.no - 1] if marks is defined and marks and marks|length >= selected.no else '') %}
-    <h3>{{ selected.no }}번 선지별 응답 <span>정답률 {{ 100 - selected.wrong_pct }}%{% if key is defined %}<span class="sep" aria-hidden="true"></span>정답 {{ key[selected.no - 1] }}번{% endif %}{% if mine and mine != '0' %}<span class="sep" aria-hidden="true"></span>내 답 {{ mine }}번{% endif %}</span></h3>
+    <h3>{{ selected.no }}번 선지별 응답</h3>
+    <dl class="kv-rows"><div><dt>정답률</dt><dd>{{ 100 - selected.wrong_pct }}%</dd></div>{% if key is defined %}<div><dt>정답</dt><dd>{{ key[selected.no - 1] }}번</dd></div>{% endif %}{% if mine and mine != '0' %}<div><dt>내 답</dt><dd>{{ mine }}번</dd></div>{% endif %}</dl>
     <svg class="hbars" viewBox="0 0 400 130" role="img" aria-label="{{ selected.no }}번 선지별 응답 비율">
       {% for p in selected.choices %}
         {% set y = loop.index0 * 26 %}

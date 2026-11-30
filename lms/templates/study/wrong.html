@@ -24,7 +24,7 @@
   <ul class="list-rows">
     {% for gr in recent %}
     <li><a href="{{ url_for('books.analysis_home', mock=gr.mock_id) }}{{ '#wr-board' if gr.state == 'ask' else '#wr' }}">
-      <span class="lr-main"><b class="lr-title">{{ gr.title }}</b><span class="lr-sub">{{ fmt(gr.score) }}/{{ fmt(gr.full) }}점<span class="sep" aria-hidden="true"></span>{{ '틀린 문항 %d개' % gr.total if gr.total else '다 맞음' }}</span></span>
+      <span class="lr-main"><b class="lr-title">{{ gr.title }}</b><span class="lr-sub">{{ fmt(gr.score) }} / {{ fmt(gr.full) }}{{ '문항' if gr.kind == '복습 테스트' else '점' }}<span class="sep" aria-hidden="true"></span>{{ '틀린 문항 %d개' % gr.total if gr.total else '다 맞음' }}</span></span>
       <span class="lr-end">{% if gr.state == 'left' %}<span class="badge open">이유 {{ gr.total - gr.done }}문항 남음</span>{% elif gr.state == 'ask' %}<span class="badge open">맞힌 문항 확인 남음</span>{% else %}<span class="badge answered">기록 완료</span>{% endif %}</span></a></li>
     {% endfor %}
   </ul>
@@ -36,7 +36,7 @@
   <ul class="list-rows">
     {% for gr in past %}
     <li><a href="{{ url_for('books.analysis_home', mock=gr.mock_id) }}{{ '#wr-board' if gr.state == 'ask' else '#wr' }}">
-      <span class="lr-main"><b class="lr-title">{{ gr.title }}</b><span class="lr-sub">{{ fmt(gr.score) }}/{{ fmt(gr.full) }}점<span class="sep" aria-hidden="true"></span>{{ '틀린 문항 %d개' % gr.total if gr.total else '다 맞음' }}</span></span>
+      <span class="lr-main"><b class="lr-title">{{ gr.title }}</b><span class="lr-sub">{{ fmt(gr.score) }} / {{ fmt(gr.full) }}{{ '문항' if gr.kind == '복습 테스트' else '점' }}<span class="sep" aria-hidden="true"></span>{{ '틀린 문항 %d개' % gr.total if gr.total else '다 맞음' }}</span></span>
       <span class="lr-end">{% if gr.state == 'left' %}<span class="badge open">이유 {{ gr.total - gr.done }}문항 남음</span>{% elif gr.state == 'ask' %}<span class="badge open">맞힌 문항 확인 남음</span>{% else %}<span class="badge answered">기록 완료</span>{% endif %}</span></a></li>
     {% endfor %}
   </ul>
@@ -54,7 +54,7 @@
   <ul class="list-rows">
     {% for gr in groups %}
     <li><a href="{{ url_for('books.analysis_home', mock=gr.mock_id) }}{{ '#wr-board' if gr.state == 'ask' else '#wr' }}">
-      <span class="lr-main"><b class="lr-title">{{ gr.title }}</b><span class="lr-sub">{{ fmt(gr.score) }}/{{ fmt(gr.full) }}점<span class="sep" aria-hidden="true"></span>{{ '틀린 문항 %d개' % gr.total if gr.total else '다 맞음' }}</span></span>
+      <span class="lr-main"><b class="lr-title">{{ gr.title }}</b><span class="lr-sub">{{ fmt(gr.score) }} / {{ fmt(gr.full) }}{{ '문항' if gr.kind == '복습 테스트' else '점' }}<span class="sep" aria-hidden="true"></span>{{ '틀린 문항 %d개' % gr.total if gr.total else '다 맞음' }}</span></span>
       <span class="lr-end">{% if gr.state == 'left' %}<span class="badge open">이유 {{ gr.total - gr.done }}문항 남음</span>{% elif gr.state == 'ask' %}<span class="badge open">맞힌 문항 확인 남음</span>{% else %}<span class="badge answered">기록 완료</span>{% endif %}</span></a></li>
     {% endfor %}
   </ul>

@@ -10,7 +10,7 @@
     {% if yt %}<span class="lr-lead thumb-play"><img class="thumb" src="https://i.ytimg.com/vi/{{ yt }}/mqdefault.jpg" alt="" loading="lazy"></span>
     {% else %}<span class="lr-lead thumb thumb-empty" aria-hidden="true">▶</span>{% endif %}
     <span class="lr-main"><b class="lr-title">{{ v.title }}</b>
-      <span class="lr-sub">{{ v.created_at|d }}{% if v.duration %}<span class="sep" aria-hidden="true"></span>{{ v.duration }}{% endif %}{% if v.expires_on %}<span class="sep" aria-hidden="true"></span>{{ v.expires_on|d }}까지{% endif %}</span></span>
+      <span class="lr-sub">{% if v.duration %}{{ v.duration }}{% else %}{{ v.created_at|d }}{% endif %}{% if v.expires_on %}<span class="sep" aria-hidden="true"></span>{{ v.expires_on|d }}까지{% endif %}</span></span>
   </a></li>
   {% endfor %}
 </ul></section>

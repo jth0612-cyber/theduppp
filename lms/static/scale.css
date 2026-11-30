@@ -426,3 +426,39 @@ main:has(#ses-att:checked) .ses-p:not(.ses-p-att), main:has(#ses-rec:checked) .s
   dl.rs-sum.dash-tiles dd, .sched-stat b { font-size: 17px; }
   .sched-stat > span:nth-child(n+3) { flex: 0 0 100%; text-align: right; }
 }
+
+/* 학생 홈 아이콘 여섯 개는 폰에서 세 칸 두 줄 (2026-11-30 운영자 결정) */
+@media (max-width: 719px) { .ah-apps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* 강사 아래 메뉴의 처리할 일 수 */
+.m-tabs a { position: relative; }
+.mt-badge { position: absolute; top: 4px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: var(--danger); color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; font-style: normal; text-align: center; }
+
+/* 32차: 이름표 왼쪽, 값 오른쪽의 세로 줄 (선지별 응답의 숫자 셋 등) */
+.kv-rows { margin: 6px 0 10px; }
+.kv-rows > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 7px 2px; border-bottom: 1px solid var(--edge); }
+.kv-rows > div:last-child { border-bottom: 0; }
+.kv-rows dt { font-size: 14px; color: var(--muted); }
+.kv-rows dd { margin: 0; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tag-dd { margin: 0 0 12px; }
+@media (max-width: 560px) {
+  /* 진행 상태 세 칸은 세로 줄로 */
+  .hw-steps { display: block; border: 1px solid var(--edge); border-radius: 12px; padding: 2px 14px; }
+  .hw-steps li { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 12px; border: 0; border-bottom: 1px solid var(--edge); border-radius: 0; padding: 11px 0; background: none; }
+  .hw-steps li:last-child { border-bottom: 0; }
+  .hw-steps li.on b { color: var(--ink); }
+  /* 성적표의 틀린 문항: 이름표 아래 줄 전체 너비에 */
+  .report dl > div:has(> dd.nums) { display: block; }
+  .report dl > div:has(> dd.nums) > dd { margin-top: 6px; }
+}
+
+/* 32차: 리포트의 이번 주 실천은 요약 바로 아래, 요약 칸은 폰에서 세로 줄 */
+.rs-todo { margin: 0 0 22px; }
+.wr-top dd { font-size: 14px; font-weight: 600; text-align: right; }
+@media (max-width: 560px) {
+  dl.rs-sum:not(.dash-tiles) { display: block; padding: 4px 16px; border-radius: 16px; background: var(--sheet); box-shadow: 0 1px 3px rgba(25, 31, 40, .06); }
+  dl.rs-sum:not(.dash-tiles) > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding: 11px 0; border-radius: 0; background: none; box-shadow: none; border-bottom: 1px solid var(--edge); }
+  dl.rs-sum:not(.dash-tiles) > div:last-child { border-bottom: 0; }
+  dl.rs-sum:not(.dash-tiles) dt { font-size: 14px; }
+  dl.rs-sum:not(.dash-tiles) dd { font-size: 18px; }
+}

@@ -52,7 +52,6 @@
 
   {% if r.comment %}<section class="pr-card"><h2>선생님 코멘트{% if r.comment.at %} <small class="muted">{{ r.comment.at|d }}</small>{% endif %}</h2><p class="pre">{{ r.comment.text }}</p></section>{% endif %}
 
-  {% if k.lines %}<section class="pr-card"><h2>요약</h2>{% for l in k.lines %}<p>{{ l }}</p>{% endfor %}</section>{% endif %}
 
   {% if chart.pts|length > 1 %}
   <section class="pr-card"><h2>성적 변화</h2>

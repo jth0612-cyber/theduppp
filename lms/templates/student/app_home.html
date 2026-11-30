@@ -44,12 +44,10 @@
   <a href="{{ url_for('games.vocab_page') }}"><b>{{ a.vocab }}<small>/20</small></b><span>오늘 영단어</span></a>
 </div>
 
+{# 홈 아이콘 여섯 개 (31차 토론, 세 모델 일치): 아래 메뉴(소도시 명상, 시간표, Q&A)와 겹치지 않게, 주마다 꼭 들르는 곳. 자료실과 강의 영상은 전체 메뉴에 #}
 {% set apps = [
-  ('student.notices', '공지', 'notice', a.badge.notice),
-  ('link.s_tasks', '과제', 'task', a.badge.task), ('student.materials', '자료실', 'folder', 0),
-  ('student.videos', '강의 영상', 'video', 0),
-  ('games.sci_hub', '통과 Quiz', 'game', 0),
-  ('books.analysis_home', '시험', 'chart', 0),
+  ('student.notices', '공지', 'notice', a.badge.notice), ('link.s_tasks', '과제', 'task', a.badge.task), ('care.s_lessons', '수업 기록', 'folder', 0),
+  ('books.analysis_home', '시험', 'chart', 0), ('feedback.s_list', '1:1 관리', 'pen', feedback_new or 0), ('games.sci_hub', '통과 Quiz', 'game', 0),
   ] %}
 <nav class="ah-apps" aria-label="기능">
   {% for ep, label, ic, n in apps %}
@@ -62,7 +60,7 @@
   {% if a.exam %}{% set e = a.exam.last %}
   <a class="ah-card ah-exam" href="{{ url_for('books.analysis_home', kind='review' if e.kind == '복습 테스트' else 'mock') }}">
     <span class="ah-card-t">{{ e.title }}</span>
-    <span class="ah-score"><b>{{ '%g'|format(e.score) }}</b><span>/{{ e.full|int }}{% if e.avg is not none %}<span class="sep" aria-hidden="true"></span>반 평균 {{ '%g'|format(e.avg) }}{% endif %}</span></span>
+    <span class="ah-score"><b>{{ '%g'|format(e.score) }}</b><span>/{{ e.full|int }}{{ '문항' if e.kind == '복습 테스트' else '점' }}{% if e.avg is not none %}<span class="sep" aria-hidden="true"></span>반 평균 {{ '%g'|format(e.avg) }}{% endif %}</span></span>
     {% set pts = a.exam.pts %}{% if pts|length > 1 %}
     {% set W, H, n = 160, 44, pts|length %}
     <svg class="ah-spark" viewBox="0 0 {{ W }} {{ H }}" aria-hidden="true" preserveAspectRatio="none">

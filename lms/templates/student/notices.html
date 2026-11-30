@@ -3,12 +3,10 @@
 {% block title %}공지 | 정태혁 통합과학 lab{% endblock %}
 {% block content %}
 <header class="ed-head"><h1>{{ '정오표' if tag == '정오' else '공지' }}</h1></header>
-<nav class="tabs">
-  <a href="{{ url_for('student.notices', q=q or None) }}" class="{{ 'active' if not tag }}">전체</a>
-  {% for t in tags %}
-  <a href="{{ url_for('student.notices', tag=t, q=q or None) }}" class="{{ 'active' if tag == t }}">{{ '정오표' if t == '정오' else t }}</a>
-  {% endfor %}
-</nav>
+<details class="pr-week-dd tag-dd"><summary>{{ ('정오표' if tag == '정오' else tag) if tag else '전체' }}</summary>
+  <ul><li><a href="{{ url_for('student.notices', q=q or None) }}" class="{{ 'is-on' if not tag }}">전체</a></li>
+  {% for t in tags %}<li><a href="{{ url_for('student.notices', tag=t, q=q or None) }}" class="{{ 'is-on' if tag == t }}">{{ '정오표' if t == '정오' else t }}</a></li>{% endfor %}</ul>
+</details>
 {% if notices or q %}
 <form method="get" class="find find-wide" role="search">
   {% if tag %}<input type="hidden" name="tag" value="{{ tag }}">{% endif %}
