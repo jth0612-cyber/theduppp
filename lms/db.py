@@ -642,6 +642,13 @@ CREATE TABLE IF NOT EXISTS task_photos (
     rejected_at TEXT,
     UNIQUE (student_id, tkey)
 );
+-- 과제 OMR 사진이 여러 장일 때의 둘째 장부터 (첫 장은 task_photos.file_id)
+CREATE TABLE IF NOT EXISTS task_photo_files (
+    id          INTEGER PRIMARY KEY,
+    photo_id    INTEGER NOT NULL REFERENCES task_photos(id) ON DELETE CASCADE,
+    file_id     INTEGER NOT NULL REFERENCES files(id) ON DELETE CASCADE,
+    pos         INTEGER NOT NULL DEFAULT 2
+);
 -- 학생이 접속한 날 (연속 접속 일수용). 하루에 한 줄
 CREATE TABLE IF NOT EXISTS visit_days (
     user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

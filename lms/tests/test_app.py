@@ -759,7 +759,7 @@ class FeatureTest(AppTest):
         with self.app.app_context():
             sid = query("SELECT id FROM students WHERE student_no='A001'", one=True)["id"]
         page = self.c.get(f"/t/students/{sid}").data.decode()
-        self.assertIn("복테/모의고사", page)
+        self.assertIn("시험 관리", page)
         self.assertIn("학부모 리포트 코멘트", page)
         self.assertIn("성적 변화", page)
 

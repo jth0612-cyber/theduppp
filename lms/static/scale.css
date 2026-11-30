@@ -375,3 +375,10 @@ form.intro-form { flex-wrap: wrap; margin-top: 16px; }
 @media (max-width: 560px) { dl.rs-sum.dash-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } dl.rs-sum.dash-tiles > div:last-child { grid-column: auto !important; } }
 /* 30차: 사진을 아직 안 낸 과제의 제출 버튼은 줄 너비를 다 쓴다 (왼쪽이 비어 보였다) */
 .task-omr:not(:has(.task-thumb)) .btn { width: 100%; margin-left: 0; justify-content: center; min-height: 48px; }
+
+/* 확인받을 것 2의 답: OMR 사진 여러 장, 학부모 리포트의 평균 두 칸 */
+.tp-thumbs { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.task-omr { flex-wrap: wrap; }
+dl.pr-tiles.four { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+@media (min-width: 560px) { dl.pr-tiles.four { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
+td:has(> .tp-thumbs)::after { content: none !important; }

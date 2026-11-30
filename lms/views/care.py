@@ -260,25 +260,31 @@ def t_lesson_delete(lid):
 
 
 # ================================================================== 취약 단원
-def unit_scores(student_id, limit=6):
-    """최근 복테·모의(문항정보에 단원이 있는 시험)에서 단원별 정답률(문항 수 기준). [{unit, got 맞힌 문항, total 문항, pct}] 낮은 순."""
+def unit_scores(student_id, limit=6, kind=None):
+    """최근 복테·모의(문항정보에 단원이 있는 시험)에서 단원별 값. [{unit, got, total, pct, label}] 낮은 순.
+    복습 테스트는 문항 수 기준(맞힌 문항/문항), 모의고사는 득점 기준(득점/배점) (2026-11-30 운영자 결정).
+    kind 를 주면 그 종류의 시험만 본다. 안 주면 둘을 섞어 비율만 쓴다(약한 단원 고르기)."""
     import exams
     tot, got = {}, {}
     rows = query("""SELECT r.mock_id FROM exam_results r JOIN mocks m ON m.id = r.mock_id JOIN books b ON b.id = m.book_id
-                    WHERE r.student_id = ? AND m.n_items > 0 AND b.is_practice = 0
-                    ORDER BY m.exam_date DESC, r.updated_at DESC LIMIT ?""", (student_id, limit))
+                    WHERE r.student_id = ? AND m.n_items > 0 AND b.is_practice = 0 AND (? IS NULL OR b.kind = ?)
+                    ORDER BY m.exam_date DESC, r.updated_at DESC LIMIT ?""", (student_id, kind, kind, limit))
     for r in rows:
         rep = exams.student_report(r["mock_id"], student_id)
         if not rep:
             continue
         m = rep["mock"]
+        by_item = m.get("kind") == "복습 테스트"
         for i, p in enumerate(m["pts"]):
             u = (m["info"].get(i + 1, {}) or {}).get("unit")
             if not u:
                 continue
-            tot[u] = tot.get(u, 0) + 1
-            got[u] = got.get(u, 0) + (0 if (i + 1) in rep["wrong"] else 1)
-    out = [{"unit": u, "got": got[u], "total": tot[u], "pct": round(100 * got[u] / tot[u]) if tot[u] else 0} for u in tot]
+            w = 1 if by_item else p
+            tot[u] = tot.get(u, 0) + w
+            got[u] = got.get(u, 0) + (0 if (i + 1) in rep["wrong"] else w)
+    label = "문항" if kind == "복습 테스트" else "점"
+    num = lambda v: int(v) if float(v).is_integer() else round(v, 1)
+    out = [{"unit": u, "got": num(got[u]), "total": num(tot[u]), "pct": round(100 * got[u] / tot[u]) if tot[u] else 0, "label": label} for u in tot]
     return sorted(out, key=lambda x: (x["pct"], -x["total"]))
 
 
@@ -293,17 +299,17 @@ def topic_for_unit(unit):
     return None
 
 
-def weak_card(student_id):
-    us = unit_scores(student_id)
-    weak = next((u for u in us if u["total"] >= 2 and u["pct"] < 80), None)   # 두 문항 이상 나온 단원만
+def weak_card(student_id, kind=None):
+    us = unit_scores(student_id, kind=kind)
+    weak = next((u for u in us if u["total"] >= 2 and u["pct"] < 80), None)   # 두 문항(또는 2점) 이상 나온 단원만
     if not weak:
         return us, None
     import exams
     wrongs = []
     # 위 막대(unit_scores)와 같은 최근 6회만 본다 (전체 회차를 세면 "0/7.5점"과 문항 수가 어긋난다)
     for r in query("""SELECT r.mock_id FROM exam_results r JOIN mocks m ON m.id = r.mock_id JOIN books b ON b.id = m.book_id
-                      WHERE r.student_id = ? AND m.n_items > 0 AND b.is_practice = 0
-                      ORDER BY m.exam_date DESC, r.updated_at DESC LIMIT 6""", (student_id,)):
+                      WHERE r.student_id = ? AND m.n_items > 0 AND b.is_practice = 0 AND (? IS NULL OR b.kind = ?)
+                      ORDER BY m.exam_date DESC, r.updated_at DESC LIMIT 6""", (student_id, kind, kind)):
         rep = exams.student_report(r["mock_id"], student_id)
         if rep:
             wrongs += [(exams.exam_title(rep["mock"]), a["no"]) for a in rep["wrongs"] if a["unit"] == weak["unit"]]
@@ -392,7 +398,8 @@ def parent_report(student_id, limit=6):
     for key, w in weeks.items():
         w["key"] = key
         w["exams"].sort(key=lambda e: e["kind"] != "복습 테스트")
-    return {"s": s, "exams": exams_out, "last": last, "delta": delta, "comment": comment, "units": units[:6], "weak": weak,
+    units_by = {k: unit_scores(student_id, kind=k)[:6] for k in ("복습 테스트", "모의고사")}   # 화면에는 시험 종류마다 따로
+    return {"s": s, "exams": exams_out, "last": last, "delta": delta, "comment": comment, "units": units[:6], "units_by": units_by, "weak": weak,
             "att": att, "lines": lines, "weeks": list(weeks.values())}
 
 

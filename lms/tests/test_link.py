@@ -167,7 +167,11 @@ class LinkTest(unittest.TestCase):
         up = lambda key: s.post("/s/tasks/photo", data={"key": key, "image": (io.BytesIO(png), "omr.png")}, content_type="multipart/form-data")
         self.assertEqual(up("2026-12-02|없는 과제|x").status_code, 404)
         key = "2026-12-02|모의고사 1회|전 범위"
-        self.assertEqual(up(key).status_code, 302); self.assertEqual(up(key).status_code, 302)      # 다시 올리면 한 줄 그대로
+        self.assertEqual(up(key).status_code, 302); self.assertEqual(up(key).status_code, 302)      
+        two = s.post("/s/tasks/photo", data={"key": key, "image": [(io.BytesIO(png), "a.png"), (io.BytesIO(png), "b.png")]}, content_type="multipart/form-data")
+        self.assertEqual(two.status_code, 302)                                                      # 여러 장도 된다
+        with self.app.app_context():
+            self.assertEqual(query("SELECT COUNT(*) AS n FROM task_photo_files", one=True)["n"], 1)      # 다시 올리면 한 줄 그대로
         with self.app.app_context():
             rows = query("SELECT * FROM task_photos")
             self.assertEqual(len(rows), 1); pid, fid = rows[0]["id"], rows[0]["file_id"]
@@ -186,7 +190,7 @@ class LinkTest(unittest.TestCase):
             fid = query("SELECT file_id FROM task_photos WHERE rejected_at IS NULL", one=True)["file_id"]
         self.assertEqual(self.t.post(f"/t/task-photos/{pid}/check").status_code, 302)
         page = s.get("/s/tasks").data.decode()
-        self.assertIn("확인 완료", page); self.assertNotIn("다시 제출", page)
+        self.assertIn("제출한 과제 1개", page); self.assertNotIn("다시 제출", page)      # 확인 완료를 누르면 제출한 과제로 넘어간다
         self.assertEqual(up(key).status_code, 302)
         with self.app.app_context():
             self.assertEqual(query("SELECT file_id FROM task_photos", one=True)["file_id"], fid)    # 확인 뒤에는 안 바뀐다

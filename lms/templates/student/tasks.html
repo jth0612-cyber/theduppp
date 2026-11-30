@@ -10,9 +10,9 @@
   {% if not ok %}{% set p = r.photo %}
   <form method="post" action="{{ url_for('link.s_task_photo') }}" enctype="multipart/form-data" class="task-omr" data-autosubmit>
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="key" value="{{ r.key }}">
-    {% if p %}<a class="task-thumb" href="{{ url_for('student.file', fid=p.file_id, inline=1) }}" target="_blank" rel="noopener"><img src="{{ url_for('student.file', fid=p.file_id, inline=1) }}" alt="제출한 OMR 사진"></a>
+    {% if p %}{% for fid in p.files %}<a class="task-thumb" href="{{ url_for('student.file', fid=fid, inline=1) }}" target="_blank" rel="noopener"><img src="{{ url_for('student.file', fid=fid, inline=1) }}" alt="제출한 OMR 사진 {{ loop.index }}"></a>{% endfor %}
     <span class="small muted">{{ p.created_at|dt }} 제출</span>{% endif %}
-    {% if not p or not p.checked_at %}<input type="file" id="omr-{{ n }}" name="image" accept=".png,.jpg,.jpeg,image/png,image/jpeg" required class="drop-input">
+    {% if not p or not p.checked_at %}<input type="file" id="omr-{{ n }}" name="image" multiple accept=".png,.jpg,.jpeg,image/png,image/jpeg" required class="drop-input">
     <label for="omr-{{ n }}" class="btn{{ '' if p and not p.rejected_at else ' primary' }}">{{ '다시 제출' if p else 'OMR 사진 제출' }}</label>
     <button class="btn primary js-hide">제출</button>{% endif %}
   </form>{% endif %}

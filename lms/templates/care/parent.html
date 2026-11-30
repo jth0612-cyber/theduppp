@@ -22,7 +22,8 @@
   {% for e in week.exams %}
   <section class="pr-card">
     <div class="pr-big"><span>{{ e.title }}{% if e.date %} <small>{{ e.date|d }}</small>{% endif %}</span><b>{% if e.kind == '복습 테스트' and e.n %}{{ e.n - e.n_wrong }}<small>/{{ e.n }}문항</small>{% else %}{{ fmt(e.score) }}<small>/{{ fmt(e.full) }}점</small>{% endif %}</b></div>
-    <dl class="pr-tiles{{ '' if e.grade else ' two' }}">
+    <dl class="pr-tiles four">
+      <div><dt>반 평균</dt><dd>{% if e.kind == '복습 테스트' and e.n and e.full %}{{ fmt((e.avg|float * e.n / e.full)|round(1)) }}<small>/{{ e.n }}문항</small>{% else %}{{ e.avg }}<small>/{{ fmt(e.full) }}점</small>{% endif %}</dd></div>
       <div><dt>전체 평균</dt><dd>{% if e.kind == '복습 테스트' and e.n and e.full %}{{ fmt((e.all_avg|float * e.n / e.full)|round(1)) }}<small>/{{ e.n }}문항</small>{% else %}{{ e.all_avg }}<small>/{{ fmt(e.full) }}점</small>{% endif %}</dd></div>
       <div><dt>틀린 문항</dt><dd>{{ e.n_wrong }}<small>/{{ e.n }}문항</small></dd></div>
       {% if e.grade %}<div><dt>추정 등급</dt><dd>{{ e.grade }}<small>등급</small></dd></div>{% endif %}
@@ -57,10 +58,10 @@
   </section>
   {% endif %}
 
-  {% if r.units %}
-  <section class="pr-card"><h2>단원별 정답률 <small class="muted">최근 시험, 낮은 순</small></h2>
-{% set wk = namespace(cut=-1, n=0, stop=false) %}{% for p, g in r.units|groupby('pct') %}{% if not wk.stop and p < 50 and (wk.n == 0 or wk.n + g|length <= 3) %}{% set wk.cut = p %}{% set wk.n = wk.n + g|length %}{% else %}{% set wk.stop = true %}{% endif %}{% endfor %}
-    <ul class="pr-units">{% for u in r.units %}<li class="{{ 'weak' if u.pct <= wk.cut }}"><span>{{ u.unit }}<small class="muted"> {{ u.got }}/{{ u.total }}문항</small></span>
+  {% set kunits = r.units_by.get(kind, []) %}{% if kunits %}
+  <section class="pr-card"><h2>단원별 정답률 <small class="muted">최근 {{ kind }}, 낮은 순</small></h2>
+{% set wk = namespace(cut=-1, n=0, stop=false) %}{% for p, g in kunits|groupby('pct') %}{% if not wk.stop and p < 50 and (wk.n == 0 or wk.n + g|length <= 3) %}{% set wk.cut = p %}{% set wk.n = wk.n + g|length %}{% else %}{% set wk.stop = true %}{% endif %}{% endfor %}
+    <ul class="pr-units">{% for u in kunits %}<li class="{{ 'weak' if u.pct <= wk.cut }}"><span>{{ u.unit }}<small class="muted"> {{ u.got }}/{{ u.total }}{{ u.label }}</small></span>
       <svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="8" rx="4" class="pb-bg"></rect>{% if u.pct %}<line class="pb-fg" x1="2" y1="4" x2="{{ [u.pct, 3]|max }}" y2="4"></line>{% endif %}</svg>
       <b>{{ u.pct }}%</b></li>{% endfor %}</ul>
   </section>
@@ -68,7 +69,7 @@
 
   {% if k.exams|length > 1 %}
   <section class="pr-card"><h2>지난 {{ kind }}</h2>
-    <ul class="pr-exams">{% for e in k.exams %}<li><span>{{ e.title }}<small>{{ e.date|d if e.date }}<span class="sep" aria-hidden="true"></span>반 평균 {{ e.avg }}점</small></span><b>{{ fmt(e.score) }}<small>/{{ fmt(e.full) }}점</small></b></li>{% endfor %}</ul>
+    <ul class="pr-exams">{% for e in k.exams %}<li><span>{{ e.title }}<small>{{ e.date|d if e.date }}<span class="sep" aria-hidden="true"></span>반 평균 {{ e.avg }}{% if e.all_avg is not none %}<span class="sep" aria-hidden="true"></span>전체 평균 {{ e.all_avg }}{% endif %}</small></span><b>{{ fmt(e.score) }}<small>/{{ fmt(e.full) }}점</small></b></li>{% endfor %}</ul>
   </section>
   {% endif %}
 

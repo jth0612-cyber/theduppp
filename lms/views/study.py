@@ -159,8 +159,9 @@ def wrong_list(user_id):
 def wrong_notes():
     """오답 기록: 회차마다 남은 것을 보여 준다. 회차를 누르면 그 회차 성적표의 오답 분석으로 간다.
     view=open(홈에서 옴)이면 종류를 가르지 않고 남은 회차만 보인다: 종류마다 가장 최근 회차를 위에, 그 전 것은 접어 둔다."""
-    only_open = request.args.get("view") == "open"
     groups = wrong_list(g.user["id"])
+    view = request.args.get("view")                             # 남은 회차가 있으면 남은 회차부터 보인다 (2026-11-30 운영자 결정). 전체는 view=all
+    only_open = view == "open" or (view is None and not request.args.get("kind") and any(gr["state"] != "done" for gr in groups))
     kind = analysis.kind_arg(request.args.get("kind"), groups[0]["kind"] if groups else "복습 테스트")   # 탭: 복습 테스트 / 모의고사
     kind_counts = {k: sum(1 for gr in groups if gr["kind"] == k) for k in analysis.KIND_KEYS.values()}
     latest = {}

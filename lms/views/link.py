@@ -158,15 +158,32 @@ def s_tasks():
     """과제 (조교 시스템 '과제' 표): 날짜·교재·범위·제출·맞은 수."""
     code = sysdata.code_of_student(g.user["student_id"])
     rows = sysdata.tasks(code)
-    left = [r for r in rows if r["submit"] not in ("O", "o", "제출", "완료", "1")]
     photos = {r["tkey"]: r for r in query("SELECT * FROM task_photos WHERE student_id = ?", (g.user["student_id"],))}
+    more = _more_files([p["id"] for p in photos.values()])
     for r in rows:
-        r["photo"] = photos.get(r["key"])
+        p = photos.get(r["key"])
+        r["photo"] = dict(p, files=[p["file_id"]] + more.get(p["id"], [])) if p else None
+        if p and p["checked_at"] and r["submit"] not in ("O", "o", "제출", "완료", "1"):
+            r["submit"] = "제출"                            # 강사나 조교가 확인 완료를 누르면 제출한 과제다 (2026-11-30 운영자 결정)
+    left = [r for r in rows if r["submit"] not in ("O", "o", "제출", "완료", "1")]
     left = [r for r in left if not r["photo"] or r["photo"]["rejected_at"]]   # 사진을 낸 과제는 확인 대기로 센다 (다시 제출 요청을 받은 것은 미제출)
     return render_template("student/tasks.html", code=code, rows=rows, left=len(left), today=date.today().isoformat())   # 기한이 지난 '안 냄'만 빨강
 
 
 # ---------- 과제 OMR 사진 제출: 수업에 와서 내도 되고 찍어서 올려도 된다 (2026-11-30 운영자 결정) ----------
+MAX_TASK_PHOTOS = 6
+
+
+def _more_files(photo_ids):
+    """{사진 묶음 id: [둘째 장부터의 파일 id]}"""
+    out = {}
+    if photo_ids:
+        marks = ",".join("?" * len(photo_ids))
+        for r in query(f"SELECT photo_id, file_id FROM task_photo_files WHERE photo_id IN ({marks}) ORDER BY pos, id", photo_ids):
+            out.setdefault(r["photo_id"], []).append(r["file_id"])
+    return out
+
+
 @bp.app_context_processor
 def _task_counts():
     u = g.get("user")
@@ -189,20 +206,32 @@ def s_task_photo():
     if old and old["checked_at"]:
         flash("확인이 끝난 과제예요.", "error")
         return redirect(back)
-    f = request.files.get("image")
+    imgs = [f for f in request.files.getlist("image") if f and f.filename]
+    fids = []
     try:
-        if f is None:
+        if not imgs:
             raise ValueError("파일을 선택해 주세요.")
-        fid = save_upload(f, IMAGE_EXTS)
+        if len(imgs) > MAX_TASK_PHOTOS:
+            raise ValueError(f"사진은 {MAX_TASK_PHOTOS}장까지 올릴 수 있어요.")
+        for f in imgs:
+            fids.append(save_upload(f, IMAGE_EXTS))
     except ValueError as e:
+        for fid in fids:
+            delete_file(fid)
         flash(str(e), "error")
         return redirect(back)
-    if old:
-        execute("UPDATE task_photos SET file_id = ?, created_at = datetime('now', 'localtime'), rejected_at = NULL WHERE id = ?", (fid, old["id"]))
-        delete_file(old["file_id"])
+    if old:                                                 # 다시 올리면 앞의 사진은 모두 지운다
+        gone = [old["file_id"]] + _more_files([old["id"]]).get(old["id"], [])
+        execute("UPDATE task_photos SET file_id = ?, created_at = datetime('now', 'localtime'), rejected_at = NULL WHERE id = ?", (fids[0], old["id"]))
+        execute("DELETE FROM task_photo_files WHERE photo_id = ?", (old["id"],))
+        for fid in gone:
+            delete_file(fid)
+        pid = old["id"]
     else:
-        execute("INSERT INTO task_photos (student_id, tkey, day, book, range, file_id) VALUES (?, ?, ?, ?, ?, ?)",
-                (sid, key, str(task["day"] or ""), str(task["book"]), str(task["range"]), fid))
+        pid = execute("INSERT INTO task_photos (student_id, tkey, day, book, range, file_id) VALUES (?, ?, ?, ?, ?, ?)",
+                      (sid, key, str(task["day"] or ""), str(task["book"]), str(task["range"]), fids[0]))
+    for pos, fid in enumerate(fids[1:], start=2):
+        execute("INSERT INTO task_photo_files (photo_id, file_id, pos) VALUES (?, ?, ?)", (pid, fid, pos))
     audit("task_photo", key[:80])
     flash("OMR 사진을 제출했어요.", "ok")
     return redirect(back)
@@ -216,6 +245,8 @@ def t_task_photos():
                      JOIN students st ON st.id = p.student_id JOIN classes c ON c.id = st.class_id
                      WHERE p.checked_at IS {'NOT NULL' if done else 'NULL AND p.rejected_at IS NULL'}
                      ORDER BY {'p.checked_at DESC' if done else 'p.created_at ASC'} LIMIT 300""")
+    more = _more_files([r["id"] for r in rows])
+    rows = [dict(r, files=[r["file_id"]] + more.get(r["id"], [])) for r in rows]
     n = query("SELECT SUM(checked_at IS NULL AND rejected_at IS NULL) AS w, SUM(checked_at IS NOT NULL) AS d FROM task_photos", one=True)
     return render_template("teacher/task_photos.html", rows=rows, done=done, n_wait=n["w"] or 0, n_done=n["d"] or 0)
 

@@ -8,7 +8,7 @@
     <h1>오답 기록</h1>
   </div>
   <nav class="seg" aria-label="보기">
-    <a href="{{ url_for('study.wrong_notes', kind=kind_key) }}" class="{{ 'is-on' if not only_open }}">전체</a>
+    <a href="{{ url_for('study.wrong_notes', kind=kind_key, view='all') }}" class="{{ 'is-on' if not only_open }}">전체</a>
     <a href="{{ url_for('study.wrong_notes', view='open') }}" class="{{ 'is-on' if only_open }}">남은 회차 {{ n_open }}</a>
   </nav>
 </header>

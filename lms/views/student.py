@@ -79,7 +79,7 @@ def app_home(me):
     nxt = next((s for s in today if s["starts"] > hm), None)
     focus = progress.daily(uid, 1)[0]["total"]              # 오늘 공부 시간: 명상, 직접 측정, 퀴즈, 영단어를 모두 더한 분
     code = sysdata.code_of_student(sid)
-    sent = {r["tkey"] for r in query("SELECT tkey FROM task_photos WHERE student_id = ? AND rejected_at IS NULL", (g.user["student_id"],))}   # OMR 사진을 낸 과제는 남은 과제가 아니다
+    sent = {r["tkey"] for r in query("SELECT tkey FROM task_photos WHERE student_id = ? AND rejected_at IS NULL", (g.user["student_id"],))}   # 확인 대기와 확인 완료 모두   # OMR 사진을 낸 과제는 남은 과제가 아니다
     tasks_left = sum(1 for t in sysdata.tasks(code) if t["submit"] not in ("O", "o", "제출", "완료", "1") and t["key"] not in sent)
     # 이번 주 오답: 종류마다 가장 최근 회차에서, 틀린 문항 중 이유를 아직 고르지 않은 것. 지난 회차는 세지 않는다
     done = {(r["mock_id"], r["item_no"]) for r in query("SELECT mock_id, item_no FROM wrong_notes WHERE user_id = ? AND reasons != ''", (uid,))}
@@ -230,7 +230,7 @@ def scores():
     import exams
     from views.care import weak_card
     prof = exams.classify_profile([h for h in exams.history(me["id"]) if h["mock"].get("kind") == kind]) if has_kind(omr, kind) else None
-    units, weak = weak_card(me["id"])
+    units, weak = weak_card(me["id"], kind=kind)
     return render_template("student/scores.html", me=me, code=code, prof=prof, units=units, weak=weak, sys_scores=sysdata.scores(code), fmt=sysdata.fmt,
                            wrong_nos=lambda s: re.findall(r"\d+", s or ""),      # 조교 시스템의 '틀린문항' 글에서 번호만
                            omr=[o for o in omr if o["kind"] == kind], kind=kind, kind_counts=counts, has_omr=bool(omr))
@@ -606,7 +606,9 @@ def _can_access_file(file_id):
                     WHERE f.file_id = ? AND p.student_id = ?
                     UNION SELECT 1 FROM lesson_files f JOIN lessons l ON l.id = f.lesson_id JOIN students st ON st.class_id = l.class_id
                     WHERE f.file_id = ? AND st.id = ?""", (file_id, sid, file_id, sid), one=True) is not None \
-        or query("SELECT 1 FROM task_photos WHERE file_id = ? AND student_id = ?", (file_id, sid), one=True) is not None \
+        or query("""SELECT 1 FROM task_photos WHERE file_id = ? AND student_id = ?
+                    UNION SELECT 1 FROM task_photo_files f JOIN task_photos p ON p.id = f.photo_id WHERE f.file_id = ? AND p.student_id = ?""",
+                 (file_id, sid, file_id, sid), one=True) is not None \
         or query("""SELECT 1 FROM feedback_images i JOIN feedback_msgs m ON m.id = i.msg_id
                     JOIN feedback_threads t ON t.id = m.thread_id WHERE i.file_id = ? AND t.user_id = ?""",
                  (file_id, g.user["id"]), one=True) is not None
