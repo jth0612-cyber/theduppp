@@ -503,3 +503,16 @@ main:has(#ses-att:checked) .ses-p:not(.ses-p-att), main:has(#ses-rec:checked) .s
   .wa-item.is-done:not(:has(.wr-edit input:checked)) .wr-opt { width: 100%; box-sizing: border-box; }
 }
 @media (min-width: 901px) { h3 + dl.kv-rows { max-width: 320px; } }
+
+/* 36: 학생 검색의 반 드롭다운은 검색창 앞, 내용 너비 */
+form.find-wide select { flex: 0 0 auto; width: auto; max-width: 46%; }
+form.find-wide input[type=search] { flex: 1 1 0; min-width: 0; }
+
+/* 36: 숫자만 든 칸은 가운데 */
+main table td.num, main table th.num, main table.cmp td.num, .prog td.num, .prog th.num { text-align: center !important; }
+/* 조교 답변 수: 숫자 열은 같은 너비, 학습상담 앞에 세로선 */
+.pay-tbl { table-layout: fixed; width: 100%; }
+.pay-tbl th:first-child { width: 30%; }
+.pay-tbl th, .pay-tbl td { padding-left: 4px; padding-right: 4px; }
+.pay-tbl th.num { white-space: nowrap; width: 14% !important; }
+.pay-tbl .vline { border-left: 1px solid var(--edge); }

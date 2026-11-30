@@ -347,14 +347,19 @@ def students():
     if track:
         where += " AND c.track = ?"
         args.append(track)
-    if not q:                                                  # 연습반(실장 TEST반)은 이름·아이디로 찾을 때만
+    cls = request.args.get("cls", type=int)
+    if cls:
+        where += " AND c.id = ?"
+        args.append(cls)
+    if not q and not cls:                                      # 연습반(실장 TEST반)은 이름·아이디로 찾거나 반을 고를 때만
         where += " AND c.is_test = 0"
     total = query(f"SELECT COUNT(*) AS n FROM students s JOIN classes c ON c.id = s.class_id WHERE {where}", args, one=True)["n"]
     rows = query(f"""SELECT s.id, s.name, s.student_no, s.target, s.active, c.name AS class_name, c.track
                      FROM students s JOIN classes c ON c.id = s.class_id
                      WHERE {where} ORDER BY s.name LIMIT ? OFFSET ?""",
                  args + [PAGE_SIZE, (page - 1) * PAGE_SIZE])
-    return render_template("teacher/students.html", students=rows, q=q, page=page, track=track,
+    classes = query("SELECT id, name FROM classes WHERE archived = 0" + (" AND track = ?" if track else "") + " ORDER BY name", [track] if track else [])
+    return render_template("teacher/students.html", students=rows, q=q, page=page, track=track, cls=cls, classes=classes,
                            pages=max(1, math.ceil(total / PAGE_SIZE)), total=total)
 
 
