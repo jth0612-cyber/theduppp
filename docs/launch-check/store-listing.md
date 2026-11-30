@@ -146,7 +146,7 @@ Native features: push notifications (Firebase Cloud Messaging) for answers and n
 | 판매 지역 | 대한민국만 (학원 코드가 있어야 가입되므로) |
 | 개인정보처리방침 URL | `https://thedulab.com/privacy` |
 | 지원 URL | `https://thedulab.com/privacy` 또는 문의 주소가 있는 화면 |
-| 기기 | iPhone 전용 (2026-11-30). iPad를 넣으면 iPad 스크린샷과 iPad 심사가 추가되고, 출시한 뒤에는 뺄 수 없다 |
+| 기기 | iPhone과 iPad (2026-11-30 운영자 결정). iPad 스크린샷을 따로 내고 iPad에서도 심사받는다. 출시한 뒤에는 iPad 지원을 뺄 수 없다 |
 
 ### 6-2. 앱이 수집하는 개인정보 (개인정보 라벨)
 
@@ -189,4 +189,4 @@ Native features: push notifications (Firebase Cloud Messaging) for answers and n
 
 ### 6-5. 스크린샷
 
-`_deploy/store/ios` 6장(1290 x 2796, 6.9형 칸), `_deploy/store/play` 6장(1080 x 1920). 데모 데이터 화면이다. 다시 만들기: 임시 사이트를 띄우고 스크래치패드의 `d26/store.js`.
+`_deploy/store/ios` 6장(1290 x 2796, 6.9형 칸), `_deploy/store/ipad` 6장(2064 x 2752, 13형 칸, `d26/store_ipad.js`), `_deploy/store/play` 6장(1080 x 1920). 데모 데이터 화면이다. 다시 만들기: 임시 사이트를 띄우고 스크래치패드의 `d26/store.js`.
