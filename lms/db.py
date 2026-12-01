@@ -993,6 +993,8 @@ def init_db(path):
         conn.execute("INSERT INTO settings (key, value) VALUES ('mig_reason_cond', '1')")
     # 틀린 이유를 여러 개 고르게 되면서 (2026-11-29): 예전에 하나씩 고른 이유를 새 칸(reasons)으로 옮긴다 (한 번만)
     _add_column(conn, "wrong_notes", "reasons", "TEXT NOT NULL DEFAULT ''")
+    # 맞힌 문항의 세부: {"unsure": {"7": ["approach", "g"]}, "guess": {...}} (exams.PARTS)
+    _add_column(conn, "wrong_checks", "detail", "TEXT NOT NULL DEFAULT ''")
     if conn.execute("SELECT 1 FROM settings WHERE key = 'mig_reasons_multi'").fetchone() is None:
         for old, new in (("개념 부족", "concept"), ("자료 해석", "data"), ("조건 독해", "cond"), ("계산 실수", "calc"), ("시간 부족", "time"), ("찍음", "time")):
             conn.execute("UPDATE wrong_notes SET reasons = ? WHERE reason = ? AND reasons = ''", (new, old))

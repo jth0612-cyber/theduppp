@@ -73,6 +73,50 @@
         sync();
       }
     });
+    // 번호를 고른 뒤: 확신이 없던 문항 → 찍어서 맞힌 문항 순서로, 문항마다 어느 부분이었는지 고른다. 고른 것이 없는 쪽은 건너뛴다
+    var PARTS = JSON.parse(board.dataset.parts || "[]"), saved = JSON.parse(board.dataset.detail || "{}");
+    var picks = { unsure: {}, guess: {} };                    // 번호 → {열쇠: true}
+    ["unsure", "guess"].forEach(function (k) { Object.keys(saved[k] || {}).forEach(function (no) { picks[k][no] = {}; saved[k][no].forEach(function (x) { picks[k][no][x] = true; }); }); });
+    var stepEl = function (n) { return board.querySelector('[data-wr-step="' + n + '"]'); };
+    var nav = board.querySelector("[data-wr-nav]"), need = board.querySelector("[data-wr-need]"), nextBtn = board.querySelector("[data-wr-next]");
+    var steps = [], at = -1;
+    var nosOf = function (k) { return [].map.call(board.querySelectorAll('.wr-grid button[data-state="' + k + '"]'), function (c) { return c.dataset.no; }); };
+    var build = function (k) {
+      var box = board.querySelector('[data-wr-parts="' + k + '"]'); box.textContent = "";
+      nosOf(k).forEach(function (no) {
+        var row = document.createElement("div"); row.className = "wr-part";
+        var head = document.createElement("b"); head.textContent = no + "번"; row.appendChild(head);
+        var opts = document.createElement("div"); opts.className = "wr-part-opts"; opts.setAttribute("role", "group"); opts.setAttribute("aria-label", no + "번");
+        PARTS.forEach(function (p) {
+          var lab = document.createElement("label"), inp = document.createElement("input"), sp = document.createElement("span");
+          inp.type = "checkbox"; inp.name = (k === "unsure" ? "du" : "dg") + no; inp.value = p[0]; inp.checked = !!(picks[k][no] && picks[k][no][p[0]]);
+          inp.addEventListener("change", function () { (picks[k][no] = picks[k][no] || {})[p[0]] = inp.checked; need.hidden = true; });
+          sp.textContent = p[1]; lab.appendChild(inp); lab.appendChild(sp); opts.appendChild(lab);
+        });
+        row.appendChild(opts); box.appendChild(row);
+      });
+    };
+    var show = function (i) {
+      at = i;
+      ["pick", "unsure", "guess"].forEach(function (n) { stepEl(n).hidden = n !== (i < 0 ? "pick" : steps[i]); });
+      nav.hidden = i < 0; need.hidden = true;
+      if (i >= 0) { nextBtn.textContent = i === steps.length - 1 ? "완료" : "다음"; board.scrollIntoView({ block: "start", behavior: "smooth" }); }
+    };
+    var filled = function (k) { return [].every.call(board.querySelectorAll('[data-wr-parts="' + k + '"] .wr-part'), function (r) { return r.querySelector("input:checked"); }); };
+    if (done && nav) {
+      done.addEventListener("click", function (e) {
+        if (at >= 0) return;                                   // 마지막 단계에서 부른 제출은 그대로 보낸다
+        steps = ["unsure", "guess"].filter(function (k) { return nosOf(k).length; });
+        if (!steps.length) return;
+        e.preventDefault(); steps.forEach(build); show(0);
+      });
+      board.querySelector("[data-wr-prev]").addEventListener("click", function () { show(at - 1); });
+      nextBtn.addEventListener("click", function () {
+        if (!filled(steps[at])) { need.hidden = false; return; }
+        if (at < steps.length - 1) return show(at + 1);
+        if (board.requestSubmit) board.requestSubmit(done); else done.click();
+      });
+    }
     board.addEventListener("submit", function (e) {
       board.querySelectorAll("input[data-gen]").forEach(function (x) { x.remove(); });
       if (!e.submitter || e.submitter.value !== "1") return;              // 해당 없어요: 번호를 보내지 않는다

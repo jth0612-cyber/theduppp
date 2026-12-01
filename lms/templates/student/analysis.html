@@ -68,8 +68,8 @@
       {% if rep %}<div><dt>전체 평균</dt><dd>{{ fmt(rep.all.avg) }}{{ '/' ~ fmt(mock.full_score) ~ '문항' if mock.kind == '복습 테스트' else '점' }}<span class="sep" aria-hidden="true"></span>응시 {{ rep.all.n }}명</dd></div>{% else %}<div><dt>전체 응시자</dt><dd>{{ stats.n }}명</dd></div>{% endif %}
       {% if rec %}<div><dt>오답 기록</dt><dd><a href="{{ '#wr-board' if rec.state == 'ask' else '#wr' }}">{% if rec.state == 'left' %}이유 {{ rec.left|length }}문항 남음{% elif rec.state == 'ask' %}맞힌 문항 확인 남음{% else %}기록 완료{% endif %}</a></dd></div>{% endif %}
       {% if mock.kind == '복습 테스트' %}<div><dt>첨삭</dt><dd><a href="{{ url_for('care.s_paper_page', mid=mock.id) }}">{% if not paper %}미제출{% elif paper.status == 'done' %}첨삭 완료{% else %}첨삭 대기{% endif %}</a></dd></div>{% endif %}
-      {% if rep and rep.unsure %}<div><dt>확신 없이 맞힘</dt><dd>{{ rep.unsure|join(', ') }}번</dd></div>{% endif %}
-      {% if rep and rep.guess %}<div><dt>찍어서 맞힘</dt><dd>{{ rep.guess|join(', ') }}번</dd></div>{% endif %}
+      {% if rep and rep.unsure %}<div><dt>확신 없이 맞힘</dt><dd>{{ rep.unsure_txt }}</dd></div>{% endif %}
+      {% if rep and rep.guess %}<div><dt>찍어서 맞힘</dt><dd>{{ rep.guess_txt }}</dd></div>{% endif %}
     </dl>
   </section>
 
@@ -156,8 +156,10 @@
   {% elif not rec %}<p class="muted">틀린 문항이 없어요.</p>{% endif %}
   {% if rec and rec.right %}
   {# 맞힌 문항: 맞힌 번호만 있는 판 하나. 위에서 켜 둔 쪽으로 칠해진다 #}
-  <form method="post" action="{{ url_for('study.wrong_check', mid=mock.id) }}" class="wr-board" id="wr-board" data-wr-board>
+  <form method="post" action="{{ url_for('study.wrong_check', mid=mock.id) }}" class="wr-board" id="wr-board" data-wr-board data-detail='{{ rec.detail|tojson }}' data-parts='{{ rec.parts|tojson }}'>
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {# 1) 번호 고르기 → 2) 확신이 없던 문항의 부분 → 3) 찍어서 맞힌 문항의 부분. 고른 것이 없는 단계는 건너뛴다 (static/wrong_record.js) #}
+    <div data-wr-step="pick">
     <h3>맞힌 문항 중 헷갈렸거나 찍은 문항이 있나요?</h3>
     <div class="seg wr-brush" role="group" aria-label="표시할 종류">
       <button type="button" class="is-on" data-brush="unsure" aria-pressed="true">확신이 없었어요</button>
@@ -170,6 +172,14 @@
     <div class="row wr-end">
       <button type="submit" class="btn" name="lucky" value="0">해당 없어요</button>
       <button type="submit" class="btn primary" name="lucky" value="1">확인</button>
+    </div>
+    </div>
+    <div data-wr-step="unsure" hidden><h3>어떤 부분에서 확신이 없었나요?</h3><div class="wr-parts" data-wr-parts="unsure"></div></div>
+    <div data-wr-step="guess" hidden><h3>어떤 부분을 해결하지 못하고 찍었나요?</h3><div class="wr-parts" data-wr-parts="guess"></div></div>
+    <p class="small field-err" data-wr-need hidden role="alert">문항마다 하나 이상 선택해 주세요.</p>
+    <div class="row wr-end" data-wr-nav hidden>
+      <button type="button" class="btn" data-wr-prev>이전</button>
+      <button type="button" class="btn primary" data-wr-next>다음</button>
     </div>
   </form>
   {% endif %}

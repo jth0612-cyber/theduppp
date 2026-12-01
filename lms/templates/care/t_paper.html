@@ -6,7 +6,7 @@
   <p class="muted small">{{ title }}</p>
   <dl class="kv-rows tp-head"><div><dt>{{ '정답' if '복습 테스트' in title else '점수' }}</dt><dd>{% if '복습 테스트' in title %}{{ rep.r.score|round(1)|replace('.0', '') }} / {{ rep.full|round(1)|replace('.0', '') }}문항{% else %}{{ rep.r.score|round(1)|replace('.0', '') }} / {{ rep.full|round(1)|replace('.0', '') }}점{% endif %}</dd></div><div><dt>틀린 문항</dt><dd>{{ rep.wrong|length }}개</dd></div><div><dt>제출</dt><dd>{{ p.submitted_at|dt }}</dd></div></dl>
   <p class="muted small">{% if p.status == 'done' %}첨삭 {{ p.reviewed_at|dt }} {{ reviewer }}{% endif %}</p></div></div>
-{% if rep.unsure or rep.guess %}<p class="small">{% if rep.unsure %}확신 없이 맞힘 {{ rep.unsure|join(', ') }}번{% endif %}{% if rep.unsure and rep.guess %}<span class="sep" aria-hidden="true"></span>{% endif %}{% if rep.guess %}찍어서 맞힘 {{ rep.guess|join(', ') }}번{% endif %}</p>{% endif %}
+{% if rep.unsure or rep.guess %}<p class="small">{% if rep.unsure %}확신 없이 맞힘 {{ rep.unsure_txt }}{% endif %}{% if rep.unsure and rep.guess %}<span class="sep" aria-hidden="true"></span>{% endif %}{% if rep.guess %}찍어서 맞힘 {{ rep.guess_txt }}{% endif %}</p>{% endif %}
 {% if p.note %}<p class="aside-note"><span>학생</span>{{ p.note }}</p>{% endif %}
 {% if fb %}<p class="small">같은 회차 Full 모의고사 피드백: <a href="{{ url_for('feedback.t_detail', tid=fb.id) }}">{{ '답변 완료' if fb.status == 'done' else '답변 대기' }}</a></p>{% endif %}
 <div class="work">

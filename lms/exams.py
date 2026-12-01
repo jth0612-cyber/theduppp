@@ -487,6 +487,27 @@ def analyze_item(no, mine, k, info):
     return res
 
 
+# 맞힌 문항 가운데 확신이 없었거나 찍은 문항에서, 어느 부분이었는지 (학생이 여러 개 고른다)
+PARTS = (("approach", "문항 접근"), ("g", "ㄱ선지"), ("n", "ㄴ선지"), ("d", "ㄷ선지"))
+
+
+def load_parts(raw):
+    """wrong_checks.detail → {"unsure": {번호: [열쇠]}, "guess": {번호: [열쇠]}}"""
+    try:
+        d = json.loads(raw) if raw else {}
+    except ValueError:
+        d = {}
+    return {k: {int(no): [x for x in v if x in dict(PARTS)] for no, v in (d.get(k) or {}).items() if str(no).isdigit()} for k in ("unsure", "guess")}
+
+
+def parts_text(nos, parts):
+    """'7번(ㄱ선지, ㄷ선지), 12번' : 번호마다 고른 부분을 괄호에. 안 고른 번호는 번호만"""
+    name = dict(PARTS)
+    if not any(parts.get(no) for no in nos):                 # 세부를 고르기 전의 기록: 예전처럼 '3, 4번'
+        return ", ".join(map(str, nos)) + "번" if nos else ""
+    return ", ".join(f"{no}번" + (f"({', '.join(name[k] for k, _ in PARTS if k in parts.get(no, []))})" if parts.get(no) else "") for no in nos)
+
+
 def pick_reason(student, ta, auto):
     """틀린 이유 대표값. 우선순위 학생 선택 > 조교 첨삭 > 자동 분석.
     둘 이상이 같으면 그 값, 모두 다르면 우선순위, 하나만 있으면 그 값, 없으면 빈칸."""
@@ -520,7 +541,7 @@ def student_report(mid, student_id, cs=None):
     all_enough = cs["all"]["n"] >= SET["min_n"]
     wrong = analysis.wrong_items(r["answers"], m["key"])
     mine_why, ta_why = _reason_sources(mid, student_id) if wrong else ({}, {})
-    chk = query("""SELECT w.unsure, w.guess FROM wrong_checks w JOIN users u ON u.id = w.user_id
+    chk = query("""SELECT w.unsure, w.guess, w.detail FROM wrong_checks w JOIN users u ON u.id = w.user_id
                    WHERE u.student_id = ? AND w.mock_id = ?""", (student_id, mid), one=True)
     nos = lambda raw: [int(x) for x in raw.split(",") if x and int(x) not in wrong]   # 채점이 바뀌어 틀린 문항이 된 번호는 뺀다
     items = []
@@ -545,7 +566,9 @@ def student_report(mid, student_id, cs=None):
     return {"mock": m, "r": r, "cls": r["cls"], "st": st, "all": cs["all"], "enough": enough, "all_enough": all_enough,
             "wrong": wrong, "wrongs": items, "full": m["full_score"], "has_choice": cs["has_choice"],
             # 학생이 오답 체크(study.wrong_check)에서 고른 것: 맞혔지만 확신이 없던 문항, 찍어서 맞힌 문항
-            "unsure": nos(chk["unsure"]) if chk else [], "guess": nos(chk["guess"]) if chk else []}
+            "unsure": nos(chk["unsure"]) if chk else [], "guess": nos(chk["guess"]) if chk else [],
+            "unsure_txt": parts_text(nos(chk["unsure"]), load_parts(chk["detail"])["unsure"]) if chk else "",
+            "guess_txt": parts_text(nos(chk["guess"]), load_parts(chk["detail"])["guess"]) if chk else ""}
 
 
 # ---------------------------------------------------------------- 학부모 문자 (인계 8장)

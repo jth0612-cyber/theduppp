@@ -227,6 +227,7 @@ def record_for(uid, mid, wrong_nos, n_items):
     info = (exams.load_mock(mid) or {}).get("info", {})
     return {"reasons": reasons, "common": common, "left": left, "top": top,
             "asked": chk is not None, "unsure": _nos(chk["unsure"]) if chk else [], "guess": _nos(chk["guess"]) if chk else [],
+            "detail": exams.load_parts(chk["detail"]) if chk else {"unsure": {}, "guess": {}}, "parts": exams.PARTS,
             "right": [no for no in range(1, n_items + 1) if no not in wrong_nos],
             "info": {no: " ".join(x for x in (d.get("unit", ""), d.get("concept", "")) if x) for no, d in info.items()},
             "state": "left" if left else "ask" if chk is None else "done"}
@@ -266,9 +267,16 @@ def wrong_check(mid):
             return ",".join(str(n) for n in sorted(ns) if 1 <= n <= e["n_items"] and n not in wrong)
         unsure = right("unsure")
         guess = ",".join(n for n in right("guess").split(",") if n and n not in unsure.split(","))   # 둘 다 고르면 '확신 없음'만
-        execute("""INSERT INTO wrong_checks (user_id, mock_id, unsure, guess) VALUES (?, ?, ?, ?)
-                   ON CONFLICT(user_id, mock_id) DO UPDATE SET unsure = excluded.unsure, guess = excluded.guess,
-                   done_at = datetime('now', 'localtime')""", (uid, mid, unsure, guess))
+        # 번호마다 어느 부분이었는지 (du<번호>, dg<번호>). 고른 번호의 것만, 아는 열쇠만 남긴다
+        import exams
+        ok = dict(exams.PARTS)
+        detail = {name: {no: [k for k in dict.fromkeys(request.form.getlist(f"{pre}{no}")) if k in ok] for no in raw.split(",") if no}
+                  for name, pre, raw in (("unsure", "du", unsure), ("guess", "dg", guess))}
+        detail = {name: {no: ks for no, ks in d.items() if ks} for name, d in detail.items()}
+        execute("""INSERT INTO wrong_checks (user_id, mock_id, unsure, guess, detail) VALUES (?, ?, ?, ?, ?)
+                   ON CONFLICT(user_id, mock_id) DO UPDATE SET unsure = excluded.unsure, guess = excluded.guess, detail = excluded.detail,
+                   done_at = datetime('now', 'localtime')""",
+                (uid, mid, unsure, guess, json.dumps(detail, ensure_ascii=False) if any(detail.values()) else ""))
     if request.form.get("auto"):
         return "", 204
     if lucky in ("0", "1"):
@@ -496,7 +504,7 @@ def build_report(student_id):
         st = _stats(m)
         score = h["r"]["score"]
         mocks.append({"title": f"{m['book_title']} {m['round_no']}회", "score": score, "full": m["full_score"],
-                      "grade": analysis.grade_for(score, st["cuts"]), "n": st["n"], "n_items": m["n_items"], "n_wrong": len(h["wrong"]), "wrong": h["wrong"], "kind": m["kind"], "unsure": h["unsure"], "guess": h["guess"],
+                      "grade": analysis.grade_for(score, st["cuts"]), "n": st["n"], "n_items": m["n_items"], "n_wrong": len(h["wrong"]), "wrong": h["wrong"], "kind": m["kind"], "unsure": h["unsure"], "unsure_txt": h.get("unsure_txt", ""), "guess_txt": h.get("guess_txt", ""), "guess": h["guess"],
                       "rate": round(100 * score / m["full_score"]) if m["full_score"] else None, "date": m["exam_date"] or "",
                       "avg": h["st"]["avg"], "all_avg": h["all"]["avg"]})
     reasons = [{"reason": t, "n": n} for t, n in Counter(   # 대표 이유: 학생 선택 > 조교 첨삭 > 자동 분석 (exams.pick_reason)
