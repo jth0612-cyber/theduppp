@@ -15,6 +15,7 @@ import urllib.request
 from flask import current_app
 
 SCOPE = "https://www.googleapis.com/auth/firebase.messaging"
+log = __import__("logging").getLogger("fcm")
 _token = {"value": None, "exp": 0}
 _lock = threading.Lock()
 
@@ -62,7 +63,8 @@ def _send(tokens, title, body, url, key_file, db_path):
         with open(key_file, encoding="utf-8") as f:
             sa = json.load(f)
         access = _access_token(sa)
-    except Exception:  # noqa: BLE001 - 알림 실패가 앱을 멈추면 안 된다
+    except Exception as e:  # noqa: BLE001 - 알림 실패가 앱을 멈추면 안 된다
+        log.warning("fcm 준비 실패 %s", type(e).__name__)
         return
     gone = []
     for t in tokens:
@@ -72,10 +74,15 @@ def _send(tokens, title, body, url, key_file, db_path):
         try:
             urllib.request.urlopen(req, timeout=10).close()
         except urllib.error.HTTPError as e:
+            try:                                  # 왜 안 갔는지 남긴다: UNREGISTERED, SENDER_ID_MISMATCH, THIRD_PARTY_AUTH_ERROR(애플 키 설정) …
+                why = (json.loads(e.read().decode("utf-8", "replace")).get("error") or {}).get("status", "")
+            except Exception:  # noqa: BLE001
+                why = ""
+            log.warning("fcm 실패 %s %s 토큰 %s…", e.code, why, t[:8])
             if e.code in (400, 404):              # 앱을 지웠거나 토큰이 바뀜 (UNREGISTERED / INVALID_ARGUMENT)
                 gone.append(t)
-        except Exception:  # noqa: BLE001
-            pass
+        except Exception as e:  # noqa: BLE001
+            log.warning("fcm 실패 %s 토큰 %s…", type(e).__name__, t[:8])
     if gone:
         conn = sqlite3.connect(db_path, timeout=15)
         conn.executemany("DELETE FROM app_tokens WHERE token = ?", [(t,) for t in gone])

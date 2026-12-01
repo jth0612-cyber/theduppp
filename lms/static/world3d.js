@@ -256,19 +256,208 @@ const K = { THREE, scene, camera, TIME, PAL, mat, box, cyl, roof, textTexture, r
 const P = PLACE.build(K);
 let CAIRN = null;          // 돌탑 (아래에서 만든다)
 flora.finish();
-// 카메라가 벽·기둥·천장 속으로 들어가지 않게, 장소의 큰 물체를 '가림막'으로 모아 둔다 (작은 소품·잎·투명한 것은 뺀다)
+// 카메라가 벽·천장 속으로 들어가지 않게, 장소의 큰 물체를 '가림막'으로 모아 둔다 (작은 소품·잎은 뺀다)
+// 창살·기둥·난간처럼 가는 것도 뺀다: 걸을 때마다 시선에 걸렸다 풀렸다 해서 화면이 커졌다 작아졌다 한다.
+// 투명한 것은 빼되, 서 있는 큰 유리창·발은 넣는다 (실내에서 카메라가 유리를 지나 밖으로 나가지 않게).
 const occluders = [];
-scene.traverse((o) => {
-  if (!o.isMesh || o.isInstancedMesh || o.userData.noOcclude) return;
-  const m = o.material; if (!m || m.transparent || m.side === THREE.BackSide) return;
-  if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
-  const sc = Math.max(o.scale.x, o.scale.y, o.scale.z);
-  if (o.geometry.boundingSphere.radius * sc < 0.55) return;
-  occluders.push(o);
-});
-const occRay = new THREE.Raycaster();
+scene.updateMatrixWorld(true);
+{
+  const sz = new THREE.Vector3(), ws = new THREE.Vector3();
+  scene.traverse((o) => {
+    if (!o.isMesh || o.isInstancedMesh || o.userData.noOcclude) return;
+    const m = o.material; if (!m || m.side === THREE.BackSide) return;
+    const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); if (!g.boundingBox) g.computeBoundingBox();
+    const sc = Math.max(o.scale.x, o.scale.y, o.scale.z);
+    if (g.boundingSphere.radius * sc < 0.55) return;
+    g.boundingBox.getSize(sz).multiply(o.getWorldScale(ws));
+    const dims = [Math.abs(sz.x), Math.abs(sz.y), Math.abs(sz.z)].sort((a, b) => b - a);
+    if (dims[1] < 1) return;                                               // 두 방향으로 1m가 안 되면(기둥, 창살, 석등, 상자) 가림막이 아니다
+    if (m.transparent && !(g.type === "PlaneGeometry" && m.opacity > 0.05 && dims[0] >= 2.5 && Math.abs(o.matrixWorld.elements[5]) > 0.9 * ws.y)) return;
+    occluders.push(o);
+  });
+}
+const occRay = new THREE.Raycaster(), occHits = [];
 const shown = (o) => { for (let x = o; x; x = x.parent) if (!x.visible) return false; return true; };
 const heightAt = P.heightAt;
+
+// ---------------------------------------------------------------- 충돌과 길 찾기
+// 걷는 캐릭터가 벽·가구·소품을 뚫지 않게, 장면의 물체에서 바닥 평면 발자국(원 또는 돌려 놓은 상자)을 한 번만 뽑아 둔다.
+// 무릎보다 낮은 것(문턱·방석·디딤돌)은 밟고 넘고, 머리보다 높은 것(처마·노렌)은 지나간다. 장소가 정한 구역(P.step)은 그대로 따른다.
+const BODY = 0.3;                                // 몸통 반지름
+let COL = [];                                    // 물체마다 [cx, cz, hx, hz, cos, sin]. 원은 hx = 반지름, hz = -1
+const colGrid = new Map();                       // 2m 칸마다 그 근처 물체 번호 (가까운 것만 견주려고)
+const colKey = (x, z) => (Math.floor(x / 2) + 512) * 1024 + Math.floor(z / 2) + 512;
+{
+  const bb = new THREE.Box3(), c = new THREE.Vector3(), s = new THREE.Vector3(), ax = new THREE.Vector3(), ay = new THREE.Vector3(), az = new THREE.Vector3(), lc = new THREE.Vector3(), ls = new THREE.Vector3();
+  const BALL = ["SphereGeometry", "DodecahedronGeometry", "IcosahedronGeometry", "OctahedronGeometry"], ROUND = ["CylinderGeometry", "ConeGeometry"];
+  scene.traverse((o) => {
+    if (!o.isMesh || o.isInstancedMesh || !shown(o)) return;
+    const m = o.material; if (!m || m.transparent || m.side === THREE.BackSide) return;
+    const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox();
+    bb.copy(g.boundingBox).applyMatrix4(o.matrixWorld); bb.getCenter(c); bb.getSize(s);
+    if (s.x > 40 && s.z > 40) return;                                      // 땅·바다·먼 산
+    const ball = BALL.includes(g.type), gy = heightAt(c.x, c.z), lo = gy + (ball ? 0.8 : 0.45), hi = gy + 1.4;
+    if (bb.max.y < lo || bb.min.y > hi || Math.max(s.x, s.z) < 0.1) return;
+    o.matrixWorld.extractBasis(ax, ay, az); g.boundingBox.getSize(ls);
+    const upright = Math.abs(ay.y) > 0.98 * ay.length();
+    let rec;
+    if (ball) {
+      // 둥근 바위·눈 둔덕: 0.8m 높이에서 자른 둘레만 막는다. 그보다 낮은 탕 테두리 바위는 밟고 넘는다 (탕에 걸어 들어갈 수 있게)
+      const half = g.parameters && g.parameters.thetaLength < 3, cy = half ? bb.min.y : c.y, ry = half ? s.y : s.y / 2;
+      const t = Math.max(0, Math.min(1, (lo - cy) / Math.max(1e-3, ry))), r = Math.max(s.x, s.z) / 2 * Math.sqrt(1 - t * t);
+      if (r < 0.12) return;
+      rec = [c.x, c.z, r, -1, 1, 0];
+    } else if (upright && ROUND.includes(g.type) && Math.abs(s.x - s.z) < 0.05 * Math.max(s.x, s.z)) rec = [c.x, c.z, s.x / 2, -1, 1, 0];
+    else if (upright) {
+      g.boundingBox.getCenter(lc).applyMatrix4(o.matrixWorld);
+      const lx = Math.hypot(ax.x, ax.z) || 1;
+      rec = [lc.x, lc.z, ls.x / 2 * ax.length(), ls.z / 2 * az.length(), ax.x / lx, ax.z / lx];
+    } else rec = [c.x, c.z, s.x / 2, s.z / 2, 1, 0];                        // 기울어진 것은 둘러싼 네모로
+    const i = COL.length / 6, pad = BODY + 0.3; COL.push(...rec);
+    for (let x = Math.floor((bb.min.x - pad) / 2); x <= Math.floor((bb.max.x + pad) / 2); x++) for (let z = Math.floor((bb.min.z - pad) / 2); z <= Math.floor((bb.max.z + pad) / 2); z++) {
+      const k = (x + 512) * 1024 + z + 512; let a = colGrid.get(k); if (!a) colGrid.set(k, a = []); a.push(i);
+    }
+  });
+  COL = new Float32Array(COL);
+}
+let pushX = 0, pushZ = 0, outX = 0, outZ = 0;
+// (x,z)에 선 몸통(반지름 r)이 i번 물체와 겹치면 true. 빠져나올 방향과 깊이를 pushX, pushZ 에 적는다
+function overlap(i, x, z, r) {
+  const k = i * 6, dx = x - COL[k], dz = z - COL[k + 1];
+  if (COL[k + 3] < 0) {
+    const d = Math.hypot(dx, dz), R = COL[k + 2] + r; if (d >= R) return false;
+    if (d > 1e-5) { pushX = dx / d * (R - d); pushZ = dz / d * (R - d); } else { pushX = R; pushZ = 0; }
+    return true;
+  }
+  const cs = COL[k + 4], sn = COL[k + 5], hx = COL[k + 2], hz = COL[k + 3];
+  const lx = dx * cs + dz * sn, lz = -dx * sn + dz * cs;
+  const ex = lx - Math.max(-hx, Math.min(hx, lx)), ez = lz - Math.max(-hz, Math.min(hz, lz)), d = Math.hypot(ex, ez);
+  if (d >= r) return false;
+  let px = 0, pz = 0;
+  if (d > 1e-5) { px = ex * (r - d) / d; pz = ez * (r - d) / d; }
+  else { const ox = hx - Math.abs(lx), oz = hz - Math.abs(lz); if (ox < oz) px = (lx < 0 ? -1 : 1) * (ox + r); else pz = (lz < 0 ? -1 : 1) * (oz + r); }   // 속에 있으면 가까운 면으로
+  pushX = px * cs - pz * sn; pushZ = px * sn + pz * cs; return true;
+}
+function hit(x, z, r = BODY - 0.02) { const a = colGrid.get(colKey(x, z)); if (a) for (let n = 0; n < a.length; n++) if (overlap(a[n], x, z, r)) return true; return false; }
+// 겹친 만큼 밀어낸다: 벽에 비스듬히 닿으면 멈추지 않고 벽을 타고 미끄러진다. 결과는 outX, outZ
+function slide(x, z) {
+  for (let n = 0; n < 3; n++) {
+    const a = colGrid.get(colKey(x, z)); let any = false;
+    if (a) for (let k = 0; k < a.length; k++) if (overlap(a[k], x, z, BODY)) { x += pushX; z += pushZ; any = true; }
+    if (!any) break;
+  }
+  outX = x; outZ = z;
+}
+const stepOK = (ax, az, bx, bz) => { const r = P.step(ax, az, bx, bz); return r[0] === bx && r[1] === bz; };
+// 길 찾기: 0.25m 격자 A*. 누를 때 한 번만 돈다 (프레임마다 돌지 않는다). 물체는 움직이지 않으므로 칸이 비었는지는 한 번 재면 끝.
+const GN = 320, GC = 0.25, GO = -40;
+const cellState = new Uint8Array(GN * GN), gCost = new Float32Array(GN * GN), fCost = new Float32Array(GN * GN), came = new Int32Array(GN * GN), seenAt = new Uint32Array(GN * GN), doneAt = new Uint32Array(GN * GN);
+const heap = [], NB = [1, 0, -1, 0, 0, 1, 0, -1, 1, 1, 1, -1, -1, 1, -1, -1];
+let searchNo = 0;
+const cellOf = (x, z) => { const ix = Math.round((x - GO) / GC), iz = Math.round((z - GO) / GC); return ix < 2 || iz < 2 || ix >= GN - 2 || iz >= GN - 2 ? -1 : ix * GN + iz; };
+const cellX = (i) => GO + Math.floor(i / GN) * GC, cellZ = (i) => GO + (i % GN) * GC;
+const cellFree = (i) => (cellState[i] || (cellState[i] = hit(cellX(i), cellZ(i), BODY) ? 2 : 1)) === 1;
+function nearFreeCell(x, z, far = 8) {            // (x,z)에서 가장 가까운 빈 칸 (2m 안)
+  const c = cellOf(x, z); if (c < 0) return -1; if (cellFree(c)) return c;
+  let best = -1, bd = 1e9;
+  for (let r = 1; r <= far && best < 0; r++) for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) {
+    if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
+    const i = c + dx * GN + dz; if (i < 0 || i >= GN * GN || !cellFree(i)) continue;
+    const d = Math.hypot(cellX(i) - x, cellZ(i) - z); if (d < bd) { bd = d; best = i; }
+  }
+  return best;
+}
+function heapPush(i) { let n = heap.length; heap.push(i); while (n > 0) { const p = (n - 1) >> 1; if (fCost[heap[p]] <= fCost[i]) break; heap[n] = heap[p]; n = p; } heap[n] = i; }
+function heapPop() {
+  const top = heap[0], last = heap.pop(), len = heap.length; if (!len) return top;
+  let n = 0;
+  for (;;) { let c = n * 2 + 1; if (c >= len) break; if (c + 1 < len && fCost[heap[c + 1]] < fCost[heap[c]]) c++; if (fCost[heap[c]] >= fCost[last]) break; heap[n] = heap[c]; n = c; }
+  heap[n] = last; return top;
+}
+// 두 점 사이를 곧장 걸어도 되는가 (물체에 닿지 않고, 구역 규칙도 지키는가)
+function clearLine(ax, az, bx, bz) {
+  const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 0.12)); let px = ax, pz = az;
+  for (let k = 1; k <= n; k++) { const x = ax + (bx - ax) * k / n, z = az + (bz - az) * k / n; if (hit(x, z, BODY - 0.05) || !stepOK(px, pz, x, z)) return false; px = x; pz = z; }
+  return true;
+}
+// 물체를 넣었더니 걸어서 못 가게 된 곳이 생기면 (예: 앞이 승강장 끝이라 옆벽으로 드나드는 역 대합실),
+// 그 사이를 막은 물체는 통로로 보고 뺀다. 전에 갈 수 있던 자리와 길은 그대로 갈 수 있어야 한다.
+const colOpened = [];
+{
+  const N = GN * GN, reachA = new Uint8Array(N), reachB = new Uint8Array(N), seen = new Uint8Array(N), q = new Int32Array(N), D4 = [GN, -GN, 1, -1];
+  const inGrid = (n) => { const ix = Math.floor(n / GN), iz = n % GN; return ix >= 2 && iz >= 2 && ix < GN - 2 && iz < GN - 2; };
+  const s0 = nearFreeCell(P.spawn.x, P.spawn.z);
+  const flood = (out, solid) => {                // 들어오는 자리에서 걸어서 닿는 칸 (solid: 물체를 피해서)
+    out.fill(0); let h = 0, t = 0; q[t++] = s0; out[s0] = 1;
+    while (h < t) {
+      const c = q[h++], x = cellX(c), z = cellZ(c);
+      for (const d of D4) { const n = c + d; if (out[n] || !inGrid(n) || (solid && !cellFree(n)) || !stepOK(x, z, cellX(n), cellZ(n))) continue; out[n] = 1; q[t++] = n; }
+    }
+  };
+  if (s0 >= 0) {
+    flood(reachB, false);
+    for (let round = 0; round < 16; round++) {
+      flood(reachA, true); seen.fill(0);
+      let t = 0;                                   // 잃은 덩어리 (1.5㎡ 넘는 것만. 가구 사이 좁은 틈은 둔다)
+      for (let c = 0; c < N && !t; c++) {
+        if (!reachB[c] || reachA[c] || seen[c] || !cellFree(c)) continue;
+        let h = 0; t = 0; q[t++] = c; seen[c] = 1;
+        while (h < t) { const k = q[h++], x = cellX(k), z = cellZ(k); for (const d of D4) { const n = k + d; if (seen[n] || !reachB[n] || reachA[n] || !cellFree(n) || !stepOK(x, z, cellX(n), cellZ(n))) continue; seen[n] = 1; q[t++] = n; } }
+        if (t < 24) t = 0;
+      }
+      if (!t) break;
+      // 그 덩어리에서 닿는 곳까지, 막힌 칸을 지나는 가장 짧은 길을 찾고 그 길을 가장 많이 막은 물체 하나를 뺀다
+      let h = 0, end = -1; for (let k = 0; k < t; k++) { came[q[k]] = -1; seen[q[k]] = 2; }
+      while (h < t && end < 0) {
+        const k = q[h++], x = cellX(k), z = cellZ(k);
+        for (const d of D4) { const n = k + d; if (seen[n] === 2 || !reachB[n] || !stepOK(x, z, cellX(n), cellZ(n))) continue; seen[n] = 2; came[n] = k; if (reachA[n]) { end = n; break; } q[t++] = n; }
+      }
+      const count = new Map(); let pick = -1, most = 0;
+      for (let k = end; k >= 0; k = came[k]) { const a = colGrid.get(colKey(cellX(k), cellZ(k))); if (a) for (const i of a) if (overlap(i, cellX(k), cellZ(k), BODY)) { const v = (count.get(i) || 0) + 1; count.set(i, v); if (v > most) { most = v; pick = i; } } }
+      if (pick < 0) break;
+      colOpened.push([+COL[pick * 6].toFixed(2), +COL[pick * 6 + 1].toFixed(2)]); COL[pick * 6] = COL[pick * 6 + 1] = 1e6; cellState.fill(0);
+    }
+  }
+}
+// 장소가 짠 길(points)의 마지막 점까지, 물체를 돌아가는 길로 바꾼다. 닿을 수 없는 곳(물체 속, 막힌 안쪽)이면 가장 가까운 데까지 간다.
+// exact: 마지막 점에 꼭 서야 하는 길(자리 앞, 탕 가장자리)은 끝에 그 점을 그대로 붙인다 (예전처럼 걸어 들어간다)
+function findWay(points, exact, sx = me.pos.x, sz = me.pos.z) {
+  if (!points || !points.length) return points;
+  const T = points[points.length - 1];
+  const si = nearFreeCell(sx, sz), gi = nearFreeCell(T[0], T[1]);
+  if (si < 0 || gi < 0) return exact ? points : [];
+  const gx = cellX(gi), gz = cellZ(gi), no = ++searchNo;
+  heap.length = 0; gCost[si] = 0; fCost[si] = Math.hypot(cellX(si) - gx, cellZ(si) - gz); seenAt[si] = no; came[si] = -1; heapPush(si);
+  let best = si, bestH = fCost[si], found = false;
+  for (let n = 0; heap.length && n < 20000;) {
+    const cur = heapPop(); if (doneAt[cur] === no) continue; doneAt[cur] = no; n++;
+    const cx = cellX(cur), cz = cellZ(cur), h = fCost[cur] - gCost[cur];
+    if (h < bestH) { bestH = h; best = cur; }
+    if (cur === gi) { found = true; break; }
+    for (let k = 0; k < 16; k += 2) {
+      const dx = NB[k], dz = NB[k + 1], ni = cur + dx * GN + dz;
+      if (cellOf(cx + dx * GC, cz + dz * GC) < 0 || doneAt[ni] === no || !cellFree(ni)) continue;
+      if (dx && dz && (!cellFree(cur + dx * GN) || !cellFree(cur + dz))) continue;                 // 모서리를 비스듬히 스치지 않는다
+      const nx = cx + dx * GC, nz = cz + dz * GC; if (!stepOK(cx, cz, nx, nz)) continue;
+      const g = gCost[cur] + (dx && dz ? GC * Math.SQRT2 : GC);
+      if (seenAt[ni] === no && g >= gCost[ni]) continue;
+      seenAt[ni] = no; gCost[ni] = g; fCost[ni] = g + Math.hypot(nx - gx, nz - gz); came[ni] = cur; heapPush(ni);
+    }
+  }
+  const cells = []; for (let i = found ? gi : best; i !== -1; i = came[i]) cells.push([cellX(i), cellZ(i)]);
+  cells.reverse();
+  const reach = found && !hit(T[0], T[1]) && clearLine(gx, gz, T[0], T[1]);   // 마지막 점이 빈 곳이면 칸 가운데가 아니라 그 점에 선다
+  if (reach) cells.push([T[0], T[1]]);
+  // 격자 꺾임을 펴서 곧게 걷는다: 곧장 갈 수 있는 가장 먼 점까지 건너뛴다
+  const out = []; let ax = sx, az = sz, i = 0;
+  while (i < cells.length) {
+    let j = i; while (j + 1 < cells.length && clearLine(ax, az, cells[j + 1][0], cells[j + 1][1])) j++;
+    out.push(cells[j]); ax = cells[j][0]; az = cells[j][1]; i = j + 1;
+  }
+  if (exact && !reach) out.push([T[0], T[1]]);
+  if (out.length === 1 && Math.hypot(out[0][0] - sx, out[0][1] - sz) < 0.05) return exact ? out : [];
+  return out;
+}
 const SEATS = P.seats;
 const fliesArea = P.fliesArea || [-16, 16, -2, 20];
 
@@ -750,57 +939,95 @@ let state = "free";      // free | sitting | focus
 let mySeat = null, planMin = parseInt(root.dataset.plan, 10) || 40, focusStart = 0;
 
 // ---------------------------------------------------------------- 카메라 (내 캐릭터를 따라 돈다)
-const CAM = Object.assign({ free: isTouch ? 9.5 : 8.5, seated: isTouch ? 6.4 : 6.0, focus: isTouch ? 5.8 : 5.4, pitch: 0.42, seatPitch: 0.36, focusPitch: 0.3 }, P.cam || {});
+const CAM = Object.assign({ inFree: isTouch ? 6.0 : 5.6, inPitch: 0.2, inFov: 62, free: isTouch ? 9.5 : 8.5, seated: isTouch ? 6.4 : 6.0, focus: isTouch ? 5.8 : 5.4, pitch: 0.42, seatPitch: 0.36, focusPitch: 0.3 }, P.cam || {});
 const cam = { yaw: P.spawn.camYaw || 0, pitch: CAM.pitch, dist: CAM.free, tYaw: P.spawn.camYaw || 0, tPitch: CAM.pitch, tDist: CAM.free };
 const camTarget = new THREE.Vector3();
 let camFree = CAM.free, camLift = 0, camYawOff = 0;
-const camDir = new THREE.Vector3(), _tmpDir = new THREE.Vector3();
+const SWEEP = [0.5, -0.5, 0.9, -0.9, 1.4, -1.4, 1.9, -1.9, 2.5, -2.5, Math.PI];
+let wantLift = 0, wantYaw = 0, camPick = 0, baseClear = 0, baseBlock = 0, camHold = 0, roofed = false, roofT = 0, camIn = -1, meShown = true;
+const camDir = new THREE.Vector3(), _tmpDir = new THREE.Vector3(), _tgt = new THREE.Vector3(), UP_Y = new THREE.Vector3(0, 1, 0);
 let viewShift = 0;
+// 캐릭터에서 (pitch, yaw + yo) 쪽으로 카메라를 둘 수 있는 거리. 가림막에 걸리면 그 앞까지
+function camClear(pitch, yo, dir) {
+  const yw = cam.yaw + yo;
+  dir.set(Math.sin(yw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yw) * Math.cos(pitch));
+  occRay.set(camTarget, dir); occRay.far = cam.dist + 0.4; occHits.length = 0;
+  occRay.intersectObjects(occluders, false, occHits);
+  for (let i = 0; i < occHits.length; i++) if (shown(occHits[i].object)) return Math.max(0.9, occHits[i].distance - 0.35);
+  return cam.dist;
+}
+// 머리 위에 천장이 있는 실내인가 (지붕이 걷히는 오두막은 아니다)
+function underRoof() {
+  if (!P.indoor || !P.indoor(me.pos.x, me.pos.z)) return false;
+  _tgt.set(me.pos.x, me.g.position.y + 1, me.pos.z); occRay.set(_tgt, UP_Y); occRay.far = 5; occHits.length = 0;
+  occRay.intersectObjects(occluders, false, occHits);
+  for (let i = 0; i < occHits.length; i++) if (shown(occHits[i].object)) return true;
+  return false;
+}
 function updateCamera(dt, snap) {
+  // 천장 있는 실내를 걸을 때는 낮고 가깝게 본다. 바깥 거리와 각도 그대로면 천장에 걸려 카메라가 캐릭터 코앞까지 당겨진다
+  roofT -= dt; if (snap || roofT <= 0) { roofT = 0.25; roofed = underRoof(); }
+  if (state !== "free") camIn = -1;
+  else if (camIn !== (roofed ? 1 : 0)) { camIn = roofed ? 1 : 0; cam.tDist = roofed ? CAM.inFree : CAM.free; cam.tPitch = roofed ? CAM.inPitch : CAM.pitch; }
   // 부드럽게 따라가기: 손으로 돌릴 때는 빠르게, 저절로 돌아갈 때는 천천히 (지수 감쇠라 화면 빠르기와 상관없이 같은 느낌)
   const ky = snap ? 1 : 1 - Math.exp(-dt * (drag && drag.moved ? 14 : 4.5));
   const kd = snap ? 1 : 1 - Math.exp(-dt * 5);
   cam.yaw += (cam.tYaw - cam.yaw) * ky; cam.pitch += (cam.tPitch - cam.pitch) * ky; cam.dist += (cam.tDist - cam.dist) * kd;
-  const tgt = new THREE.Vector3(me.g.position.x, me.g.position.y + (state === "free" ? 1.3 : 1.15), me.g.position.z);
-  camTarget.lerp(tgt, snap ? 1 : 1 - Math.exp(-dt * 8));
-  // 카메라와 캐릭터 사이에 벽이 있으면: 조금 더 위에서 내려다보는 각도로 비켜 보고, 그래도 막히면 벽 앞까지만
-  const freeAt = (pitch, dir, yo = 0) => {
-    const yw = cam.yaw + yo;
-    dir.set(Math.sin(yw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yw) * Math.cos(pitch));
-    occRay.set(camTarget, dir); occRay.far = cam.dist + 0.4;
-    const h = occRay.intersectObjects(occluders, false).find((x) => shown(x.object));
-    return h ? Math.max(0.9, h.distance - 0.35) : cam.dist;
-  };
-  let free = freeAt(cam.pitch, camDir), lift = 0;
-  if (free < cam.dist * 0.75) {
-    for (const extra of [0.3, 0.6, 0.85]) {
-      const p2 = Math.min(1.35, cam.pitch + extra), f2 = freeAt(p2, _tmpDir);
-      if (f2 > free + 0.6) { free = f2; lift = p2 - cam.pitch; if (f2 >= cam.dist * 0.75) break; }
+  _tgt.set(me.g.position.x, me.g.position.y + (state === "free" ? 1.3 : 1.15), me.g.position.z);
+  camTarget.lerp(_tgt, snap ? 1 : 1 - Math.exp(-dt * 8));
+  // 카메라와 캐릭터 사이에 벽이 있으면: 조금 더 위에서 내려다보는 각도로 비켜 보고, 그래도 막히면 어깨 너머로 옆으로 돌아서 본다.
+  // 어느 쪽으로 비킬지는 0.2초마다만 다시 고른다. 고른 쪽이 아직 트여 있으면 바꾸지 않고, 원래 방향이 1초 내내 트여 있어야 돌아간다
+  // (문 앞을 지나는 잠깐 사이에 카메라가 돌아갔다 되돌아오지 않게)
+  camPick -= dt;
+  if (snap || camPick <= 0) {
+    camPick = 0.2;
+    const base = camClear(cam.pitch, 0, _tmpDir), dragging = !!(drag && drag.moved);
+    baseClear = base >= cam.dist * 0.9 ? baseClear + 0.2 : 0; baseBlock = base < cam.dist * 0.8 ? baseBlock + 0.2 : 0;
+    // 막 돌기 시작했는데 원래 방향이 트이면 바로 돌아가고, 이미 돌아가 있으면 1초를 기다린다
+    const keep = !snap && (wantLift || wantYaw) && !dragging && baseClear < (Math.abs(camYawOff) < 0.5 && !wantLift ? 0.2 : 1) && camClear(cam.pitch + wantLift, wantYaw, _tmpDir) >= cam.dist * 0.7;
+    // 잠깐 가린 것(모퉁이를 스칠 때, 문으로 들어설 때, 작은 대합실을 지나갈 때)에는 돌지 않는다: 1초 넘게 막혀 있을 때만 비켜 본다
+    const wait = !snap && !(wantLift || wantYaw) && baseBlock < 1;
+    if (!keep && !wait) {
+      let free = base, lift = 0, yawOff = 0;
+      if (free < cam.dist * 0.75 && !roofed) {             // 천장 아래에서는 위로 비켜 봐야 천장에 걸린다: 옆으로만 돈다
+        for (const extra of [0.3, 0.6, 0.85]) {
+          const p2 = Math.min(1.35, cam.pitch + extra), f2 = camClear(p2, 0, _tmpDir);
+          if (f2 > free + 0.6) { free = f2; lift = p2 - cam.pitch; if (f2 >= cam.dist * 0.75) break; }
+        }
+      }
+      if (free < cam.dist * (roofed ? 0.8 : 0.6) && !dragging) {   // 실내는 방이 좁아 조금만 막혀도 트인 쪽을 찾는다
+        let best = free;
+        if (state === "free") {
+          // 걸어 다닐 때: 둘러본 방향 가운데 가장 트인 쪽. 적게 도는 쪽, 지금 보는 쪽에 가까운 쪽을 더 쳐 준다 (자꾸 갈아타지 않게)
+          let top = free + 0.5;
+          for (const yo of SWEEP) {
+            const f = camClear(cam.pitch + lift, yo, _tmpDir), sc = f - Math.abs(yo) * 0.8 - Math.abs(yo - camYawOff) * 0.5;
+            if (f > free + 0.5 && sc > top) { top = sc; best = f; yawOff = yo; }
+          }
+        } else for (const yo of SWEEP) { const f = camClear(cam.pitch + lift, yo, _tmpDir); if (f > best + 0.5) { best = f; yawOff = yo; if (f >= cam.dist * 0.85) break; } }
+      }
+      wantLift = lift; wantYaw = yawOff;
     }
   }
-  // 위로 비켜도 막히면(천장 있는 실내) 어깨 너머로 옆으로 조금 돌아서 본다
-  let yawOff = 0;
-  if (free < cam.dist * 0.6 && !(drag && drag.moved)) {
-    let best = free;
-    const sweep = state === "free" ? [0.5, -0.5, 0.9, -0.9] : [0.5, -0.5, 0.9, -0.9, 1.4, -1.4, 1.9, -1.9, 2.5, -2.5, Math.PI];
-    for (const yo of sweep) { const f = freeAt(cam.pitch + lift, _tmpDir, yo); if (f > best + 0.5) { best = f; yawOff = yo; if (f >= cam.dist * 0.85) break; } }
-    // 걸어 다닐 때도 꽉 막힌 곳(대합실 안처럼 등 뒤가 바로 벽)이면 더 넓게 돌아 트인 쪽에서 본다
-    if (state === "free" && best < cam.dist * 0.35) for (const yo of [1.4, -1.4, 1.9, -1.9, 2.5, -2.5, Math.PI]) { const f = freeAt(cam.pitch + lift, _tmpDir, yo); if (f > best + 0.5) { best = f; yawOff = yo; if (f >= cam.dist * 0.7) break; } }
-    free = best;
-  }
-  camYawOff = snap ? yawOff : camYawOff + (yawOff - camYawOff) * (1 - Math.exp(-dt * 2.2));
-  camLift = snap ? lift : camLift + (lift - camLift) * (1 - Math.exp(-dt * (lift > camLift ? 10 : 2.5)));
-  const pe = cam.pitch + camLift, ye = cam.yaw + camYawOff;
-  if (Math.abs(camYawOff - yawOff) > 0.02 || Math.abs(camLift - lift) > 0.02) free = Math.min(free, freeAt(pe, _tmpDir, camYawOff));   // 도는 중에도 벽을 뚫지 않게
-  camDir.set(Math.sin(ye) * Math.cos(pe), Math.sin(pe), Math.cos(ye) * Math.cos(pe));
-  camFree = free < camFree || snap ? free : camFree + (free - camFree) * (1 - Math.exp(-dt * 6));   // 벽에서 풀리면 빨리 제 거리로 (가까이 붙은 화면이 오래 남지 않게)
+  camYawOff = snap ? wantYaw : camYawOff + (wantYaw - camYawOff) * (1 - Math.exp(-dt * 2.2));
+  camLift = snap ? wantLift : camLift + (wantLift - camLift) * (1 - Math.exp(-dt * (wantLift > camLift ? 10 : 2.5)));
+  // 거리는 지금 실제로 보는 방향에서 잰다. 막히면 부드럽게 다가가고, 풀려도 0.35초는 기다렸다가 천천히 물러난다
+  // (문틀·모서리에 걸렸다 풀렸다 해도 화면이 프레임마다 튀지 않는다)
+  const free = camClear(cam.pitch + camLift, camYawOff, camDir);
+  if (snap) { camFree = free; camHold = 0; }
+  else if (free < camFree) { camFree += (free - camFree) * (1 - Math.exp(-dt * 12)); camHold = 0.35; }
+  else if ((camHold -= dt) <= 0) camFree += (free - camFree) * (1 - Math.exp(-dt * 3));
   const d = Math.min(cam.dist, camFree);
+  // 세로로 긴 폰 화면은 좌우가 좁다. 실내를 걸을 때는 화각을 넓혀 캐릭터가 화면을 꽉 채우지 않게 한다
+  const fov = camIn === 1 ? CAM.inFov : 50;
+  if (!SHOT && Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * (snap ? 1 : 1 - Math.exp(-dt * 4)); camera.updateProjectionMatrix(); }
   const cx = camTarget.x + camDir.x * d, cz = camTarget.z + camDir.z * d, cy = camTarget.y + camDir.y * d;
   camera.position.set(cx, Math.max(cy, heightAt(cx, cz) + 0.5), cz);
   camera.lookAt(camTarget);
   // 카메라가 캐릭터에 너무 붙으면 내 캐릭터를 잠깐 숨긴다 (머리 속이 보이지 않게)
   const fp = state !== "free" && SEATS[mySeat] && SEATS[mySeat].fp;
-  me.g.visible = !QS.has("shot") && d > 2.2 && !fp;   // 벽 때문에 카메라가 바짝 붙으면 머리가 화면을 가리지 않게 숨긴다
+  meShown = d > (meShown ? 2.0 : 2.4);                 // 숨기는 거리와 다시 보이는 거리를 달리해 경계에서 깜빡이지 않게
+  me.g.visible = !QS.has("shot") && meShown && !fp;   // 벽 때문에 카메라가 바짝 붙으면 머리가 화면을 가리지 않게 숨긴다
   if (me.tag) me.tag.material.opacity = fp ? 0 : Math.max(0, Math.min(1, (d - 2.2) / 1.2));   // 가까우면 내 이름표는 흐리게
   if (fp) {
     // 1인칭 자리(예: 역 대합실 의자): 앉은 눈높이에서 앞을 바라본다. 끌면 고개를 돌려 둘러본다.
@@ -819,7 +1046,7 @@ function camBehind(dist, pitch, yaw) {
   const want = yaw !== undefined ? yaw : me.yaw + Math.PI, d = Math.atan2(Math.sin(want - cam.tYaw), Math.cos(want - cam.tYaw));
   cam.tYaw += d; if (dist) cam.tDist = dist; if (pitch) cam.tPitch = pitch;
 }
-function camCut() { cam.yaw = cam.tYaw; cam.pitch = cam.tPitch; cam.dist = cam.tDist; updateCamera(0, true); }
+function camCut() { cam.yaw = cam.tYaw; cam.pitch = cam.tPitch; cam.dist = cam.tDist; me.update(0); updateCamera(0, true); }   // 캐릭터를 새 자리에 먼저 놓고 잰다 (옛 자리에서 재면 엉뚱한 쪽으로 비켜 본다)
 // 앉은 자리에 맞는 카메라: 자리가 정한 방향·거리·각도가 있으면 그것을, 없으면 등 뒤에서 (집중 중에는 조금 더 가까이)
 function seatCam(focus) {
   const s = SEATS[mySeat] || {};
@@ -880,7 +1107,8 @@ function tap(cx, cy) {
   }
   if (o.userData.action) return act(o.userData.action, o);
   if (state === "focus") return whisper("집중 중이에요. 먼저 '집중 종료'를 눌러 주세요.");
-  const pts = P.planWalk(me.pos, h.point, o);
+  const from = state === "free" ? me.pos : leaveSpot(mySeat);   // 앉아 있었으면 일어설 자리에서부터 길을 찾는다
+  const pts = findWay(P.planWalk(from, h.point, o), false, from.x, from.z);
   if (!pts || !pts.length) return;
   standUp(true);
   me.walkTo(pts);
@@ -910,7 +1138,13 @@ function keyMove(dt) {
   const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw);
   const dirx = fx * f + -fz * s, dirz = fz * f + fx * s;
   const len = Math.hypot(dirx, dirz) || 1, nx = me.pos.x + (dirx / len) * 3 * dt, nz = me.pos.z + (dirz / len) * 3 * dt;
-  const [x, z] = P.step(me.pos.x, me.pos.z, nx, nz);
+  // 구역 경계나 물체에 막히면 멈추지 않고 가장자리를 타고 미끄러진다
+  const ox = me.pos.x, oz = me.pos.z;
+  let r = P.step(ox, oz, nx, nz);
+  if (r[0] === ox && r[1] === oz) { r = P.step(ox, oz, nx, oz); if (r[0] === ox && r[1] === oz) r = P.step(ox, oz, ox, nz); }
+  slide(r[0], r[1]);
+  if (outX !== r[0] || outZ !== r[1]) r = hit(outX, outZ) ? [ox, oz] : P.step(ox, oz, outX, outZ);
+  const x = r[0], z = r[1];
   me.path = []; me.pos.x = x; me.pos.z = z; me.targetYaw = Math.atan2(dirx, dirz); me.pose = "walk"; keyWalking = 0.15;
 }
 let keyWalking = 0;
@@ -926,7 +1160,9 @@ function goSit(id) {
   if (state === "focus") return whisper("집중 중이에요. 먼저 '집중 종료'를 눌러 주세요.");
   if (occupiedSeats().has(id)) return whisper(`그 ${P.seatNoun}에는 이미 다른 사람이 있어요.`);
   standUp(true);
-  const path = P.planSeat(me.pos, id);
+  // 자리 앞까지는 물체를 돌아서 가고, 마지막 한 걸음(의자·방석 위)만 예전처럼 곧장 들어간다
+  const raw = P.planSeat(me.pos, id);
+  const path = raw.length > 1 ? findWay(raw.slice(0, -1), true).concat([raw[raw.length - 1]]) : findWay(raw, true);
   me.walkTo(path);
   me.onArrive = () => { sitAt(id); };
   // 멀리 있는 자리는 걸어가는 동안 안내 (눌렀는데 아무 일 없는 것처럼 보이지 않게)
@@ -945,11 +1181,19 @@ function sitAt(id) {
   whisper((typeof P.sitText === "function" ? P.sitText(s) : P.sitText) || "자리에 앉았어요.");
   render(); sync(true);
 }
+// 자리에서 일어나 서는 곳. 그 자리가 가구 속이면 옆으로 비켜 선다
+const _leave = { x: 0, z: 0 };
+function leaveSpot(id) {
+  if (!SEATS[id] || !P.leaveSeat) { _leave.x = me.pos.x; _leave.z = me.pos.z; return _leave; }
+  const [x, z] = P.leaveSeat(SEATS[id]); slide(x, z);
+  const r = outX === x && outZ === z ? [x, z] : P.step(x, z, outX, outZ);
+  _leave.x = r[0]; _leave.z = r[1]; return _leave;
+}
 function standUp(silent) {
   if (state === "free") return;
   if (state === "focus") return;
   state = "free"; me.seat = null; mySeat = null; me.pose = "stand"; cam.tDist = CAM.free; cam.tPitch = CAM.pitch;
-  if (SEATS[me.lastSeat] && P.leaveSeat) { const [x, z] = P.leaveSeat(SEATS[me.lastSeat]); me.place(x, z); }
+  if (SEATS[me.lastSeat] && P.leaveSeat) { const q = leaveSpot(me.lastSeat); me.place(q.x, q.z); }
   if (!silent) whisper("천천히 일어났어요.");
   render(); sync(true);
 }
@@ -958,7 +1202,7 @@ const pops = [];
 const E = {
   THREE, scene, me, whisper: (...a) => whisper(...a), sfx: (n) => audio.sfx(n), blip: (n, g) => audio.blip(n, g), sync: (n) => sync(n),
   get state() { return state; }, get others() { return others; },
-  walk(points, onArrive) { if (state === "focus") return false; standUp(true); me.walkTo(points); me.onArrive = onArrive || null; sync(true); return true; },
+  walk(points, onArrive) { if (state === "focus") return false; standUp(true); me.walkTo(findWay(points, true)); me.onArrive = onArrive || null; sync(true); return true; },
   face(x, z) { me.targetYaw = Math.atan2(x - me.pos.x, z - me.pos.z); },
   pose(p) { me.pose = p; sync(true); },
   look(yaw, dist, pitch) { const d = Math.atan2(Math.sin(yaw - cam.tYaw), Math.cos(yaw - cam.tYaw)); cam.tYaw += d; if (dist) cam.tDist = dist; if (pitch) cam.tPitch = pitch; },
@@ -1181,7 +1425,7 @@ setInterval(tickTimer, 500);
 
 // ---------------------------------------------------------------- 친구들 (서버와 주고받기)
 const others = new Map();
-if (QS.has("debug")) window.__w3 = { others, me: () => me, cam: () => ({ d: camera.position.distanceTo(camTarget), dist: cam.dist, pitch: cam.pitch + camLift }),
+if (QS.has("debug")) window.__w3 = { scene, occluders, THREE, P, col: () => COL, colOpened, hit, beat: (d) => onBeat(d), camDbg: () => ({ wantLift, wantYaw, camYawOff, camLift, camFree, roofed, tDist: cam.tDist, tPitch: cam.tPitch, shown: me.g.visible }), clearAt: (yo) => camClear(cam.pitch, yo, new THREE.Vector3()), way: (x, z, exact) => findWay([[x, z]], !!exact), walk: (x, z) => { standUp(true); const w = findWay(P.planWalk(me.pos, { x, z }), false); if (w && w.length) { me.walkTo(w); me.onArrive = null; } return w; }, keys, others, me: () => me, cam: () => ({ d: camera.position.distanceTo(camTarget), dist: cam.dist, pitch: cam.pitch + camLift }),
   fakeFocus: (min) => { focusStart = Date.now() - min * 60000; }, sit: (i) => goSit(i), teleSit: (i) => { standUp(true); sitAt(i); }, occ: () => { const d = new THREE.Vector3(); const yw = cam.yaw, pt = cam.pitch; d.set(Math.sin(yw) * Math.cos(pt), Math.sin(pt), Math.cos(yw) * Math.cos(pt)); occRay.set(camTarget, d); occRay.far = cam.dist + 0.4; return occRay.intersectObjects(occluders, false).filter((x) => shown(x.object)).slice(0, 3).map((h) => [h.distance.toFixed(2), h.object.geometry.type, JSON.stringify(h.object.geometry.parameters || {}).slice(0, 90), h.object.getWorldPosition(new THREE.Vector3()).toArray().map((v) => +v.toFixed(1)).join(",")]); }, seatInfo: () => SEATS.map((q) => ({ kind: q.kind, x: q.x, z: q.z })), tp: (x, z) => { standUp(true); me.place(x, z); }, view: (yaw, pitch, dist) => { cam.tYaw = cam.yaw = yaw; if (pitch !== undefined) cam.tPitch = cam.pitch = pitch; if (dist) cam.tDist = cam.dist = dist; }, tapAct: (id, egg) => act(id, { userData: { egg } }),
   pick: (cx, cy) => { const r = canvas.getBoundingClientRect(); ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); return ray.intersectObjects(P.picks, false).slice(0, 3).map((h) => [JSON.stringify(h.object.userData), h.distance.toFixed(2), h.object.geometry.type]); }, state: () => [state, mySeat], seats: () => SEATS.map((s) => s.kind),
   project: (i) => { const s = SEATS[i], v = new THREE.Vector3(s.x, (s.y || 0) + 0.25, s.z).project(camera), r = renderer.domElement.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; } };
@@ -1208,6 +1452,8 @@ function beatLoop() {
   post(root.dataset.beat, payload).then(onBeat).catch(() => { if (sentAct && !pendingAct) pendingAct = sentAct; }).finally(() => { beatBusy = false; });
 }
 setInterval(beatLoop, 300);
+// 친구 캐릭터도 물체를 돌아서 걷는다. 곧장 갈 수 있으면 길 찾기를 돌리지 않는다
+const wayFor = (o, pts) => { const T = pts[pts.length - 1]; return pts.length === 1 && clearLine(o.pos.x, o.pos.z, T[0], T[1]) ? pts : findWay(pts, true, o.pos.x, o.pos.z); };
 function onBeat(d) {
   if (!d || !d.members) return;
   if (d.board && P.board) P.board(d.board);
@@ -1238,13 +1484,13 @@ function onBeat(d) {
     if (o.seat !== null && SEATS[o.seat]) {
       const s = SEATS[o.seat];
       const sy = s.yaw !== undefined ? s.yaw : Math.PI;
-      if (Math.hypot(o.pos.x - s.x, o.pos.z - s.z) > 0.05 && !o.moving) o.walkTo(P.planSeat(o.pos, o.seat));
+      if (Math.hypot(o.pos.x - s.x, o.pos.z - s.z) > 0.05 && !o.moving) { const raw = P.planSeat(o.pos, o.seat); o.walkTo(raw.length > 1 ? wayFor(o, raw.slice(0, -1)).concat([raw[raw.length - 1]]) : raw); }
       o.onArrive = () => { o.pose = m.pose === "stand" ? "sit" : m.pose; o.yaw = sy; o.targetYaw = sy; };
       if (!o.moving) { o.pose = ["gassho", "bow", "breathe"].includes(m.pose) ? m.pose : "sit"; o.targetYaw = sy; }
     } else {
       const far = Math.hypot(o.pos.x - m.x, o.pos.z - m.z);
       if (far > 25) o.place(m.x, m.z, m.ry);
-      else if (far > 0.15) o.walkTo(P.planTo(o.pos, m.x, m.z));
+      else if (far > 0.15) o.walkTo(wayFor(o, P.planTo(o.pos, m.x, m.z)));
       else if (!o.moving) { o.pose = m.pose === "walk" ? "stand" : m.pose; o.targetYaw = m.ry; }
 
     }

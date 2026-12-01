@@ -537,3 +537,9 @@ label.drop.is-dragover { border-color: var(--accent); background: var(--accent-s
 .sms-pick { align-items: center; padding: 4px 0; }
 .sms-pick > .consent, .sms-form .field > .consent { margin: 0; }
 .sms-pick details:not([open]) { flex: 0 0 auto; margin-left: auto; }
+
+/* 아이폰 앱: 화면이 상단바(시계, 배터리) 밑까지 깔린다. 머리줄(.m-top)과 전체 메뉴는 style.css 에서 이미 띄우고, 나머지를 여기서 띄운다 */
+body:not(.has-shell) { padding-top: var(--sat); }
+.lightbox, .tt-sheet, .w3-photo { padding-top: max(16px, var(--sat)); padding-bottom: max(16px, var(--sab)); }
+.nav-progress { top: var(--sat); }
+@media (max-width: 900px) { .m-top { padding-left: max(16px, var(--sal)); padding-right: max(16px, var(--sar)); } }

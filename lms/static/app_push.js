@@ -27,7 +27,11 @@
   }
   FM.requestPermissions().then(function (p) {
     if (p.receive !== "granted") return;
-    return FM.getToken().then(function (r) { send(r.token); });
+    // 아이폰은 권한을 허용한 직후에는 애플 기기 토큰이 아직 없어 한 번에 안 될 때가 있다. 몇 번 더 물어본다
+    var tries = 0;
+    (function ask() {
+      FM.getToken().then(function (r) { send(r.token); }).catch(function () { if (++tries < 5) setTimeout(ask, 3000); });
+    })();
   }).catch(function () {});              // Firebase 설정 파일이 없는 빌드에서는 조용히 넘어간다
   // 로그아웃하면 이 기기 토큰을 지운다 (같은 기기를 다른 사람이 쓸 때 남의 알림이 오지 않게)
   document.addEventListener("submit", function (e) {
