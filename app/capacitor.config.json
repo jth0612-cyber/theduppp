@@ -4,7 +4,9 @@
   "webDir": "www",
   "server": {
     "url": "https://thedulab.com",
-    "allowNavigation": ["thedulab.com"],
+    "allowNavigation": [
+      "thedulab.com"
+    ],
     "errorPath": "offline.html"
   },
   "appendUserAgent": "THeduApp/1.0",
@@ -21,6 +23,9 @@
       "launchShowDuration": 600,
       "backgroundColor": "#eceef0",
       "showSpinner": false
+    },
+    "SystemBars": {
+      "initialViewportFitValueHint": "cover"
     }
   }
 }
