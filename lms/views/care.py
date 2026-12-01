@@ -379,7 +379,7 @@ def parent_report(student_id, limit=6):
                          "picked": mine_why.get(a["no"], []), "rate": a.get("rate_all"),
                          "common": [short[x] for x, _ in others.get(a["no"], Counter()).most_common(3)], "common_n": others_n[a["no"]]})
         full = rep["mock"]["full_score"]
-        exams_out.append({"mock_id": r["mock_id"], "title": exams.exam_title(rep["mock"]), "kind": rep["mock"].get("kind") or "", "score": rep["r"]["score"], "full": full, "avg": rep["st"]["avg"],
+        exams_out.append({"mock_id": r["mock_id"], "title": exams.exam_title(rep["mock"]), "kind": rep["mock"].get("kind") or "", "score": rep["r"]["score"], "full": full, "avg": rep["st"]["avg"], "all_avg": rep["all"]["avg"],
                           "date": rep["mock"]["exam_date"], "rate": round(100 * rep["r"]["score"] / full) if full else None,
                           "n_wrong": len(rep["wrong"]), "wrong_nos": list(rep["wrong"]), "n": rep["mock"]["n_items"], "whys": whys,
                           "all_avg": rep["all"]["avg"], "cuts": [c["raw"] for c in cuts[:3]],
@@ -448,15 +448,15 @@ def rate_chart(exams_out):
     mixed = len({e.get("kind") for e in seq}) > 1               # 학부모 리포트처럼 복테와 모의고사가 섞이면 종류를 붙인다
     for i, e in enumerate(seq):
         v, top, _ = parts[i]
-        avg = e.get("avg")
+        avg = e.get("all_avg", e.get("avg"))                     # 점선은 전체 수강생 평균 (2026-12-02 운영자 결정). 없으면 반 평균
         if avg is not None and unit == "문항" and e["full"]:
-            avg = round(avg * top / e["full"], 1)                # 반 평균 점수를 문항 수로 (복습 테스트는 문항마다 배점이 같다)
+            avg = round(avg * top / e["full"], 1)                # 평균 점수를 문항 수로 (복습 테스트는 문항마다 배점이 같다)
         m = re.search(r"(\d+)회", e["title"] or "")
-        tx = min(max(x(i), L + 100), W - R - 100)               # 말풍선이 그림 밖으로 나가지 않게
+        tx = min(max(x(i), L + 120), W - R - 120)               # 말풍선이 그림 밖으로 나가지 않게
         pts.append({"x": round(x(i), 1), "y": round(y(v), 1), "v": v, "avg": avg, "ay": round(y(avg), 1) if avg is not None else None,
                     "lab": (("복테 " if e.get("kind") == "복습 테스트" else "모의 ") if mixed else "") + (f"{m.group(1)}회" if m else str(i + 1)), "title": e["title"], "date": (e["date"] or ""),
                     "score": e["score"], "full": e["full"], "avg_score": e.get("avg"), "tx": round(tx, 1),
-                    "tip": f"{num_fmt(v)}/{num_fmt(top)}{unit}", "avg_tip": f"반 평균 {num_fmt(avg)}{unit}" if avg is not None else "",
+                    "tip": f"{num_fmt(v)}/{num_fmt(top)}{unit}", "avg_tip": f"전체 수강생 평균 {num_fmt(avg)}{unit}" if avg is not None else "",
                     "ty": round(y(v) - 64 if y(v) - 64 > 2 else y(v) + 14, 1)})
     step = vmax / 5
     return {"w": W, "h": H, "l": L, "r": W - R, "t": T, "b": H - B, "pts": pts, "unit": unit, "name": "정답 문항" if unit == "문항" else "점수",
