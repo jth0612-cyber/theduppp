@@ -11,7 +11,8 @@
   <div class="field"><label for="sms-body">내용</label>
     <textarea id="sms-body" name="body" rows="6" maxlength="1000" required>{{ body }}</textarea></div>
   <div class="field"><label>받는 사람</label>
-    <label class="consent"><input type="checkbox" name="all" value="1"{{ ' checked' if pick_all }}> 모든 반 <span class="muted small">{{ total }}명</span></label>
+    <label class="consent sms-all"><input type="checkbox" name="all" value="1"{{ ' checked' if pick_all }}> 모든 반 {{ total }}명에게 보내기</label>
+    <p class="sms-or">반이나 학생을 골라 보내기</p>
     {% for c in classes %}
     <div class="sms-pick">
       <label class="consent"><input type="checkbox" name="cls" value="{{ c.id }}"{{ ' checked' if c.id in pick_cls }}> {{ c.name }} <span class="muted small">{{ c.students|length }}명</span></label>
@@ -33,7 +34,7 @@
   <input type="hidden" name="expect" value="{{ pv.n }}">
   {% endif %}
   <div class="row">
-    <button class="btn{{ '' if pv and pv.n and can_send else ' primary' }}" name="do" value="preview">확인</button>
+    <button class="btn{{ '' if pv and pv.n and can_send else ' primary' }}" name="do" value="preview">받는 사람과 요금 확인</button>
     {% if pv and pv.n and can_send %}<button class="btn primary" name="do" value="send" data-confirm="{{ pv.n }}개 번호로 발송할까요? 되돌릴 수 없어요.">{{ pv.n }}개 번호로 발송</button>{% endif %}
   </div>
 </form>

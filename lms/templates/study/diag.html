@@ -11,40 +11,48 @@
   {% if done.flagged %}<ul class="dg-types">{% for r in done.flagged %}<li><b>{{ r.name }}</b><p>{{ r.desc }}</p>{% if r.ev %}<p class="dg-ev">{% for e in r.ev %}<span>{{ e }}</span>{% endfor %}</p>{% endif %}</li>{% endfor %}</ul>{% endif %}
 </section>
 <section class="card">
-  <div class="sec-head"><h2>유형별 점수</h2><span>0~100</span></div>
-  <ul class="dg-bars">{% for r in done.ranked %}<li class="{{ 'is-flag' if r.flag }}"><span>{{ r.name }}</span><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="8" rx="4" class="pb-bg"></rect>{% if r.score %}<line class="pb-fg" x1="2" y1="4" x2="{{ [r.score, 3]|max }}" y2="4"></line>{% endif %}</svg><b>{{ r.score }}</b></li>{% endfor %}</ul>
+  <div class="sec-head"><h2>유형별 점수</h2><span>높을수록 해당 (0~100)</span></div>
+  {% with rows = done.ranked %}{% include "_diag_bars.html" %}{% endwith %}
 </section>
 <p><a class="btn primary big" href="{{ url_for('student.home') }}">홈으로</a></p>
 {% else %}
 <div class="page-head"><div><h1>시험지 유형 진단</h1>
   <p class="muted small">약 4분 걸려요. 정답은 없으니 평소 시험 볼 때 모습 그대로 골라 주세요.</p></div></div>
-<form method="post" class="dg" novalidate>
+<form method="post" class="dg" novalidate data-dg>
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="dg-prog"><span>필수 <b data-dg-left>{{ miss|length if miss else d.TOTAL }}</b>문항 남음</span><progress max="{{ d.TOTAL }}" value="{{ d.TOTAL - miss|length if miss else 0 }}" data-dg-bar></progress></div>
   {% if miss %}<p class="field-err" role="alert">{{ miss|length }}문항이 남았어요. 표시된 곳을 선택해 주세요.</p>{% endif %}
-  <section class="card">
+  <section class="card" data-dg-page>
     <div class="sec-head"><h2>시험 상황</h2><span>최근 모의고사 기준</span></div>
     {% for k, q, opts in d.SITUATION %}
-    <fieldset class="dg-q{{ ' is-need' if k in miss }}" id="w-{{ k }}"><legend>{{ q }}</legend>
+    <fieldset class="dg-q{{ ' is-need' if k in miss }}" id="w-{{ k }}" data-req><legend>{{ q }}</legend>
       <div class="dg-chips">{% for v, t in opts %}<label><input type="radio" name="{{ k }}" value="{{ v }}"{{ ' checked' if ans[k] == v }}><span>{{ t }}</span></label>{% endfor %}</div></fieldset>
     {% endfor %}
-    <fieldset class="dg-q"><legend>최근 모의고사에서 틀린 문항 번호를 눌러 주세요 <small class="muted">선택</small></legend>
+    <fieldset class="dg-q"><legend class="dg-opt"><span>최근 모의고사에서 틀린 문항 번호를 눌러 주세요</span><small class="muted">선택</small></legend>
       <div class="dg-nums">{% for n in range(1, d.N_WRONG + 1) %}<label><input type="checkbox" name="wrong" value="{{ n }}"{{ ' checked' if n in ans.wrong }}><span>{{ n }}</span></label>{% endfor %}</div></fieldset>
   </section>
+  {% for part in d.HABITS|batch(6) %}{% set base = loop.index0 * 6 %}
+  <div data-dg-page>
   <section class="card">
-    <div class="sec-head"><h2>평소 습관</h2><span>얼마나 자주 그런지 골라요</span></div>
-    {% for k, text in d.HABITS %}{% set i = loop.index0 %}
-    <fieldset class="dg-row{{ ' is-need' if ('l' ~ i) in miss }}" id="w-l{{ i }}"><legend><b>{{ loop.index }}</b>{{ text }}</legend>
-      <div class="dg-scale">{% for v, t in d.SCALE %}<label><input type="radio" name="l{{ i }}" value="{{ v }}"{{ ' checked' if ans.lik[i] == v }}><span><b>{{ v }}</b>{{ t }}</span></label>{% endfor %}</div></fieldset>
+    <div class="sec-head"><h2>평소 습관</h2><span>{{ base + 1 }}~{{ base + part|length }} / {{ d.HABITS|length }}</span></div>
+    {% for k, text in part %}{% set i = base + loop.index0 %}
+    <fieldset class="dg-row{{ ' is-need' if ('l' ~ i) in miss }}" id="w-l{{ i }}" data-req><legend><b>{{ i + 1 }}</b>{{ text }}</legend>
+      <div class="dg-scale">{% for v, t in d.SCALE %}<label><input type="radio" name="l{{ i }}" value="{{ v }}"{{ ' checked' if ans.lik[i] == v }}><span>{{ t }}</span></label>{% endfor %}</div></fieldset>
     {% endfor %}
   </section>
+  {% if loop.last %}
   <section class="card">
     <div class="sec-head"><h2>해설을 볼 때</h2><span>선택</span></div>
     <fieldset class="dg-q"><legend>틀린 문제 해설을 보면 자주 드는 생각을 모두 골라요</legend>
       <div class="dg-chips">{% for k, t in d.REACTIONS %}<label><input type="checkbox" name="p3" value="{{ k }}"{{ ' checked' if k in ans.p3 }}><span>{{ t }}</span></label>{% endfor %}</div></fieldset>
   </section>
-  {% if miss %}<p class="field-err" role="alert">{{ miss|length }}문항이 남았어요. 표시된 곳을 선택해 주세요.</p>{% endif %}
-  <button class="btn primary big">결과 보기</button>
+  {% endif %}
+  </div>
+  {% endfor %}
+  <p class="field-err" role="alert" data-dg-need hidden>표시된 문항을 선택해 주세요</p>
+  <div class="dg-nav"><button type="button" class="btn big" data-dg-prev hidden>이전</button><button type="button" class="btn primary big" data-dg-next hidden>다음</button><button class="btn primary big" data-dg-submit>결과 보기</button></div>
 </form>
 <form method="post" action="{{ url_for('auth.logout') }}" class="dg-out"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>로그아웃</button></form>
 {% endif %}
+{% if not done %}<script src="{{ url_for('static', filename='diag.js') }}" defer></script>{% endif %}
 {% endblock %}

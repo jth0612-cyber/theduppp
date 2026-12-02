@@ -89,15 +89,15 @@ def compute(a):
     reach = a["q1"] in ("p4a", "p4b", "done")
     hard_obj = reach and not time_obj and a["q3"] in ("0", "12")
     front = sum(1 for n in a["wrong"] if n <= 10)
-    obj = {"time": "시험 상황: 시간 부족" if time_obj else "",
-           "hard": ("4페이지 정답 " + ("0개" if a["q3"] == "0" else "1~2개")) if hard_obj else "",
+    obj = {"time": "1~3페이지에서 시간이 모자람" if time_obj else "",
+           "hard": ("4페이지에서 답을 낸 문제 " + ("0개" if a["q3"] == "0" else "1~2개")) if hard_obj else "",
            "concept": f"1~10번 오답 {front}개" if front >= 2 else ""}
     out = []
     for tid, name, desc in TYPES:
         v = [a["lik"][i] for i, (k, _) in enumerate(HABITS) if k == tid and a["lik"][i]]
         avg = sum(v) / len(v) if v else 1
         p, o = tid in a["p3"], obj.get(tid, "")
-        ev = ([f"습관 문항 평균 {avg:.1f}점"] if avg >= 2.5 else []) + (["해설 반응 선택"] if p else []) + ([o] if o else [])
+        ev = ([f"평소 습관 평균 {avg:.1f} / 4점"] if avg >= 2.5 else []) + (["해설을 볼 때 고름"] if p else []) + ([o] if o else [])
         out.append({"id": tid, "name": name, "desc": desc, "avg": round(avg, 2),
                     "score": min(100, round((avg - 1) / 3 * 100 + (15 if p else 0) + (20 if o else 0))),
                     "flag": avg >= 3 or (avg >= 2.5 and p) or bool(o), "ev": ev})

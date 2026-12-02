@@ -1,0 +1,6 @@
+{# 시험지 유형 진단의 유형별 점수 막대 (학생 결과 화면, 강사 학생 상세). rows: 점수 높은 순. 0점 유형은 접어 둔다 #}
+{% set zero = rows|selectattr('score', 'eq', 0)|list %}
+<div class="dg-barbox">
+  <ul class="dg-bars">{% for r in rows if r.score %}<li class="{{ 'is-flag' if r.flag }}"><span>{{ r.name }}</span><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="8" rx="4" class="pb-bg"></rect><line class="pb-fg" x1="2" y1="4" x2="{{ [r.score, 3]|max }}" y2="4"></line></svg><b>{{ r.score }}</b></li>{% endfor %}</ul>
+  {% if zero %}<details class="dg-zero"><summary>0점 유형 {{ zero|length }}개</summary><p>{% for r in zero %}<span>{{ r.name }}</span>{% endfor %}</p></details>{% endif %}
+</div>
