@@ -6,7 +6,7 @@
     <h1>{{ me.name }} 학생</h1>
     <p class="ed-lede">{{ me.class_name }}<span class="sep" aria-hidden="true"></span>{{ g.user.nickname }}</p>
   </div>
-  <a class="btn" href="{{ url_for('student.questions', ask=1) }}#ask">질문 작성</a>
+  <div class="home-side">{% if a.dday %}<p class="ah-dday"><span>{{ a.dday.label }}</span><b>{% if a.dday.left > 0 %}D-{{ a.dday.left }}{% elif a.dday.left == 0 %}D-DAY{% else %}D+{{ -a.dday.left }}{% endif %}</b></p>{% endif %}<a class="btn" href="{{ url_for('student.questions', ask=1) }}#ask">질문 작성</a></div>
 </header>
 
 {# 첫 카드: 마지막으로 하던 학습을 이어서. 없으면 오늘의 20단어 (앱 홈과 같다) #}
@@ -22,6 +22,7 @@
   <span class="ah-go-btn">{{ '이어서 풀기' if ls else '시작' }}</span>
 </a>
 {% endif %}
+{% include "student/_home_stats.html" %}
 {% if news and (news.feedback or news.papers or news.answers or news.lessons) %}
 <section class="panel home-news" aria-labelledby="h-news">
   <div class="sec-head"><h2 id="h-news">알림</h2><span>최근 7일</span></div>

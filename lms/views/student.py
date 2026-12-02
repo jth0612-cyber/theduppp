@@ -58,7 +58,7 @@ def home():
     # 앱과 휴대폰 브라우저는 같은 홈을 본다 (운영자 결정 2026-11-29). PC 는 넓은 화면용 홈
     if re.search(r"THeduApp/|Mobi|Android|iPhone", request.user_agent.string or "") or request.args.get("view") == "app":
         return render_template("student/app_home.html", me=me, a=app_home(me), news=news)
-    return render_template("student/home.html", me=me, notices=notices, questions=questions, cast=cast, news=news)
+    return render_template("student/home.html", me=me, a=app_home(me), notices=notices, questions=questions, cast=cast, news=news)
 
 
 def app_home(me):

@@ -15,8 +15,8 @@
 </section>
 
 <section class="qz-sec" aria-labelledby="h-topics">
-  <div class="sec-head"><h2 id="h-topics">TOPIC</h2></div>
-  <ol class="qz-tlist">
+  <div class="sec-head"><h2 id="h-topics">TOPIC</h2><input type="search" class="qz-find" data-qz-find placeholder="번호나 단원명" aria-label="TOPIC 찾기" hidden></div>
+  <ol class="qz-tlist" data-qz-list>
     {% for k, label, games in topics %}
     {% set b = best.get('quiz:' ~ k) %}
     <li{% if games %} class="has-game"{% endif %}>
@@ -25,5 +25,7 @@
     </li>
     {% endfor %}
   </ol>
+  <p class="list-empty" data-qz-none hidden>찾는 TOPIC이 없어요</p>
 </section>
+<script src="{{ url_for('static', filename='qzfind.js') }}" defer></script>
 {% endblock %}

@@ -643,3 +643,7 @@ details.card.fold-mark:not([open]) > summary { margin: 0; }
 @media (max-width: 719px) { .sd-flow { display: flex; flex-direction: column; } .sd-flow > .grid { display: contents; } .sd-flow .sd-info { order: 9; } }
 .my-card > .my-time { margin-top: 0; } .my-card > .my-who { margin-top: 16px; }
 @media (max-width: 719px) { .sd-flow > .grid > .card { margin-bottom: 16px; } }
+.qz-find { width: 160px; min-height: 40px; padding: 0 12px; border: 1px solid var(--edge); border-radius: 12px; background: var(--sheet); color: var(--ink); font: inherit; font-size: 15px; }
+.qz-tlist > li[hidden] { display: none; }
+.home-side { display: flex; align-items: center; gap: 12px; }
+.home-head ~ .ah-stats { margin: 16px 0; }
