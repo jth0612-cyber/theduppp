@@ -13,6 +13,7 @@
   <a class="btn" href="{{ url_for('study.t_report', sid=s.id) }}">성적 리포트</a>
 </div>
 
+<div class="sd-flow">
 <div class="grid grid-2">
   <div class="card">
     <h2>성적 변화 <span class="small muted">{{ kind }}</span></h2>
@@ -22,7 +23,7 @@
     {% else %}<p class="muted">올라온 OMR 결과가 없어요.</p>{% endif %}
   </div>
 
-  <div class="card">
+  <div class="card sd-info">
     <h2>기본 정보</h2>
     <dl class="kv">
       <div><dt>연락처</dt><dd>{{ phone or '-' }}</dd></div>
@@ -75,6 +76,7 @@
   {% with rows = diag.ranked %}{% include "_diag_bars.html" %}{% endwith %}
 </div>
 {% endif %}
+</div>
 
 <div class="card" id="notes">
   <h2>학습/상담 메모 <span class="small muted">(암호화 저장<span class="sep" aria-hidden="true"></span>학생에게 보이지 않음)</span></h2>
@@ -133,8 +135,8 @@
 <div class="card">
   <h2>질문 기록</h2>
   {% if questions %}
-  <div class="table-wrap"><table>
-    {% for q in questions %}
+  <div class="table-wrap"><table class="q-log">
+    {% for q in questions[:5] %}
     <tr>
       <td><a href="{{ url_for('teacher.question_detail', qid=q.id) }}">{{ q.title }}</a></td>
       <td>{{ status_badge(q.status) }}</td>
@@ -142,10 +144,20 @@
     </tr>
     {% endfor %}
   </table></div>
+  {% if questions|length > 5 %}<details class="more-rows"><summary>이전 질문 {{ questions|length - 5 }}개</summary>
+  <div class="table-wrap"><table class="q-log">
+    {% for q in questions[5:] %}
+    <tr>
+      <td><a href="{{ url_for('teacher.question_detail', qid=q.id) }}">{{ q.title }}</a></td>
+      <td>{{ status_badge(q.status) }}</td>
+      <td class="small muted num">{{ q.created_at|dt }}</td>
+    </tr>
+    {% endfor %}
+  </table></div></details>{% endif %}
   {% else %}<p class="muted">질문 기록이 없어요.</p>{% endif %}
 </div>
 
-<details class="card">
+<details class="card fold-mark">
   <summary>학생 정보 수정<span class="sep" aria-hidden="true"></span>반 이동<span class="sep" aria-hidden="true"></span>퇴원 처리</summary>
   <form method="post" action="{{ url_for('teacher.student_edit', sid=s.id) }}">
     {{ csrf() }}

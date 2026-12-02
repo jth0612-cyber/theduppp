@@ -3,8 +3,7 @@
 {% from "_macros.html" import csrf %}
 {% block title %}학부모 문자 | 정태혁 통합과학 lab{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>학부모 문자{% call help('학부모 문자') %}<p>수업 안내용이에요. 홍보 문자는 발송할 수 없어요.</p><p>수신 미동의, 연락처 없는 학생은 제외돼요. 같은 번호는 한 번만 발송해요.</p><p>90바이트까지 단문, 2000바이트까지 장문이에요.</p>{% endcall %}</h1>
-  {% if not can_send %}<p class="muted small">이 사이트는 문자 발송이 꺼져 있어요</p>{% endif %}</div></div>
+<div class="page-head"><div><h1>학부모 문자{% call help('학부모 문자') %}<p>수업 안내용이에요. 홍보 문자는 발송할 수 없어요.</p><p>수신 미동의, 연락처 없는 학생은 제외돼요. 같은 번호는 한 번만 발송해요.</p><p>90바이트까지 단문, 2000바이트까지 장문이에요.</p>{% endcall %}</h1></div></div>
 
 <form method="post" class="card sms-form">
   {{ csrf() }}
@@ -33,6 +32,7 @@
   </dl>
   <input type="hidden" name="expect" value="{{ pv.n }}">
   {% endif %}
+  {% if not can_send %}<p class="muted small sms-off">이 사이트는 문자 발송이 꺼져 있어요</p>{% endif %}
   <div class="row">
     <button class="btn{{ '' if pv and pv.n and can_send else ' primary' }}" name="do" value="preview">받는 사람과 요금 확인</button>
     {% if pv and pv.n and can_send %}<button class="btn primary" name="do" value="send" data-confirm="{{ pv.n }}개 번호로 발송할까요? 되돌릴 수 없어요.">{{ pv.n }}개 번호로 발송</button>{% endif %}

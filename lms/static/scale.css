@@ -633,3 +633,13 @@ body:not(.has-shell) { padding-top: var(--sat); }
 @media (min-width: 720px) { .ah-go { padding: 16px 20px; } }
 .dg-pg { color: var(--muted); font-variant-numeric: tabular-nums; }
 @media (min-width: 720px) { .day-chart { display: block; margin-inline: auto; } .dc-legend { justify-content: center; } }
+.dg-zero > summary, .sms-pick summary { list-style: none; display: flex; align-items: center; }
+.dg-zero > summary::-webkit-details-marker, .sms-pick summary::-webkit-details-marker { display: none; }
+.dg-zero > summary::after, .sms-pick summary::after { content: "›"; margin-left: 6px; transform: rotate(90deg); }
+.dg-zero[open] > summary::after, .sms-pick details[open] summary::after { transform: rotate(-90deg); }
+details.card.fold-mark:not([open]) > summary { margin: 0; }
+.sms-off { margin: 0 0 8px; }
+.dg [data-dg-need] { margin: 8px 0 0; }
+@media (max-width: 719px) { .sd-flow { display: flex; flex-direction: column; } .sd-flow > .grid { display: contents; } .sd-flow .sd-info { order: 9; } }
+.my-card > .my-time { margin-top: 0; } .my-card > .my-who { margin-top: 16px; }
+@media (max-width: 719px) { .sd-flow > .grid > .card { margin-bottom: 16px; } }

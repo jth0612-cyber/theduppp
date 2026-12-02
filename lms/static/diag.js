@@ -17,6 +17,7 @@
   };
   var firstEmpty = function (list) {                          // 빈 문항에 표시하고 첫 문항을 돌려준다
     var miss = list.filter(empty); miss.forEach(function (f) { f.classList.add("is-need"); });
+    if (miss[0]) miss[0].appendChild(need);
     return miss[0];
   };
   var go = function (f) { show(pages.indexOf(f.closest("[data-dg-page]")), f); need.hidden = false; };
