@@ -105,7 +105,7 @@ def change_password():
         if not verify_password(g.user["password_hash"], current):
             flash("현재 비밀번호가 달라요.", "error")
         elif new != confirm:
-            flash("새 비밀번호 두 칸이 서로 달라요.", "error")
+            flash("새 비밀번호가 일치하지 않습니다.", "error")
         elif new == current:
             flash("현재와 다른 비밀번호를 입력해 주세요.", "error")
         elif problem := password_problem(new):
@@ -211,7 +211,7 @@ def signup():
         elif problem := password_problem(password):
             error, field = problem, "password"
         elif password != request.form.get("confirm", ""):
-            error, field = "비밀번호 두 칸이 서로 달라요.", "confirm"
+            error, field = "비밀번호가 일치하지 않습니다.", "confirm"
         elif request.form.get("consent") != "1":
             error, field = "개인정보 수집 및 이용에 동의해야 가입할 수 있습니다.", "consent"
         elif request.form.get("consent_parent") != "1":
