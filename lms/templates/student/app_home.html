@@ -47,7 +47,7 @@
 {# 홈 아이콘 여섯 개 (31차 토론, 세 모델 일치): 아래 메뉴(나의 공부, 시간표, Q&A)와 겹치지 않게, 주마다 꼭 들르는 곳. 자료실과 강의 영상은 전체 메뉴에 #}
 {% set apps = [
   ('student.notices', '공지', 'notice', a.badge.notice), ('link.s_tasks', '과제', 'task', a.badge.task), ('care.s_lessons', '수업 기록', 'folder', 0),
-  ('books.analysis_home', '시험', 'chart', 0), ('feedback.s_list', '1:1 관리', 'pen', feedback_new or 0), ('games.sci_hub', '통과 Quiz', 'game', 0),
+  ('books.analysis_home', '시험', 'chart', 0), ('feedback.s_list', '1:1 관리', 'pen', feedback_new or 0), ('rooms.rooms', '소도시 명상', 'torii', 0),
   ] %}
 <nav class="ah-apps" aria-label="기능">
   {% for ep, label, ic, n in apps %}
