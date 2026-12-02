@@ -12,7 +12,7 @@
 </section>
 <section class="card">
   <div class="sec-head"><h2>유형별 점수</h2><span>0~100</span></div>
-  <ul class="dg-bars">{% for r in done.ranked %}<li class="{{ 'is-flag' if r.flag }}"><span>{{ r.name }}</span><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="8" rx="4" class="pb-bg"></rect><rect width="{{ [r.score, 2]|max }}" height="8" rx="4" class="pb-fg"></rect></svg><b>{{ r.score }}</b></li>{% endfor %}</ul>
+  <ul class="dg-bars">{% for r in done.ranked %}<li class="{{ 'is-flag' if r.flag }}"><span>{{ r.name }}</span><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="8" rx="4" class="pb-bg"></rect>{% if r.score %}<line class="pb-fg" x1="2" y1="4" x2="{{ [r.score, 3]|max }}" y2="4"></line>{% endif %}</svg><b>{{ r.score }}</b></li>{% endfor %}</ul>
 </section>
 <p><a class="btn primary big" href="{{ url_for('student.home') }}">홈으로</a></p>
 {% else %}

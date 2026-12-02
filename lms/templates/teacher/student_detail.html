@@ -72,7 +72,7 @@
   <h2>시험지 유형 진단 <span class="small muted">{{ diag.done_at[:10] }}</span></h2>
   {% if diag.flagged %}<ul class="dg-types">{% for r in diag.flagged %}<li><b>{{ r.name }}</b>{% if r.ev %}<p class="dg-ev">{% for e in r.ev %}<span>{{ e }}</span>{% endfor %}</p>{% endif %}</li>{% endfor %}</ul>
   {% else %}<p class="muted small">해당 유형 없음</p>{% endif %}
-  <ul class="dg-bars">{% for r in diag.ranked %}<li class="{{ 'is-flag' if r.flag }}"><span>{{ r.name }}</span><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="8" rx="4" class="pb-bg"></rect><rect width="{{ [r.score, 2]|max }}" height="8" rx="4" class="pb-fg"></rect></svg><b>{{ r.score }}</b></li>{% endfor %}</ul>
+  <ul class="dg-bars">{% for r in diag.ranked %}<li class="{{ 'is-flag' if r.flag }}"><span>{{ r.name }}</span><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="8" rx="4" class="pb-bg"></rect>{% if r.score %}<line class="pb-fg" x1="2" y1="4" x2="{{ [r.score, 3]|max }}" y2="4"></line>{% endif %}</svg><b>{{ r.score }}</b></li>{% endfor %}</ul>
 </div>
 {% endif %}
 

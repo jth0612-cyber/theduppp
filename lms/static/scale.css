@@ -590,6 +590,6 @@ body:not(.has-shell) { padding-top: var(--sat); }
 .dg-bars svg { width: 100%; height: 8px; }
 .dg-bars b { text-align: right; font-variant-numeric: tabular-nums; }
 .dg-bars li:not(.is-flag) { color: var(--muted); }
-.dg-bars li:not(.is-flag) .pb-fg { fill: var(--faint); }
+.dg-bars li:not(.is-flag) line.pb-fg { stroke: var(--faint); }
 .dg > .field-err { margin: 0 0 12px; font-weight: 600; }
 #diag .dg-types { margin-top: 0; } #diag .dg-types li:first-child { border-top: 0; padding-top: 4px; } #diag .dg-bars { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--edge); max-width: 520px; }
