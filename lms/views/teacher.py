@@ -388,7 +388,8 @@ def student_detail(sid):
     return render_template("teacher/student_detail.html", rep=rep, s=s, phone=decrypt(s["phone_enc"]), parent_phone=decrypt(s["parent_phone_enc"]), plink=plink,
                            memo=decrypt(s["memo_enc"]), k=kv, chart=kv["chart"], kind=kind, kind_counts=kind_counts, fmt=num_fmt, notes=notes,
                            questions=questions, account=account, all_classes=all_classes,
-                           note_categories=NOTE_CATEGORIES, engagement=engagement)
+                           note_categories=NOTE_CATEGORIES, engagement=engagement,
+                           diag=__import__("diag").load(account["id"]) if account else None)
 
 
 @bp.route("/students/<int:sid>/edit", methods=["POST"])

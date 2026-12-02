@@ -67,6 +67,15 @@
   {% endif %}
 </div>
 
+{% if diag %}{# 가입 직후 한 번 답한 시험지 유형 진단 (diag.py) #}
+<div class="card" id="diag">
+  <h2>시험지 유형 진단 <span class="small muted">{{ diag.done_at[:10] }}</span></h2>
+  {% if diag.flagged %}<ul class="dg-types">{% for r in diag.flagged %}<li><b>{{ r.name }}</b>{% if r.ev %}<p class="dg-ev">{% for e in r.ev %}<span>{{ e }}</span>{% endfor %}</p>{% endif %}</li>{% endfor %}</ul>
+  {% else %}<p class="muted small">해당 유형 없음</p>{% endif %}
+  <ul class="dg-bars">{% for r in diag.ranked %}<li class="{{ 'is-flag' if r.flag }}"><span>{{ r.name }}</span><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="8" rx="4" class="pb-bg"></rect><rect width="{{ [r.score, 2]|max }}" height="8" rx="4" class="pb-fg"></rect></svg><b>{{ r.score }}</b></li>{% endfor %}</ul>
+</div>
+{% endif %}
+
 <div class="card" id="notes">
   <h2>학습/상담 메모 <span class="small muted">(암호화 저장<span class="sep" aria-hidden="true"></span>학생에게 보이지 않음)</span></h2>
   <form method="post" action="{{ url_for('teacher.note_create', sid=s.id) }}">

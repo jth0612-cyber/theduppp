@@ -55,6 +55,11 @@ class Diag(unittest.TestCase):
         self.assertEqual(c.post("/s/diag", data=FULL).status_code, 200)                     # 다시 보내도 결과만 보인다
         with self.app.app_context():
             self.assertEqual(query("SELECT COUNT(*) AS n FROM study_diag", one=True)["n"], 1)
+            sid = query("SELECT student_id AS s FROM users WHERE username = '270001'", one=True)["s"]
+            execute("INSERT INTO users (role, username, password_hash) VALUES ('teacher', 'teacher', ?)", (hash_password(PW),))
+        t = self.login("teacher")
+        self.assertIn('id="diag"', t.get(f"/t/students/{sid}").data.decode())               # 강사 화면 학생 상세에 결과가 보인다
+        self.assertNotIn('id="diag"', t.get(f"/t/students/{sid + 1}").data.decode())
 
     def test_old_account_is_not_held(self):
         c = self.login("270002")
