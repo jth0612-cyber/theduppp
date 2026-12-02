@@ -17,10 +17,10 @@
 <p><a class="btn primary big" href="{{ url_for('student.home') }}">홈으로</a></p>
 {% else %}
 <div class="page-head"><div><h1>시험지 유형 진단</h1>
-  <p class="muted small">약 4분 걸려요. 정답은 없으니 평소 시험 볼 때 모습 그대로 골라 주세요.</p></div></div>
+  <p class="muted small" data-dg-intro>약 4분 걸려요. 정답은 없으니 평소 시험 볼 때 모습 그대로 골라 주세요.</p></div></div>
 <form method="post" class="dg" novalidate data-dg>
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <div class="dg-prog"><span>필수 <b data-dg-left>{{ miss|length if miss else d.TOTAL }}</b>문항 남음</span><progress max="{{ d.TOTAL }}" value="{{ d.TOTAL - miss|length if miss else 0 }}" data-dg-bar></progress></div>
+  <div class="dg-prog"><span>필수 <b data-dg-left>{{ miss|length if miss else d.TOTAL }}</b>문항 남음</span><span data-dg-done hidden>필수 문항 완료</span><progress max="{{ d.TOTAL }}" value="{{ d.TOTAL - miss|length if miss else 0 }}" data-dg-bar></progress><span class="dg-pg" data-dg-pg hidden></span></div>
   {% if miss %}<p class="field-err" role="alert">{{ miss|length }}문항이 남았어요. 표시된 곳을 선택해 주세요.</p>{% endif %}
   <section class="card" data-dg-page>
     <div class="sec-head"><h2>시험 상황</h2><span>최근 모의고사 기준</span></div>

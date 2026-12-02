@@ -5,9 +5,12 @@
   var prev = form.querySelector("[data-dg-prev]"), next = form.querySelector("[data-dg-next]"), submit = form.querySelector("[data-dg-submit]");
   var need = form.querySelector("[data-dg-need]"), left = form.querySelector("[data-dg-left]"), bar = form.querySelector("[data-dg-bar]"), at = 0;
   var empty = function (f) { return !f.querySelector("input:checked"); };
-  var count = function () { var n = req.filter(empty).length; left.textContent = n; bar.value = req.length - n; };
+  var count = function () { var n = req.filter(empty).length; left.textContent = n; bar.value = req.length - n; left.parentNode.hidden = !n; form.querySelector("[data-dg-done]").hidden = !!n; };
   var show = function (i, target) {
     at = i;
+    var intro = document.querySelector("[data-dg-intro]"), pg = form.querySelector("[data-dg-pg]");
+    if (intro) intro.hidden = i > 0;
+    pg.hidden = false; pg.textContent = (i + 1) + " / " + pages.length;
     pages.forEach(function (p, k) { p.hidden = k !== i; });
     prev.hidden = i === 0; next.hidden = i === pages.length - 1; submit.hidden = !next.hidden; need.hidden = true;
     if (target) target.scrollIntoView({ block: "center" }); else window.scrollTo(0, 0);

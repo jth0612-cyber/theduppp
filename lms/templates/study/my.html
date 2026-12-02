@@ -32,18 +32,21 @@
   <dl class="my-stats">
     <div><dt><span class="my-ico ico-solve" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19V6a2 2 0 0 1 2-2h7l5 5v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/><path d="m9 13 2 2 4-4"/></svg></span>오늘 푼 문제</dt>
       <dd>{{ m.sum.solved }}개</dd></div>
-    <div><dt><span class="my-ico ico-fire" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21c-3.5 0-6-2.4-6-5.6 0-3.3 2.6-5 3.6-8.4 2.2 1.4 2.6 3.6 2.4 5 1-.6 1.7-1.7 1.9-2.9 1.8 1.5 2.1 3.6 2.1 5.4 0 3.6-2.5 6.5-4 6.5z"/></svg></span>연속 접속</dt>
+    <div><dt><span class="my-ico ico-solve" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="m9.5 15 2 2 3.5-4"/></svg></span>연속 접속</dt>
       <dd>{{ m.sum.visit }}일</dd></div>
     <div><dt><span class="my-ico ico-fire" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21c-3.5 0-6-2.4-6-5.6 0-3.3 2.6-5 3.6-8.4 2.2 1.4 2.6 3.6 2.4 5 1-.6 1.7-1.7 1.9-2.9 1.8 1.5 2.1 3.6 2.1 5.4 0 3.6-2.5 6.5-4 6.5z"/></svg></span>연속 공부</dt>
       <dd>{{ m.sum.streak }}일</dd></div>
   </dl>
 </section>
 
-<nav class="ah-apps my-go" aria-label="공부하러 가기">
+<section class="my-sec" aria-labelledby="h-go">
+  <div class="sec-head"><h2 id="h-go">공부하러 가기</h2><span>시간 자동 기록</span></div>
+<nav class="card ah-apps my-go" aria-labelledby="h-go">
   {% for ep, label, ic in (('rooms.rooms', '소도시 명상', 'torii'), ('games.sci_hub', '통과 Quiz', 'game'), ('games.hub', '수능 영단어', 'abc')) %}
   <a href="{{ url_for(ep) }}"><span class="ah-ico">{{ nav.icon(ic) }}</span><span>{{ label }}</span></a>
   {% endfor %}
 </nav>
+</section>
 
 <section class="my-sec" aria-labelledby="h-rank">
   <div class="sec-head"><h2 id="h-rank">주간 공부 순위</h2><span>{{ m.rank.label }}</span></div>
@@ -60,7 +63,7 @@
 </section>
 
 <section class="my-sec" aria-labelledby="h-day">
-  <div class="sec-head"><h2 id="h-day">일별 이용 시간</h2><span>최근 7일<span class="sep" aria-hidden="true"></span>분</span></div>
+  <div class="sec-head"><h2 id="h-day">일별 공부 시간</h2><span>최근 7일<span class="sep" aria-hidden="true"></span>분</span></div>
   {% set c = m.chart %}
   <svg class="day-chart" viewBox="0 0 {{ c.w }} {{ c.h }}" role="img" aria-label="최근 7일 공부 시간: {% for l in c.labels %}{{ l.t }} {{ l.m }}분{{ ', ' if not loop.last }}{% endfor %}">
     {% for t in c.ticks %}<line class="dc-grid" x1="{{ c.left }}" x2="{{ c.right }}" y1="{{ t.y }}" y2="{{ t.y }}"></line><text class="dc-tick" x="{{ c.left - 6 }}" y="{{ t.y + 4 }}">{{ t.v }}</text>{% endfor %}

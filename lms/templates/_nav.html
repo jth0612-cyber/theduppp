@@ -10,6 +10,7 @@
   'folder': '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   'video': '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>',
   'chat': '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+  'clock': '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
   'plan': '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="m8 12 3 3 5-6"/>',
   'cards': '<rect x="7" y="3" width="13" height="16" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h9"/>',
   'wrong': '<path d="M6 3h12v18H6z"/><path d="m9.5 9.5 5 5M14.5 9.5l-5 5"/>',
@@ -64,25 +65,24 @@
 {%- set groups = [
   (None, [
     ('student.home', '홈', 'home', ep == 'student.home', 0),
-    ('study.s_my', '나의 공부', 'plan', ep == 'study.s_my', 0),
+    ('study.s_my', '나의 공부', 'clock', ep == 'study.s_my', 0),
     ('student.notices', '공지', 'notice', ep in ('student.notices', 'student.notice_detail'), 0),
     ('student.questions', 'Q&A 게시판', 'chat', ep.startswith('student.question'), 0)] + ([
     ('books.shop', '교재 구매', 'book', ep == 'books.shop', 0)] if shop_ready else []) + [
     ('rooms.rooms', '소도시 명상', 'torii', ep in ('rooms.rooms', 'rooms.room', 'rooms.rank'), 0),
     ('books.analysis_home', '시험', 'chart', ep.startswith('books.analysis') or (ep.startswith('feedback.') and ep != 'feedback.s_list') or ep in ('study.wrong_notes', 'student.scores', 'study.s_report'), 0)]),
   ('수업', [
-    ('care.s_lessons', '수업 기록', 'folder', ep == 'care.s_lessons', 0),
+    ('care.s_lessons', '수업 기록', 'report', ep == 'care.s_lessons', 0),
     ('cast.cast_list', '태혁쌤의 cast', 'cast', ep.startswith('cast.'), 0),
     ('study.timetable', '시간표', 'timetable', ep == 'study.timetable', 0),
+    ('link.s_attendance', '출결', 'check', ep == 'link.s_attendance', 0),
     ('link.s_tasks', '과제', 'task', ep == 'link.s_tasks', 0),
     ('student.materials', '자료실', 'folder', ep == 'student.materials', 0),
     ('student.videos', '강의 영상', 'video', ep == 'student.videos', 0)]),
   ('공부', [
     ('games.hub', '수능 영단어', 'abc', vocab_ep, 0),
     ('games.sci_hub', '통과 Quiz', 'game', ep.startswith('games.') and not vocab_ep, 0),
-    ('feedback.s_list', '1:1 관리', 'pen', ep == 'feedback.s_list', feedback_new or 0)]),
-  ('기록', [
-    ('link.s_attendance', '출결', 'check', ep == 'link.s_attendance', 0)])] -%}
+    ('feedback.s_list', '1:1 관리', 'pen', ep == 'feedback.s_list', feedback_new or 0)])] -%}
 {%- endif -%}
 {{ caller(groups) }}
 {% endmacro %}
@@ -96,7 +96,7 @@
                  ('teacher.students', '학생', 'search', ep.startswith('teacher.student'))] -%}
 {%- else -%}
 {%- set items = [('student.home', '홈', 'home', ep == 'student.home'),
-                 ('study.s_my', '나의 공부', 'plan', ep == 'study.s_my'),
+                 ('study.s_my', '나의 공부', 'clock', ep == 'study.s_my'),
                  ('study.timetable', '시간표', 'timetable', ep == 'study.timetable'),
                  ('student.questions', 'Q&A', 'chat', ep.startswith('student.question'))] -%}
 {%- endif -%}

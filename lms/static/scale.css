@@ -624,10 +624,12 @@ body:not(.has-shell) { padding-top: var(--sat); }
 .sms-pick > .consent { min-height: 44px; display: flex; align-items: center; gap: 8px; }
 @media (max-width: 640px) { .sms-form > .row > .btn { flex: 1 1 100%; min-height: 52px; } }
 .sms-pick details:not([open]) summary { margin: 0; }
-.ah-apps.my-go { grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; max-width: 420px; margin: 20px auto; }
+.ah-apps.my-go { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 16px 8px; }
 /* 홈 카드의 안쪽 여백을 16px 로 맞춘다 (2026-12-03 운영자 지적: 숫자 칸의 글이 테두리에 붙어 보임) */
 .ah-stats a { padding: 16px; }
 .ah-card { padding: 16px; }
 .ah-score { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 3px; }
 .ah-score > span { white-space: nowrap; margin-left: 0; }
 @media (min-width: 720px) { .ah-go { padding: 16px 20px; } }
+.dg-pg { color: var(--muted); font-variant-numeric: tabular-nums; }
+@media (min-width: 720px) { .day-chart { display: block; margin-inline: auto; } .dc-legend { justify-content: center; } }

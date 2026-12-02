@@ -191,7 +191,7 @@ class Update1114(unittest.TestCase):
             self.assertEqual(t13["done"], len(tf))
             self.assertEqual(progress.weekly_ranking(uid)["me"]["rank"], 1)
         page = self.s.get("/s/my").data.decode()
-        for word in ("주간 공부 순위", "일별 이용 시간", "학습 진도", "민수", "<svg class=\"day-chart\""):
+        for word in ("주간 공부 순위", "일별 공부 시간", "학습 진도", "민수", "<svg class=\"day-chart\""):
             self.assertIn(word, page)
         self.s.post("/s/my/reset", data={"topic": "13"})
         with self.app.app_context():
