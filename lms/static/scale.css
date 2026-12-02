@@ -624,3 +624,4 @@ body:not(.has-shell) { padding-top: var(--sat); }
 .sms-pick > .consent { min-height: 44px; display: flex; align-items: center; gap: 8px; }
 @media (max-width: 640px) { .sms-form > .row > .btn { flex: 1 1 100%; min-height: 52px; } }
 .sms-pick details:not([open]) summary { margin: 0; }
+.ah-apps.my-go { grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; max-width: 420px; margin: 20px auto; }

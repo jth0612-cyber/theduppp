@@ -64,6 +64,7 @@
 {%- set groups = [
   (None, [
     ('student.home', '홈', 'home', ep == 'student.home', 0),
+    ('study.s_my', '나의 공부', 'plan', ep == 'study.s_my', 0),
     ('student.notices', '공지', 'notice', ep in ('student.notices', 'student.notice_detail'), 0),
     ('student.questions', 'Q&A 게시판', 'chat', ep.startswith('student.question'), 0)] + ([
     ('books.shop', '교재 구매', 'book', ep == 'books.shop', 0)] if shop_ready else []) + [
@@ -81,7 +82,6 @@
     ('games.sci_hub', '통과 Quiz', 'game', ep.startswith('games.') and not vocab_ep, 0),
     ('feedback.s_list', '1:1 관리', 'pen', ep == 'feedback.s_list', feedback_new or 0)]),
   ('기록', [
-    ('study.s_my', '내 공부', 'plan', ep == 'study.s_my', 0),
     ('link.s_attendance', '출결', 'check', ep == 'link.s_attendance', 0)])] -%}
 {%- endif -%}
 {{ caller(groups) }}
@@ -96,7 +96,7 @@
                  ('teacher.students', '학생', 'search', ep.startswith('teacher.student'))] -%}
 {%- else -%}
 {%- set items = [('student.home', '홈', 'home', ep == 'student.home'),
-                 ('rooms.rooms', '소도시 명상', 'torii', ep.startswith('rooms.')),
+                 ('study.s_my', '나의 공부', 'plan', ep == 'study.s_my'),
                  ('study.timetable', '시간표', 'timetable', ep == 'study.timetable'),
                  ('student.questions', 'Q&A', 'chat', ep.startswith('student.question'))] -%}
 {%- endif -%}
