@@ -73,7 +73,7 @@
     {% for l in c.labels %}<text class="dc-x" x="{{ l.x }}" y="{{ c.h - 8 }}">{{ l.t }}</text>{% endfor %}
   </svg>
   <ul class="dc-legend">
-    {% for k, label in m.kinds %}<li><i class="dc-key dc-{{ k }}"></i>{{ label }}</li>{% endfor %}
+    {% for k, label in m.kinds %}<li><i class="dc-key dc-{{ k }}"></i>{{ label }}{% if k == 'focus' %}{% call help('집중') %}<p>직접 측정한 공부 시간과 소도시 명상에서 명상한 시간의 합계예요.</p>{% endcall %}{% endif %}</li>{% endfor %}
     <li><i class="dc-key dc-line"></i>공부한 학생 평균</li>
   </ul>
 </section>

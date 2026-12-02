@@ -755,8 +755,8 @@ def classify_profile(hist):
     facts = [("시험", f"{n}회", "")] + [(f"{k} 평균", f"{a:g}", f"/{f:g}{u}") for k, a, f, u in kind_avg]
     if classified:
         top = max(((c, tp) for tp, c in counts.items()), default=(0, ""))
-        basis += f", 분류된 오답 {len(classified)}개 중 {top[1]} {top[0]}개({round(100 * top[0] / len(classified))}%)"
-        facts.append((f"{top[1]} 오답", f"{top[0]}개", f"분류된 {len(classified)}개 중 {round(100 * top[0] / len(classified))}%"))
+        basis += f", 이유를 고른 오답 {len(classified)}개 중 {top[1]} {top[0]}개({round(100 * top[0] / len(classified))}%)"
+        facts.append((f"{top[1]} 오답", f"{top[0]}개", f"이유를 고른 {len(classified)}개 중 {round(100 * top[0] / len(classified))}%"))
     if easy_share is not None:
         basis += f", 쉬운 문항 오답 비율 {round(easy_share * 100)}%"
         facts.append(("쉬운 문항 오답", f"{round(easy_share * 100)}%", "내 오답 가운데"))

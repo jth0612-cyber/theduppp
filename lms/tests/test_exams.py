@@ -145,7 +145,7 @@ class Pure(unittest.TestCase):
         many = [w(i, "자료 해석") for i in range(1, 5)] + [w(5, "개념 부족")]
         p = exams.classify_profile([h(0.5, many[:3]), h(0.6, many[3:])])
         self.assertEqual(p["type"], "자료 해석 보강형")
-        self.assertIn("분류된 오답 5개 중 자료 해석 4개(80%)", p["basis"])
+        self.assertIn("이유를 고른 오답 5개 중 자료 해석 4개(80%)", p["basis"])
         mixed = [w(1, "자료 해석"), w(2, "자료 해석"), w(3, "개념 부족"), w(4, "개념 부족"), w(5, "계산 실수")]
         self.assertEqual(exams.classify_profile([h(0.5, mixed[:3]), h(0.6, mixed[3:])])["type"], "복합형")
         adv = [w(i, "자료 해석", rate=60) for i in range(1, 6)]

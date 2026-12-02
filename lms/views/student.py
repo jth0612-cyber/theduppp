@@ -110,7 +110,7 @@ def app_home(me):
                      WHERE q.student_id = ? ORDER BY a.created_at DESC LIMIT 1""", (sid,), one=True)
     notice = query("SELECT * FROM notices WHERE class_id = ? ORDER BY pinned DESC, created_at DESC LIMIT 1", (me["class_id"],), one=True)
     video = next(iter(_visible_videos(me["class_id"])), None)
-    return {"dday": dday_info(), "now": now, "next": nxt, "focus": focus, "tasks": tasks_left, "wrong": wrong_open, "vocab": vocab,
+    return {"dday": dday_info(), "now": now, "next": nxt, "focus": focus, "streak": progress.streak(uid), "tasks": tasks_left, "wrong": wrong_open, "vocab": vocab,
             "timing": progress.timer_elapsed(uid) is not None,           # 내 공부에서 직접 재는 중
             "badge": {"notice": unread, "task": tasks_left, "chat": answered},
             "exam": exam, "reply": reply, "notice": notice, "video": video, "has_code": bool(code)}

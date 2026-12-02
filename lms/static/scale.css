@@ -647,3 +647,12 @@ details.card.fold-mark:not([open]) > summary { margin: 0; }
 .qz-tlist > li[hidden] { display: none; }
 .home-side { display: flex; align-items: center; gap: 12px; }
 .home-head ~ .ah-stats { margin: 16px 0; }
+.dc-legend { margin-top: 14px; gap: 10px 20px; align-items: center; } .dc-legend li { min-height: 24px; white-space: nowrap; } .dc-legend .help-btn { margin-left: 0; }
+@media (max-width: 719px) { .dc-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; } }
+.wr-brush button.is-on { background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; }
+.sms-sum { margin: 0 0 8px; font-size: 14px; color: var(--muted); } .sms-sum b { color: var(--ink); font-variant-numeric: tabular-nums; }
+@media (max-width: 719px) { .find.sms-find { flex-wrap: wrap; } .find.sms-find input[type=search] { flex: 1 1 100%; } .find.sms-find select { flex: 1 1 0; min-width: 0; } }
+.rs-more > summary { list-style: none; display: inline-flex; align-items: center; min-height: 32px; margin: 0; color: var(--muted); font-size: 13px; cursor: pointer; }
+.rs-more > summary::-webkit-details-marker { display: none; } .rs-more > summary::after { content: "›"; margin-left: 6px; transform: rotate(90deg); } .rs-more[open] > summary::after { transform: rotate(-90deg); }
+.rs-print { display: none; } @media print { .rs-more { display: none; } .rs-print { display: block; } }
+.dc-legend .help-btn { margin-block: -10px; }

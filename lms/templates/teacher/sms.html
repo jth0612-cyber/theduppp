@@ -5,7 +5,7 @@
 {% block content %}
 <div class="page-head"><div><h1>학부모 문자{% call help('학부모 문자') %}<p>수업 안내용이에요. 홍보 문자는 발송할 수 없어요.</p><p>수신 미동의, 연락처 없는 학생은 제외돼요. 같은 번호는 한 번만 발송해요.</p><p>90바이트까지 단문, 2000바이트까지 장문이에요.</p>{% endcall %}</h1></div></div>
 
-<form method="post" class="card sms-form">
+<form method="post" class="card sms-form" data-sms data-total="{{ total }}">
   {{ csrf() }}
   <div class="field"><label for="sms-body">내용</label>
     <textarea id="sms-body" name="body" rows="6" maxlength="1000" required>{{ body }}</textarea></div>
@@ -13,9 +13,9 @@
     <label class="consent sms-all"><input type="checkbox" name="all" value="1"{{ ' checked' if pick_all }}> 모든 반 {{ total }}명에게 보내기</label>
     <p class="sms-or">반이나 학생을 골라 보내기</p>
     {% for c in classes %}
-    <div class="sms-pick">
+    <div class="sms-pick" data-n="{{ c.students|length }}">
       <label class="consent"><input type="checkbox" name="cls" value="{{ c.id }}"{{ ' checked' if c.id in pick_cls }}> {{ c.name }} <span class="muted small">{{ c.students|length }}명</span></label>
-      {% if c.students %}<details{{ ' open' if c.picked }}><summary class="small">학생 선택{% if c.picked %} {{ c.picked }}명{% endif %}</summary>
+      {% if c.students %}<details{{ ' open' if c.picked }}><summary class="small">학생 선택<span data-sms-part>{% if c.picked %} {{ c.students|length }}명 중 {{ c.picked }}명{% endif %}</span></summary>
         <p class="sms-names">{% for s in c.students %}<label class="consent"><input type="checkbox" name="sid" value="{{ s.id }}"{{ ' checked' if s.id in pick_sid }}> {{ s.name }}{% if s.state %} <span class="badge danger">{{ s.state }}</span>{% endif %}</label>{% endfor %}</p>
       </details>{% endif %}
     </div>
@@ -33,6 +33,7 @@
   <input type="hidden" name="expect" value="{{ pv.n }}">
   {% endif %}
   {% if not can_send %}<p class="muted small sms-off">이 사이트는 문자 발송이 꺼져 있어요</p>{% endif %}
+  <p class="sms-sum" data-sms-sum hidden>고른 학생 <b></b>명</p>
   <div class="row">
     <button class="btn{{ '' if pv and pv.n and can_send else ' primary' }}" name="do" value="preview">받는 사람과 요금 확인</button>
     {% if pv and pv.n and can_send %}<button class="btn primary" name="do" value="send" data-confirm="{{ pv.n }}개 번호로 발송할까요? 되돌릴 수 없어요.">{{ pv.n }}개 번호로 발송</button>{% endif %}
@@ -49,4 +50,5 @@
   </table></div>
 </section>
 {% endif %}
+<script src="{{ url_for('static', filename='sms.js') }}" defer></script>
 {% endblock %}
