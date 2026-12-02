@@ -664,3 +664,19 @@ def s_my_reset():
     else:
         abort(400)
     return redirect(url_for("study.s_my") + "#progress")
+
+
+@bp.route("/s/diag", methods=["GET", "POST"])
+@student_required
+def diag():
+    """시험지 유형 진단 (diag.py). 새 학생은 이걸 마쳐야 다른 화면이 열린다. 마친 뒤에는 결과만 보인다."""
+    import diag as d
+    if not g.user["need_diag"]:
+        done = d.load(g.user["id"])
+        return render_template("study/diag.html", done=done) if done else redirect(url_for("student.home"))
+    ans, miss = d.read_form(request.form)
+    if request.method == "POST" and not miss:
+        d.save(g.user["id"], ans)
+        audit("diag_done", f"user:{g.user['id']}")
+        return redirect(url_for("study.diag"))
+    return render_template("study/diag.html", done=None, d=d, ans=ans, miss=miss if request.method == "POST" else []), (400 if request.method == "POST" else 200)

@@ -490,8 +490,8 @@ def _issue_account(student):
         if query("SELECT 1 FROM users WHERE username = ?", (student["student_no"],), one=True):
             raise ValueError(f"아이디 {student['student_no']} 가 이미 사용 중이에요.")
         # 닉네임은 가입 시 자동으로 정해진다 (Q&A 게시판에서 실명 대신 표시)
-        execute("""INSERT INTO users (role, username, nickname, password_hash, student_id, must_change_pw)
-                   VALUES ('student', ?, ?, ?, ?, 1)""",
+        execute("""INSERT INTO users (role, username, nickname, password_hash, student_id, must_change_pw, need_diag)
+                   VALUES ('student', ?, ?, ?, ?, 1, 1)""",
                 (student["student_no"], generate_nickname(nickname_taken), hash_password(temp), student["id"]))
     return temp
 
@@ -1084,8 +1084,8 @@ def _approve(req):
         return f"{req['name']}({req['student_no']}): 퇴원 처리된 학생이에요. 학생 정보에서 재원으로 바꾼 뒤 승인해 주세요."
     else:
         sid = student["id"]  # 선생님이 미리 등록해 둔 명단과 연결 (반·이름은 명단 기준)
-    execute("""INSERT INTO users (role, username, nickname, password_hash, student_id, google_sub, google_email)
-               VALUES ('student', ?, ?, ?, ?, ?, ?)""",
+    execute("""INSERT INTO users (role, username, nickname, password_hash, student_id, google_sub, google_email, need_diag)
+               VALUES ('student', ?, ?, ?, ?, ?, ?, 1)""",
             (req["student_no"], generate_nickname(nickname_taken), req["password_hash"], sid,
              req["google_sub"], req["google_email"]))
     execute("DELETE FROM signup_requests WHERE id = ?", (req["id"],))
