@@ -25,10 +25,10 @@
   {% if g.user and 'THeduApp/' in (request.user_agent.string or '') %}<script src="{{ url_for('static', filename='app_push.js') }}" defer></script>{% endif %}
   {% if "THeduApp/" in (request.user_agent.string or "") %}<script src="{{ url_for('static', filename='app_native.js') }}" defer></script>{% endif %}
 </head>
-{% set entered = g.user and not g.user.must_change_pw and not (g.user.need_diag and request.endpoint == 'study.diag') and session.pop('entered', None) %}
-<body class="{% block body_class %}{% endblock %} {{ 'has-shell' if g.user and not g.user.must_change_pw and not (g.user.need_diag and request.endpoint == 'study.diag') else 'no-shell' }}{{ ' entered' if entered }}{{ ' is-staff' if g.user and g.user.role != 'student' }}">
+{% set entered = g.user and not g.user.must_change_pw and not (g.user.need_diag and request.endpoint in ('study.diag', 'study.basic')) and session.pop('entered', None) %}
+<body class="{% block body_class %}{% endblock %} {{ 'has-shell' if g.user and not g.user.must_change_pw and not (g.user.need_diag and request.endpoint in ('study.diag', 'study.basic')) else 'no-shell' }}{{ ' entered' if entered }}{{ ' is-staff' if g.user and g.user.role != 'student' }}">
 <a class="skip-link" href="#main">본문으로 건너뛰기</a>
-{% if g.user and not g.user.must_change_pw and not (g.user.need_diag and request.endpoint == 'study.diag') %}
+{% if g.user and not g.user.must_change_pw and not (g.user.need_diag and request.endpoint in ('study.diag', 'study.basic')) %}
 {% set ep = request.endpoint or '' %}
 {% import "_nav.html" as nav with context %}
 {% set who = shown_name(g.user) %}{% set who_cap = role_caption(g.user) %}

@@ -10,7 +10,7 @@
     at = i;
     var intro = document.querySelector("[data-dg-intro]"), pg = form.querySelector("[data-dg-pg]");
     if (intro) intro.hidden = i > 0;
-    pg.hidden = false; pg.textContent = (i + 1) + " / " + pages.length;
+    pg.hidden = pages.length < 2; pg.textContent = (i + 1) + " / " + pages.length;
     pages.forEach(function (p, k) { p.hidden = k !== i; });
     prev.hidden = i === 0; next.hidden = i === pages.length - 1; submit.hidden = !next.hidden; need.hidden = true;
     if (target) target.scrollIntoView({ block: "center" }); else window.scrollTo(0, 0);

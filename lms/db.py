@@ -442,6 +442,14 @@ CREATE TABLE IF NOT EXISTS wrong_checks (
     PRIMARY KEY (user_id, mock_id)
 );
 
+-- 통합과학 기본 설문 (basic.py): 새로 가입한 학생이 맨 처음 한 번 답한다. onsite = 1 이면 현장 강의에서 종이로 냈다고 한 학생
+CREATE TABLE IF NOT EXISTS study_basic (
+    user_id  INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    answers  TEXT NOT NULL,
+    onsite   INTEGER NOT NULL DEFAULT 0,
+    done_at  TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+);
+
 -- 시험지 유형 진단 (diag.py): 새로 가입한 학생이 처음 한 번 답한다. 답과 판정 결과를 JSON 으로
 CREATE TABLE IF NOT EXISTS study_diag (
     user_id  INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
@@ -982,7 +990,7 @@ def init_db(path):
     _add_column(conn, "questions", "assignee_id", "INTEGER REFERENCES users(id) ON DELETE SET NULL")
     _add_column(conn, "questions", "rating", "INTEGER")
     _add_column(conn, "users", "ta_intro", "TEXT NOT NULL DEFAULT ''")
-    _add_column(conn, "users", "need_diag", "INTEGER NOT NULL DEFAULT 0")      # 1 이면 시험지 유형 진단을 마쳐야 한다 (새 학생 계정만 1 로 만든다)
+    _add_column(conn, "users", "need_diag", "INTEGER NOT NULL DEFAULT 0")      # 2 = 기본 설문부터(basic.py), 1 = 시험지 유형 진단만 남음(diag.py), 0 = 끝. 새 학생 계정만 2 로 만든다
     _add_column(conn, "students", "parent_token", "TEXT")                     # 학부모 리포트 비밀 링크  # 조교가 직접 쓴 피드백 (학부모 문자에 들어감)
     _add_column(conn, "exam_results", "ta_by", "INTEGER")
     _add_column(conn, "exam_results", "ta_at", "TEXT")

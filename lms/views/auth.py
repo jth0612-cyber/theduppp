@@ -242,7 +242,7 @@ def signup():
             sid = execute("INSERT INTO students (class_id, name, student_no) VALUES (?, ?, ?)",
                           (sc["class_id"], form["name"], form["student_no"]))
         uid = execute("""INSERT INTO users (role, username, nickname, password_hash, student_id, google_sub, google_email, need_diag)
-                         VALUES ('student', ?, ?, ?, ?, ?, ?, 1)""",
+                         VALUES ('student', ?, ?, ?, ?, ?, ?, 2)""",
                       (form["student_no"], generate_nickname(nickname_taken), hash_password(password), sid,
                        gid["sub"] if gid else None, gid["email"] if gid else None))
         execute("UPDATE student_codes SET student_id = ?, used_at = datetime('now', 'localtime') WHERE id = ?", (sid, sc["id"]))

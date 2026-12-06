@@ -76,6 +76,13 @@
   {% with rows = diag.ranked %}{% include "_diag_bars.html" %}{% endwith %}
 </div>
 {% endif %}
+{% if basic %}{# 가입 직후의 통합과학 기본 설문 (basic.py) #}
+<div class="card" id="basic">
+  <h2>기본 설문 <span class="small muted">{{ basic.done_at[:10] }}</span></h2>
+  {% if basic.onsite %}<p class="muted small">현장 강의에서 제출했다고 답함</p>
+  {% else %}<dl class="kv-rows">{% for k, v in basic.rows %}<div><dt>{{ k }}</dt><dd>{{ v }}</dd></div>{% endfor %}</dl>{% endif %}
+</div>
+{% endif %}
 </div>
 
 <div class="card" id="notes">

@@ -61,6 +61,35 @@ class Diag(unittest.TestCase):
         self.assertIn('id="diag"', t.get(f"/t/students/{sid}").data.decode())               # 강사 화면 학생 상세에 결과가 보인다
         self.assertNotIn('id="diag"', t.get(f"/t/students/{sid + 1}").data.decode())
 
+    def test_basic_survey_comes_first(self):
+        """새 계정(need_diag 2)은 기본 설문부터. 현장에서 냈다고 하면 넘어가고, 아니면 필수 문항을 채워야 진단으로 간다."""
+        with self.app.app_context():
+            execute("UPDATE users SET need_diag = 2 WHERE username = '270001'")
+            c2 = execute("INSERT INTO students (class_id, name, student_no) VALUES (1, '학생', '270003')")
+            execute("INSERT INTO users (role, username, password_hash, student_id, need_diag) VALUES ('student', '270003', ?, ?, 2)", (hash_password(PW), c2))
+        c = self.login("270001")
+        self.assertTrue(c.get("/s/").headers["Location"].endswith("/s/diag"))
+        self.assertTrue(c.get("/s/diag").headers["Location"].endswith("/s/basic"))
+        self.assertIn("현장 강의에서 기본 설문을 제출했나요?", c.get("/s/basic").data.decode())
+        ok = {"grade": "n", "subj": ["phy", "none"], "hist": "h2", "exp": "lec", "hard1": "phy", "hard2": "phy", "up": "mix", "level": "semi", "school": "가나고"}
+        r = c.post("/s/basic?form=1", data={k: v for k, v in ok.items() if k != "level"})
+        self.assertEqual(r.status_code, 400); self.assertIn("1문항이 남았어요", r.data.decode())
+        self.assertTrue(c.post("/s/basic?form=1", data=ok).headers["Location"].endswith("/s/diag"))
+        self.assertIn("시험지 유형 진단", c.get("/s/diag").data.decode())                  # 이제 진단 차례
+        self.assertTrue(c.get("/s/").headers["Location"].endswith("/s/diag"))
+        d = self.login("270003")
+        self.assertTrue(d.post("/s/basic", data={"onsite": "1"}).headers["Location"].endswith("/s/diag"))
+        self.assertEqual(d.get("/s/diag").status_code, 200)
+        with self.app.app_context():
+            import basic
+            a = basic.load(query("SELECT id FROM users WHERE username = '270001'", one=True)["id"])
+            rows = dict(a["rows"])
+            self.assertEqual(rows["고2 때 들은 과학 과목"], "물리학"); self.assertEqual(rows["어려워하는 영역 (1, 2순위)"], "물리")
+            self.assertTrue(basic.load(query("SELECT id FROM users WHERE username = '270003'", one=True)["id"])["onsite"])
+            execute("INSERT INTO users (role, username, password_hash) VALUES ('teacher', 'teacher', ?)", (hash_password(PW),))
+            sid = query("SELECT student_id AS s FROM users WHERE username = '270001'", one=True)["s"]
+        self.assertIn("가나고", self.login("teacher").get(f"/t/students/{sid}").data.decode())
+
     def test_old_account_is_not_held(self):
         c = self.login("270002")
         self.assertEqual(c.get("/s/").status_code, 200)

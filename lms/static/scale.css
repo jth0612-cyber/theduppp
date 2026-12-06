@@ -656,3 +656,10 @@ details.card.fold-mark:not([open]) > summary { margin: 0; }
 .rs-more > summary::-webkit-details-marker { display: none; } .rs-more > summary::after { content: "›"; margin-left: 6px; transform: rotate(90deg); } .rs-more[open] > summary::after { transform: rotate(-90deg); }
 .rs-print { display: none; } @media print { .rs-more { display: none; } .rs-print { display: block; } }
 .dc-legend .help-btn { margin-block: -10px; }
+.bs-text > label, .bs-label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; font-weight: 600; } .bs-text small { font-weight: 400; }
+.bs-text input, .bs-text textarea { width: 100%; min-height: 48px; padding: 10px 14px; border: 1.5px solid transparent; border-radius: 10px; background: var(--raised); color: var(--ink); font: inherit; }
+.bs-text :is(input, textarea):focus { outline: 0; border-color: var(--accent); background: var(--sheet); }
+.bs-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .bs-two label { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 8px; margin: 0; font-size: 13px; color: var(--muted); } .bs-two label input { grid-row: 2; } .bs-two label span { grid-row: 2; }
+.bs-ask-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; } .bs-ask-btns .btn { width: 100%; } .bs-ask-btns form { margin: 0; }
+.bs-text > label, .bs-label { font-size: 15px; font-weight: 500; color: var(--ink); } .bs-text > label small { font-size: 13px; }
+.dg .bs-text > label > span, .dg .bs-label { font-weight: 500; }

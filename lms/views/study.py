@@ -666,11 +666,35 @@ def s_my_reset():
     return redirect(url_for("study.s_my") + "#progress")
 
 
+@bp.route("/s/basic", methods=["GET", "POST"])
+@student_required
+def basic():
+    """통합과학 기본 설문 (basic.py). 가입 뒤 맨 처음. 현장 강의에서 종이로 냈으면 답하지 않고 넘어간다."""
+    import basic as b
+    if g.user["need_diag"] != 2:
+        return redirect(url_for("study.diag"))
+    if request.method == "POST" and request.form.get("onsite") == "1":
+        b.save(g.user["id"], onsite=True)
+        audit("basic_onsite", f"user:{g.user['id']}")
+        return redirect(url_for("study.diag"))
+    if request.method == "GET" and not request.args.get("form"):
+        s = query("SELECT name FROM students WHERE id = ?", (g.user["student_id"],), one=True)
+        return render_template("study/basic.html", ask=True, me_name=s["name"] if s else "")
+    ans, miss = b.read_form(request.form)
+    if request.method == "POST" and not miss:
+        b.save(g.user["id"], ans)
+        audit("basic_done", f"user:{g.user['id']}")
+        return redirect(url_for("study.diag"))
+    return render_template("study/basic.html", ask=False, b=b, ans=ans, miss=miss if request.method == "POST" else []), (400 if request.method == "POST" else 200)
+
+
 @bp.route("/s/diag", methods=["GET", "POST"])
 @student_required
 def diag():
     """시험지 유형 진단 (diag.py). 새 학생은 이걸 마쳐야 다른 화면이 열린다. 마친 뒤에는 결과만 보인다."""
     import diag as d
+    if g.user["need_diag"] == 2:                               # 기본 설문이 먼저다
+        return redirect(url_for("study.basic"))
     if not g.user["need_diag"]:
         done = d.load(g.user["id"])
         return render_template("study/diag.html", done=done) if done else redirect(url_for("student.home"))

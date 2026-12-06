@@ -389,7 +389,7 @@ def student_detail(sid):
                            memo=decrypt(s["memo_enc"]), k=kv, chart=kv["chart"], kind=kind, kind_counts=kind_counts, fmt=num_fmt, notes=notes,
                            questions=questions, account=account, all_classes=all_classes,
                            note_categories=NOTE_CATEGORIES, engagement=engagement,
-                           diag=__import__("diag").load(account["id"]) if account else None)
+                           diag=__import__("diag").load(account["id"]) if account else None, basic=__import__("basic").load(account["id"]) if account else None)
 
 
 @bp.route("/students/<int:sid>/edit", methods=["POST"])
@@ -492,7 +492,7 @@ def _issue_account(student):
             raise ValueError(f"아이디 {student['student_no']} 가 이미 사용 중이에요.")
         # 닉네임은 가입 시 자동으로 정해진다 (Q&A 게시판에서 실명 대신 표시)
         execute("""INSERT INTO users (role, username, nickname, password_hash, student_id, must_change_pw, need_diag)
-                   VALUES ('student', ?, ?, ?, ?, 1, 1)""",
+                   VALUES ('student', ?, ?, ?, ?, 1, 2)""",
                 (student["student_no"], generate_nickname(nickname_taken), hash_password(temp), student["id"]))
     return temp
 
@@ -1086,7 +1086,7 @@ def _approve(req):
     else:
         sid = student["id"]  # 선생님이 미리 등록해 둔 명단과 연결 (반·이름은 명단 기준)
     execute("""INSERT INTO users (role, username, nickname, password_hash, student_id, google_sub, google_email, need_diag)
-               VALUES ('student', ?, ?, ?, ?, ?, ?, 1)""",
+               VALUES ('student', ?, ?, ?, ?, ?, ?, 2)""",
             (req["student_no"], generate_nickname(nickname_taken), req["password_hash"], sid,
              req["google_sub"], req["google_email"]))
     execute("DELETE FROM signup_requests WHERE id = ?", (req["id"],))
