@@ -70,6 +70,6 @@ def load(user_id):
             ("작년 수능 탐구 과목", a.get("prev")), ("통합과학 공부 이력", name(HIST, a.get("hist"))),
             ("인강, 학원 경험", many(EXP, a.get("exp"))), ("같이 듣는 수업, 교재", a.get("with")),
             ("최근 성적", score), ("목표 등급", name(GOAL, a.get("goal"))), ("어려워하는 영역 (1, 2순위)", hard),
-            ("가장 올리고 싶은 영역", name(AREA, a.get("up"))), ("가장 올리고 싶은 난이도", name(LEVEL, a.get("level"))),
+            ("가장 올리고 싶은 영역", name(AREA, a.get("up"))), ("가장 극복하고 싶은 문항 유형", name(LEVEL, a.get("level"))),
             ("이 수업에서 꼭 얻고 싶은 것", a.get("want")), ("선생님이 알아두면 좋은 점", a.get("note")), ("궁금한 점", a.get("ask"))]
     return {"onsite": bool(r["onsite"]), "done_at": r["done_at"], "rows": [(k, v) for k, v in rows if v]}
