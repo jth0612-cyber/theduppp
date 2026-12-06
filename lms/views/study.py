@@ -697,7 +697,13 @@ def diag():
         return redirect(url_for("study.basic"))
     if not g.user["need_diag"]:
         done = d.load(g.user["id"])
-        return render_template("study/diag.html", done=done) if done else redirect(url_for("student.home"))
+        return render_template("study/diag.html", done=done) if done and not done["onsite"] else redirect(url_for("student.home"))
+    if request.method == "POST" and request.form.get("onsite") == "1":           # 현장 강의에서 종이로 냈다
+        d.save_onsite(g.user["id"])
+        audit("diag_onsite", f"user:{g.user['id']}")
+        return redirect(url_for("student.home"))
+    if request.method == "GET" and not request.args.get("form"):
+        return render_template("study/diag.html", done=None, ask=True)
     ans, miss = d.read_form(request.form)
     if request.method == "POST" and not miss:
         d.save(g.user["id"], ans)

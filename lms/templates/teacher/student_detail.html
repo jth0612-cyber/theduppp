@@ -71,9 +71,10 @@
 {% if diag %}{# 가입 직후 한 번 답한 시험지 유형 진단 (diag.py) #}
 <div class="card" id="diag">
   <h2>시험지 유형 진단 <span class="small muted">{{ diag.done_at[:10] }}</span></h2>
-  {% if diag.flagged %}<ul class="dg-types">{% for r in diag.flagged %}<li><b>{{ r.name }}</b>{% if r.ev %}<p class="dg-ev">{% for e in r.ev %}<span>{{ e }}</span>{% endfor %}</p>{% endif %}</li>{% endfor %}</ul>
+  {% if diag.onsite %}<p class="muted small">현장 강의에서 제출했다고 답함</p>
+  {% elif diag.flagged %}<ul class="dg-types">{% for r in diag.flagged %}<li><b>{{ r.name }}</b>{% if r.ev %}<p class="dg-ev">{% for e in r.ev %}<span>{{ e }}</span>{% endfor %}</p>{% endif %}</li>{% endfor %}</ul>
   {% else %}<p class="muted small">해당 유형 없음</p>{% endif %}
-  {% with rows = diag.ranked %}{% include "_diag_bars.html" %}{% endwith %}
+  {% if not diag.onsite %}{% with rows = diag.ranked %}{% include "_diag_bars.html" %}{% endwith %}{% endif %}
 </div>
 {% endif %}
 {% if basic %}{# 가입 직후의 통합과학 기본 설문 (basic.py) #}

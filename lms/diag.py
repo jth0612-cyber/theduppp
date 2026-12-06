@@ -113,6 +113,13 @@ def save(user_id, ans):
     return res
 
 
+def save_onsite(user_id):
+    """현장 강의에서 종이로 냈다고 한 학생: 답 없이 표시만 남기고 문을 연다."""
+    execute("""INSERT INTO study_diag (user_id, answers, result) VALUES (?, '{"onsite": true}', '[]')
+               ON CONFLICT(user_id) DO NOTHING""", (user_id,))
+    execute("UPDATE users SET need_diag = 0 WHERE id = ?", (user_id,))
+
+
 def load(user_id):
     """저장된 진단: {res: [...], flagged: [해당 유형, 점수 높은 순], ranked: [전체, 점수 높은 순], done_at} 또는 None"""
     r = query("SELECT result, done_at FROM study_diag WHERE user_id = ?", (user_id,), one=True)
@@ -120,4 +127,4 @@ def load(user_id):
         return None
     res = json.loads(r["result"])
     ranked = sorted(res, key=lambda x: -x["score"])
-    return {"res": res, "flagged": [x for x in ranked if x["flag"]], "ranked": ranked, "done_at": r["done_at"]}
+    return {"res": res, "flagged": [x for x in ranked if x["flag"]], "ranked": ranked, "done_at": r["done_at"], "onsite": not res}

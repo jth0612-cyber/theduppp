@@ -79,7 +79,11 @@ class Diag(unittest.TestCase):
         self.assertTrue(c.get("/s/").headers["Location"].endswith("/s/diag"))
         d = self.login("270003")
         self.assertTrue(d.post("/s/basic", data={"onsite": "1"}).headers["Location"].endswith("/s/diag"))
-        self.assertEqual(d.get("/s/diag").status_code, 200)
+        self.assertIn("현장 강의에서 시험지 유형 진단을 제출했나요?", d.get("/s/diag").data.decode())
+        self.assertIn("필수", d.get("/s/diag?form=1").data.decode())                        # 아직 안 냈으면 문항이 나온다
+        self.assertTrue(d.post("/s/diag", data={"onsite": "1"}).headers["Location"].endswith("/s/"))
+        self.assertEqual(d.get("/s/").status_code, 200)                                    # 둘 다 현장에서 냈으면 바로 홈
+        self.assertEqual(d.get("/s/diag").status_code, 302)
         with self.app.app_context():
             import basic
             a = basic.load(query("SELECT id FROM users WHERE username = '270001'", one=True)["id"])
@@ -89,6 +93,7 @@ class Diag(unittest.TestCase):
             execute("INSERT INTO users (role, username, password_hash) VALUES ('teacher', 'teacher', ?)", (hash_password(PW),))
             sid = query("SELECT student_id AS s FROM users WHERE username = '270001'", one=True)["s"]
         self.assertIn("가나고", self.login("teacher").get(f"/t/students/{sid}").data.decode())
+        self.assertEqual(self.login("teacher").get(f"/t/students/{sid + 2}").data.decode().count("현장 강의에서 제출했다고 답함"), 2)
 
     def test_old_account_is_not_held(self):
         c = self.login("270002")
