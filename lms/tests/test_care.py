@@ -51,6 +51,27 @@ class Care(unittest.TestCase):
         c.post("/login", data={"username": u, "password": PW})
         return c
 
+    def test_parent_link_renew_and_withdrawal_close_old_link(self):
+        """C1: 링크를 새로 만들면 예전 문자의 링크는 열리지 않고, 퇴원한 학생의 링크도 열리지 않는다."""
+        tok = lambda: self._q("SELECT parent_token FROM students WHERE id = ?", (self.s1,))["parent_token"]
+        self.ta.post(f"/t/students/{self.s1}/parent-link")
+        old = tok()
+        anon = self.app.test_client()
+        self.assertEqual(anon.get(f"/p/{old}").status_code, 200)
+        self.ta.post(f"/t/students/{self.s1}/parent-link")                      # renew 없이 누르면 그대로
+        self.assertEqual(tok(), old)
+        self.ta.post(f"/t/students/{self.s1}/parent-link", data={"renew": "1"})
+        self.assertNotEqual(tok(), old)
+        self.assertEqual(anon.get(f"/p/{old}").status_code, 404)
+        self.assertEqual(anon.get(f"/p/{tok()}").status_code, 200)
+        with self.app.app_context():
+            execute("UPDATE students SET active = 0 WHERE id = ?", (self.s1,))
+        self.assertEqual(anon.get(f"/p/{tok()}").status_code, 404)
+
+    def _q(self, sql, args=()):
+        with self.app.app_context():
+            return query(sql, args, one=True)
+
     def tearDown(self):
         with self.app.app_context():
             from db import close_db
@@ -395,7 +416,7 @@ class Care(unittest.TestCase):
         self.assertEqual(f["dt"](f"{y}-11-15"), "11.15"); self.assertEqual(f["t"](f"{y}-11-15 09:05"), "09:05")
         self.assertEqual(f["d"](None), ""); self.assertEqual(f["d"]("미정"), "미정")
         mid = self._exam()
-        for c, u in ((self.c1, "/s/scores"), (self.c1, f"/s/analysis?mock={mid}"), (self.c1, "/s/wrong"), (self.ta, f"/t/mocks/{mid}"), (self.ta, "/t/audit")):
+        for c, u in ((self.c1, "/s/scores"), (self.c1, f"/s/analysis?mock={mid}"), (self.c1, "/s/wrong"), (self.ta, f"/t/mocks/{mid}")):   # 접근 기록 화면은 test_app 에서 본다 (선생님만 연다)
             page = re.sub(r"<(script|style)[^>]*>.*?</>|<[^>]+>", " ", c.get(u).data.decode(), flags=re.S)
             self.assertIsNone(re.search(r"\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}", page), u)   # 화면 글에 ISO 시각이 없다
         w = self.c1.get(f"/s/analysis?mock={mid}").data.decode()

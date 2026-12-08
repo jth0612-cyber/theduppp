@@ -10,6 +10,12 @@ from security import hash_password, password_problem
 def main():
     app = create_app()
     with app.app_context():
+        if sys.argv[1:2] == ["--reset-2fa"]:        # 인증 앱이 든 휴대폰을 잃어버렸을 때: python create_teacher.py --reset-2fa 아이디
+            execute("UPDATE users SET totp_enc = NULL, totp_last = 0, session_version = session_version + 1 WHERE username = ? AND role = 'teacher'",
+                        (sys.argv[2],))
+            print("2단계 인증을 껐습니다. 비밀번호로 로그인한 뒤 다시 켜 주세요." if query(
+                "SELECT 1 FROM users WHERE username = ? AND role = 'teacher'", (sys.argv[2],), one=True) else "그런 강사 아이디가 없습니다.")
+            return
         username = input("강사 아이디: ").strip()
         if not username:
             sys.exit("아이디를 입력해 주세요.")

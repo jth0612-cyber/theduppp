@@ -703,8 +703,9 @@ class FeatureTest(AppTest):
         self.assertIn('<span class="cap">조교</span> 김조교 답변', student_view)
         # 조교(실장 포함)도 선생님과 같은 화면·일을 한다
         for url in ["/t/", "/t/students", f"/t/students/{sid}", "/t/classes", f"/t/classes/{cid}",
-                    "/t/timetable", "/t/rooms", "/t/books", f"/t/students/{sid}/report", "/t/audit", "/t/signups"]:
+                    "/t/timetable", "/t/rooms", "/t/books", f"/t/students/{sid}/report", "/t/signups"]:
             self.assertEqual(ta.get(url).status_code, 200, url)
+        self.assertEqual(ta.get("/t/audit").status_code, 403)                 # 접근 기록은 선생님만 본다
         ta.post("/t/classes", data={"name": "조교가 만든 반"})
         r = ta.post(f"/t/students/{sid}/account")                             # 비밀번호 분실 학생 임시 비밀번호
         self.assertIn("임시 비밀번호", r.data.decode())
@@ -997,8 +998,9 @@ class FeatureTest(AppTest):
 
     def test_signup_rate_limited(self):
         anon = self.app.test_client()
-        codes = [self._signup(anon, "BADCODE1", no=f"X{i}").status_code for i in range(12)]
-        self.assertIn(429, codes)
+        codes = [self._signup(anon, "BADCODE1", no=f"X{i}").status_code for i in range(201)]
+        self.assertNotIn(429, codes[:200])                                     # 학원 와이파이 한 주소로 여러 학생이 가입한다
+        self.assertEqual(codes[200], 429)
 
     # ---------- 보안 점검(2026-11-29) 수정마다 하나씩 ----------
 
@@ -1073,6 +1075,132 @@ class FeatureTest(AppTest):
         r = c.post("/password", data={"current": TEACHER_PW, "new": new_pw, "confirm": new_pw})
         self.assertIn("15분 뒤에 다시 해 주세요", r.data.decode())
         self.assertEqual(self.login(self.app.test_client(), "teacher", TEACHER_PW).status_code, 302)   # 비밀번호는 그대로
+
+    def test_signup_and_erase_limits_are_separate(self):
+        """학원 와이파이 한 주소에서 여러 학생이 가입해도 막히지 않게 가입은 시간당 200번, 삭제 요청은 10번."""
+        from views import auth
+        self.assertEqual(auth._LIMITS["signup"], (3600, 200))
+        self.assertEqual(auth._LIMITS["erase"], (3600, 10))
+        c = self.app.test_client()
+        for _ in range(10):
+            c.post("/account-deletion", data={"name": "없는학생", "student_no": "X1"})
+        r = c.post("/account-deletion", data={"name": "없는학생", "student_no": "X1"}, follow_redirects=True)
+        self.assertIn("요청이 너무 많아요", r.data.decode())
+        self.assertNotEqual(c.post("/signup", data={}).status_code, 429)        # 삭제 요청을 다 써도 가입은 열려 있다
+
+    def test_questions_per_day_limit(self):
+        """한 학생이 하루에 올리는 글은 50개까지 (학습질문, 학습상담, 행정문의 합계)."""
+        from views import student
+        cid = self.setup_class_with_students()
+        s1 = self.student_client("A001", self.issue_accounts(cid)["A001"])
+        with self.app.app_context():
+            sid = query("SELECT id FROM students WHERE student_no='A001'", one=True)["id"]
+            for i in range(student.QUESTIONS_PER_DAY - 1):
+                execute("INSERT INTO questions (student_id, title, body, qtype) VALUES (?, ?, '본문', '행정문의')", (sid, f"글{i}"))
+        self.ask(s1, "쉰 번째", qtype="행정문의", image=False)
+        r = s1.post("/s/inquiry", data={"title": "쉰한 번째", "body": "본문"})
+        self.assertIn("질문은 하루 50개까지 올릴 수 있어요.", r.data.decode())
+        with self.app.app_context():
+            self.assertEqual(query("SELECT COUNT(*) n FROM questions", one=True)["n"], 50)
+
+    def test_audit_log_teacher_only_and_three_years(self):
+        """접근 기록은 선생님만 보고, 3년이 지난 줄은 지운다."""
+        import security
+        self.login(self.c, "teacher", TEACHER_PW)
+        page = self.c.get("/t/audit")
+        self.assertEqual(page.status_code, 200)
+        text = re.sub(r"<(script|style)[^>]*>.*?</\1>|<[^>]+>", " ", page.data.decode(), flags=re.S)
+        self.assertIsNone(re.search(r"\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}", text))    # 화면 글에 ISO 시각이 없다
+        with self.app.test_request_context():
+            execute("INSERT INTO audit_log (username, action, created_at) VALUES ('old', 'login', datetime('now', 'localtime', '-3 years', '-1 day'))")
+            execute("INSERT INTO audit_log (username, action, created_at) VALUES ('kept', 'login', datetime('now', 'localtime', '-3 years', '+1 day'))")
+            security.purge_deleted()
+            names = {r["username"] for r in query("SELECT username FROM audit_log")}
+        self.assertNotIn("old", names)
+        self.assertIn("kept", names)
+
+    def _totp(self, secret, shift=0):
+        import security, time
+        return security.totp_at(secret, int(time.time()) // security.TOTP_STEP + shift)
+
+    def _turn_on_2fa(self, c):
+        """강사 계정에서 2단계 인증을 켜고 비밀 값을 돌려준다. 시험 도중 30초 칸이 넘어가지 않게 시계를 세운다."""
+        import time
+        from unittest import mock
+        frozen = mock.patch("time.time", return_value=time.time())
+        frozen.start()
+        self.addCleanup(frozen.stop)
+        self.login(c, "teacher", TEACHER_PW)
+        self.assertEqual(c.post("/account/2fa", data={"do": "start", "password": "wrong-guess-1"}).status_code, 302)
+        self.assertNotIn("설정 키", c.get("/account/2fa", follow_redirects=True).data.decode())   # 비밀번호가 틀리면 시작되지 않는다
+        c.post("/account/2fa", data={"do": "start", "password": TEACHER_PW})
+        secret = re.search(r"<code>([A-Z2-7 ]+)</code>", c.get("/account/2fa").data.decode()).group(1).replace(" ", "")
+        c.post("/account/2fa", data={"do": "on", "code": "000000" if self._totp(secret) != "000000" else "111111"})
+        with self.app.app_context():
+            self.assertIsNone(query("SELECT totp_enc FROM users WHERE username='teacher'", one=True)["totp_enc"])   # 틀린 번호로는 켜지지 않는다
+        c.post("/account/2fa", data={"do": "on", "code": self._totp(secret)})
+        with self.app.app_context():
+            enc = query("SELECT totp_enc FROM users WHERE username='teacher'", one=True)["totp_enc"]
+        self.assertTrue(enc)
+        self.assertNotIn(secret, enc)                                           # 비밀 값은 암호화해 둔다
+        return secret
+
+    def test_totp_matches_rfc6238(self):
+        import base64, security
+        secret = base64.b32encode(b"12345678901234567890").decode()
+        self.assertEqual(security.totp_at(secret, 1), "287082")                 # RFC 6238 부록 B (T=59, 뒤 여섯 자리)
+        self.assertEqual(security.totp_at(secret, 37037036), "081804")          # T=1111111109
+        self.assertIsNone(security.totp_match("이건 키가 아님", "123456"))
+
+    def test_two_factor_login(self):
+        """2단계 인증을 켠 강사는 비밀번호만으로 들어오지 못하고, 쓴 번호는 다시 못 쓴다."""
+        secret = self._turn_on_2fa(self.app.test_client())
+        c = self.app.test_client()
+        r = self.login(c, "teacher", TEACHER_PW)
+        self.assertTrue(r.headers["Location"].endswith("/login/code"))
+        self.assertEqual(c.get("/t/").status_code, 302)                         # 번호를 넣기 전에는 로그인된 것이 아니다
+        self.assertIn("인증 번호가 달라요", c.post("/login/code", data={"code": "12"}).data.decode())
+        self.assertIn("인증 번호가 달라요", c.post("/login/code", data={"code": self._totp(secret)}).data.decode())   # 켤 때 쓴 번호는 다시 못 쓴다
+        r = c.post("/login/code", data={"code": self._totp(secret, 1)})
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(c.get("/t/").status_code, 200)
+        # 끄기: 비밀번호와 새 번호가 모두 맞아야 한다
+        c.post("/account/2fa", data={"do": "off", "password": TEACHER_PW, "code": self._totp(secret, 1)})   # 방금 쓴 번호
+        with self.app.app_context():
+            self.assertTrue(query("SELECT totp_enc FROM users WHERE username='teacher'", one=True)["totp_enc"])
+            execute("UPDATE users SET totp_last = 0 WHERE username='teacher'")
+        c.post("/account/2fa", data={"do": "off", "password": TEACHER_PW, "code": self._totp(secret)})
+        with self.app.app_context():
+            self.assertIsNone(query("SELECT totp_enc FROM users WHERE username='teacher'", one=True)["totp_enc"])
+            acts = {r["action"] for r in query("SELECT action FROM audit_log")}
+        self.assertLessEqual({"two_factor_on", "two_factor_off"}, acts)
+        self.assertEqual(self.login(self.app.test_client(), "teacher", TEACHER_PW).headers["Location"], "/t/")
+
+    def test_two_factor_wrong_codes_lock_account(self):
+        """인증 번호를 다섯 번 틀리면 계정이 잠긴다 (여섯 자리 번호를 대입하지 못하게)."""
+        secret = self._turn_on_2fa(self.app.test_client())
+        c = self.app.test_client()
+        self.login(c, "teacher", TEACHER_PW)
+        for _ in range(4):
+            self.assertEqual(c.post("/login/code", data={"code": "000001"}).status_code, 200)
+        r = c.post("/login/code", data={"code": "000001"})
+        self.assertTrue(r.headers["Location"].endswith("/login"))
+        with self.app.app_context():
+            self.assertTrue(query("SELECT locked_until FROM users WHERE username='teacher'", one=True)["locked_until"])
+        self.assertEqual(c.get("/login/code").status_code, 302)                 # 번호를 기다리던 상태도 끝난다
+
+    def test_two_factor_is_for_teacher_only_and_resettable(self):
+        cid = self.setup_class_with_students()
+        s1 = self.student_client("A001", self.issue_accounts(cid)["A001"])
+        self.assertEqual(s1.get("/account/2fa").status_code, 403)
+        self.assertNotIn("2단계 인증", s1.get("/password").data.decode())
+        self.assertIn("2단계 인증", self.c.get("/password").data.decode())
+
+    def test_xlsx_parser_is_hardened(self):
+        """엑셀 올리기는 defusedxml 로 읽는다 (XML 폭탄 차단). requirements 에서 빠지면 실패한다."""
+        import openpyxl.xml
+        self.assertTrue(openpyxl.xml.DEFUSEDXML)
+        self.assertIn("defusedxml==", open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "requirements.txt"), encoding="utf-8").read())
 
     def test_hidden_question_photo_closed(self):
         """B2: 숨김 처리된 학습질문의 사진은 다른 학생에게 열리지 않는다. 글쓴이에게는 열린다."""

@@ -1140,7 +1140,7 @@ def signups():
 # ---------- 감사 로그 ----------
 
 @bp.route("/audit")
-@staff_required
+@teacher_required
 def audit_log():
     page = _page()
     total = query("SELECT COUNT(*) AS n FROM audit_log", one=True)["n"]

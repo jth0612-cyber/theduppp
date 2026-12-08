@@ -312,6 +312,9 @@ def _upload_images(required):
 _BOARD = {"학습상담": "student.consults", "행정문의": "student.inquiries"}     # 게시판 밖에 따로 둔 두 메뉴
 
 
+QUESTIONS_PER_DAY = 50   # 학습질문, 학습상담, 행정문의를 합쳐 한 학생이 하루에 올리는 글 (디스크와 게시판 도배 대비, 운영자 결정 2026-12-08)
+
+
 @bp.route("/consult", endpoint="consults", methods=["GET", "POST"])
 @bp.route("/inquiry", endpoint="inquiries", methods=["GET", "POST"])
 @bp.route("/questions", methods=["GET", "POST"])
@@ -334,6 +337,9 @@ def questions():
         draft = {"title": title, "body": body, "qtype": qtype, "unit": unit}
         if qtype not in types:
             form_err = ("qtype", "질문 유형을 선택해 주세요.")
+        elif query("SELECT COUNT(*) AS n FROM questions WHERE student_id = ? AND created_at >= date('now', 'localtime')",
+                   (me["id"],), one=True)["n"] >= QUESTIONS_PER_DAY:
+            form_err = ("title", f"질문은 하루 {QUESTIONS_PER_DAY}개까지 올릴 수 있어요.")
         elif not title:
             form_err = ("title", "제목을 입력해 주세요.")
         elif not body:

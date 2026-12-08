@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}인증 번호 | 정태혁 통합과학 lab{% endblock %}
+{% block main_class %}auth-wrap{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>인증 번호</h1>
+  <form method="post" autocomplete="off" data-enter>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="code">인증 앱의 6자리 번호</label>
+      <input type="text" id="code" name="code" required autofocus inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" autocomplete="one-time-code">
+      {% if error %}<p class="field-err" role="alert">{{ error }}</p>{% endif %}
+    </div>
+    <button class="btn primary" type="submit">확인</button>
+  </form>
+  <p class="small mt"><a href="{{ url_for('auth.login') }}">다른 계정으로 로그인</a></p>
+</div>
+{% endblock %}

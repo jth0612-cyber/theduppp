@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}2단계 인증 | 정태혁 통합과학 lab{% endblock %}
+{% block main_class %}container{% endblock %}
+{% block content %}
+<div class="page-head"><h1>2단계 인증</h1></div>
+<div class="card card-narrow">
+  <h2>인증 앱에 등록</h2>
+  <p class="small">Google Authenticator 같은 인증 앱에서 설정 키를 직접 입력해 주세요. 종류는 시간 기준이에요.</p>
+  <p><code>{{ key }}</code></p>
+  <p class="small"><a href="{{ uri }}">이 기기의 인증 앱으로 열기</a></p>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="code">앱에 나온 6자리 번호</label>
+      <input type="text" id="code" name="code" required autofocus inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" autocomplete="one-time-code">
+    </div>
+    <button class="btn primary" type="submit" name="do" value="on">켜기</button>
+  </form>
+  <p class="small muted">휴대폰을 잃어버리면 서버에서 초기화해야 로그인할 수 있어요.</p>
+</div>
+{% endblock %}

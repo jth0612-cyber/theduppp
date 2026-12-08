@@ -144,6 +144,9 @@ def callback():
         return redirect(url_for("auth.login"))
     execute("UPDATE users SET failed_attempts = 0, locked_until = NULL, last_login_at = ? WHERE id = ?",
             (datetime.now().isoformat(timespec="seconds"), user["id"]))
+    from security import start_second_step
+    if start_second_step(user, "google"):               # 2단계 인증을 켠 계정은 Google 로 들어와도 번호를 묻는다
+        return redirect(url_for("auth.login_code"))
     login_user(user)
     g.user = query("SELECT * FROM users WHERE id = ?", (user["id"],), one=True)
     audit("login_google", f"user:{user['username']}")

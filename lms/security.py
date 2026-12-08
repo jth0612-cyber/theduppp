@@ -1,10 +1,15 @@
 """인증, 권한, 암호화, 업로드 검증, 감사 로그."""
+import base64
+import hashlib
+import hmac
 import json
 import functools
 import io
 import os
 import secrets
 import string
+import struct
+import time
 from datetime import datetime, timedelta
 
 from argon2 import PasswordHasher
@@ -82,6 +87,53 @@ def confirm_password(password):
 PW_LOCKED = f"여러 번 틀렸어요. {LOCK_MINUTES}분 뒤에 다시 해 주세요."
 
 
+# ---------- 2단계 인증: 인증 앱의 6자리 번호 (TOTP, RFC 6238). 강사 계정에서 켠다 ----------
+TOTP_STEP = 30          # 번호가 바뀌는 간격(초)
+SECOND_STEP_SECONDS = 300   # 비밀번호를 맞힌 뒤 번호를 넣을 수 있는 시간
+
+
+def totp_new_secret():
+    return base64.b32encode(secrets.token_bytes(20)).decode()
+
+
+def totp_at(secret, counter):
+    digest = hmac.new(base64.b32decode(secret), struct.pack(">Q", counter), hashlib.sha1).digest()
+    o = digest[-1] & 15
+    return f"{(struct.unpack('>I', digest[o:o + 4])[0] & 0x7FFFFFFF) % 1000000:06d}"
+
+
+def totp_match(secret, code, after=0):
+    """맞으면 그 시간 칸의 번호, 아니면 None. 시계가 어긋난 폰을 위해 앞뒤 한 칸(30초)까지 받는다.
+    after 이하의 칸은 받지 않는다(어깨너머로 본 번호를 바로 다시 쓰지 못하게)."""
+    code = "".join(ch for ch in str(code) if ch.isdigit())
+    now = int(time.time()) // TOTP_STEP
+    try:
+        return next((c for c in (now, now - 1, now + 1) if c > after and hmac.compare_digest(totp_at(secret, c), code)), None)
+    except (ValueError, TypeError):      # 키가 틀려 비밀 값을 못 읽은 경우
+        return None
+
+
+def start_second_step(user, via="login", nxt=None):
+    """2단계 인증을 켠 계정이면 로그인시키지 않고 번호를 기다리는 상태로 둔다. 그랬으면 True."""
+    if not user["totp_enc"]:
+        return False
+    session.clear()
+    session["tf"] = {"uid": user["id"], "at": time.time(), "via": via, "next": nxt}
+    return True
+
+
+def login_failed(user):
+    """틀린 시도를 센다. MAX_FAILED_LOGINS 번이면 LOCK_MINUTES 분 잠근다. 잠갔으면 True."""
+    attempts = user["failed_attempts"] + 1
+    locked = None
+    if attempts >= MAX_FAILED_LOGINS:
+        locked = (datetime.now() + timedelta(minutes=LOCK_MINUTES)).isoformat(timespec="seconds")
+        attempts = 0
+    execute("UPDATE users SET failed_attempts = ?, locked_until = ? WHERE id = ?", (attempts, locked, user["id"]))
+    audit("login_failed", f"user:{user['username']}", user_id=user["id"], username=user["username"])
+    return locked is not None
+
+
 def authenticate(username, password):
     """(user_row, error_message) 반환. 계정 잠금과 실패 횟수를 관리한다."""
     user = query("SELECT * FROM users WHERE username = ?", (username,), one=True)
@@ -94,14 +146,7 @@ def authenticate(username, password):
         return None, f"로그인 시도가 너무 많아 잠겼어요. {LOCK_MINUTES}분 후 다시 해 주세요."
 
     if not verify_password(user["password_hash"], password):
-        attempts = user["failed_attempts"] + 1
-        locked = None
-        if attempts >= MAX_FAILED_LOGINS:
-            locked = (now + timedelta(minutes=LOCK_MINUTES)).isoformat(timespec="seconds")
-            attempts = 0
-        execute("UPDATE users SET failed_attempts = ?, locked_until = ? WHERE id = ?",
-                (attempts, locked, user["id"]))
-        audit("login_failed", f"user:{username}", user_id=user["id"], username=username)
+        login_failed(user)
         return None, "아이디나 비밀번호가 달라요."
 
     if user["disabled"]:
@@ -184,18 +229,21 @@ def end_sessions(uid):
 
 
 DELETE_GRACE_DAYS = 7
+AUDIT_KEEP_YEARS = 3     # 접근 기록 보관 기한 (운영자 결정 2026-12-08). 지나면 purge_deleted 가 지운다
 _purged = [None]
 
 
 def purge_deleted():
     """계정 삭제를 누르고 유예 기간이 지난 학생 계정을 지운다. 로그인 계정과 앱 활동만 지워지고(ON DELETE CASCADE)
-    성적, 출결, 올린 질문은 학원 기록으로 남는다. 가입 코드는 다시 쓸 수 있게 풀어 준다."""
+    성적, 출결, 올린 질문은 학원 기록으로 남는다. 가입 코드는 다시 쓸 수 있게 풀어 준다.
+    보관 기한이 지난 접근 기록도 여기서 지운다."""
     now = datetime.now().isoformat(timespec="seconds")
     for u in query("SELECT id, username, student_id FROM users WHERE delete_at IS NOT NULL AND delete_at <= ?", (now,)):
         execute("UPDATE student_codes SET student_id = NULL, used_at = NULL WHERE student_id = ?", (u["student_id"],))
         execute("DELETE FROM question_blocks WHERE student_id = ?", (u["student_id"],))
         execute("DELETE FROM users WHERE id = ?", (u["id"],))
         audit("account_purge", f"student:{u['student_id']}", username=u["username"])
+    execute("DELETE FROM audit_log WHERE created_at < datetime('now', 'localtime', ?)", (f"-{AUDIT_KEEP_YEARS} years",))
 
 
 def load_current_user():

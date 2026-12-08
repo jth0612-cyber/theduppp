@@ -6,14 +6,16 @@ from datetime import datetime
 from flask import Blueprint, flash, g, redirect, render_template, request, session, url_for
 
 from db import TRACKS, execute, nickname_taken, normalize_card, normalize_student_code, query
-from security import (DEVICE_LABEL, PW_LOCKED, audit, confirm_password, authenticate, device_kind, end_device, end_sessions, hash_password, login_required, login_user,
-                      password_problem, verify_password)
+from security import (DEVICE_LABEL, LOCK_MINUTES, PW_LOCKED, SECOND_STEP_SECONDS, audit, confirm_password, authenticate, decrypt, device_kind, encrypt,
+                      end_device, end_sessions, hash_password, login_failed, login_required, login_user, password_problem, start_second_step,
+                      teacher_required, totp_match, totp_new_secret, verify_password)
 
 bp = Blueprint("auth", __name__)
 
 # IP 단위 시도 제한 (계정 잠금과 별도로, 아이디·가입 코드를 바꿔가며 시도하는 공격 대비)
 _ip_attempts = defaultdict(deque)
-_LIMITS = {"login": (300, 20), "signup": (3600, 10)}  # 종류: (기간 초, 최대 횟수)
+# 종류: (기간 초, 최대 횟수). 가입은 학원 와이파이(IP 하나)에서 한 반이 한꺼번에 하므로 넉넉히 둔다 (운영자 결정 2026-12-08)
+_LIMITS = {"login": (300, 20), "signup": (3600, 200), "erase": (3600, 10)}
 
 
 def _ip_limited(ip, kind="login"):
@@ -67,20 +69,93 @@ def login():
             if pending and verify_password(pending["password_hash"], password):
                 error = "가입 승인 대기 중이에요. 선생님이 승인하면 로그인할 수 있어요."
             return render_template("login.html", username=username, error=error)
-        login_user(user)
         _ip_attempts[("login", request.remote_addr or "")].pop()   # 성공한 로그인은 세지 않는다 (학원 와이파이는 IP 하나를 같이 쓴다)
-        g.user = query("SELECT * FROM users WHERE id = ?", (user["id"],), one=True)
-        audit("login", f"user:{username}")
-        if user["must_change_pw"]:
-            return redirect(url_for("auth.change_password"))
         nxt = _safe_next(request.args.get("next"))
         if nxt and not nxt.startswith(_NEXT_PREFIX[user["role"]]):
             nxt = None
-        return redirect(nxt or _home_for(user))
+        if start_second_step(user, "login", nxt):
+            return redirect(url_for("auth.login_code"))
+        return _finish_login(user, "login", nxt)
     kicked = session.pop("kicked", None)
     if kicked:
         flash(f"다른 {DEVICE_LABEL.get(kicked, '기기')}에서 로그인해 이 기기는 로그아웃됐어요.", "error")
     return render_template("login.html")
+
+
+def _finish_login(user, action, nxt=None):
+    login_user(user)
+    g.user = query("SELECT * FROM users WHERE id = ?", (user["id"],), one=True)
+    audit(action, f"user:{user['username']}")
+    if user["must_change_pw"]:
+        return redirect(url_for("auth.change_password"))
+    return redirect(nxt or _home_for(user))
+
+
+@bp.route("/login/code", methods=["GET", "POST"])
+def login_code():
+    """2단계 인증: 비밀번호(또는 Google)를 통과한 뒤 인증 앱의 6자리 번호를 받는다. 틀린 번호는 비밀번호 실패와 같이 세어 계정을 잠근다."""
+    tf = session.get("tf")
+    user = query("SELECT * FROM users WHERE id = ?", (tf["uid"],), one=True) if tf and time.time() - tf["at"] < SECOND_STEP_SECONDS else None
+    if user is None or not user["totp_enc"] or user["disabled"]:
+        session.pop("tf", None)
+        return redirect(url_for("auth.login"))
+    error = None
+    if request.method == "POST":
+        if _ip_limited(request.remote_addr or ""):
+            flash("로그인을 너무 여러 번 시도했어요. 잠시 뒤에 다시 해 주세요.", "error")
+            return render_template("login_code.html"), 429
+        locked = bool(user["locked_until"] and datetime.fromisoformat(user["locked_until"]) > datetime.now())
+        step = None if locked else totp_match(decrypt(user["totp_enc"]), request.form.get("code", ""), user["totp_last"])
+        if step is None:
+            if locked or login_failed(user):
+                session.pop("tf", None)
+                flash(f"로그인 시도가 너무 많아 잠겼어요. {LOCK_MINUTES}분 후 다시 해 주세요.", "error")
+                return redirect(url_for("auth.login"))
+            error = "인증 번호가 달라요."
+        else:
+            execute("UPDATE users SET totp_last = ?, failed_attempts = 0 WHERE id = ?", (step, user["id"]))
+            _ip_attempts[("login", request.remote_addr or "")].pop()
+            return _finish_login(user, "login_google" if tf["via"] == "google" else "login", tf.get("next"))
+    return render_template("login_code.html", error=error)
+
+
+@bp.route("/account/2fa", methods=["GET", "POST"])
+@teacher_required
+def two_factor():
+    """강사 계정의 2단계 인증 켜기와 끄기. 켜는 중인 비밀 값은 암호화해 세션에 두고, 번호가 맞아야 저장한다."""
+    back = redirect(url_for("auth.change_password") + "#twofa")
+    act = request.form.get("do")
+    if request.method == "POST" and act in ("start", "off"):
+        if not (ok := confirm_password(request.form.get("password", ""))):
+            flash(PW_LOCKED if ok is None else "비밀번호가 달라요.", "error")
+            return back
+    if act == "start" and not g.user["totp_enc"]:
+        session["tf_new"] = encrypt(totp_new_secret())
+        return redirect(url_for("auth.two_factor"))
+    if act == "off" and g.user["totp_enc"]:
+        if totp_match(decrypt(g.user["totp_enc"]), request.form.get("code", ""), g.user["totp_last"]) is None:
+            flash("인증 번호가 달라요.", "error")
+            return back
+        execute("UPDATE users SET totp_enc = NULL, totp_last = 0 WHERE id = ?", (g.user["id"],))
+        audit("two_factor_off")
+        flash("2단계 인증을 껐어요.", "ok")
+        return back
+    secret = decrypt(session["tf_new"]) if session.get("tf_new") and not g.user["totp_enc"] else None
+    if secret is None:
+        return back
+    if act == "on":
+        step = totp_match(secret, request.form.get("code", ""))
+        if step is None:
+            flash("인증 번호가 달라요. 앱에 지금 나온 번호를 입력해 주세요.", "error")
+        else:
+            execute("UPDATE users SET totp_enc = ?, totp_last = ? WHERE id = ?", (session.pop("tf_new"), step, g.user["id"]))
+            session["sv"] = end_sessions(g.user["id"])       # 다른 기기는 끊고 이 기기만 남긴다
+            audit("two_factor_on")
+            flash("2단계 인증을 켰어요. 다음 로그인부터 인증 번호를 입력해요.", "ok")
+            return back
+    from urllib.parse import quote
+    uri = f"otpauth://totp/{quote('THedu LAB')}:{quote(g.user['username'])}?secret={secret}&issuer={quote('THedu LAB')}"
+    return render_template("twofa.html", key=" ".join(secret[i:i + 4] for i in range(0, len(secret), 4)), uri=uri)
 
 
 @bp.route("/logout", methods=["POST"])
@@ -139,7 +214,7 @@ def account_deletion():
     """계정 삭제 방법 안내 (로그인 없이 열린다. 앱 스토어의 '계정 삭제 주소'에 적는 곳).
     계정을 이미 지워 로그인할 수 없는 학생도 여기서 남은 기록의 삭제를 요청한다. 본인인지는 선생님이 확인한 뒤 지운다."""
     if request.method == "POST":
-        if _ip_limited(request.remote_addr or "", "signup"):
+        if _ip_limited(request.remote_addr or "", "erase"):
             flash("요청이 너무 많아요. 1시간 뒤에 다시 해 주세요.", "error")
             return redirect(url_for("auth.account_deletion"))
         name, no = request.form.get("name", "").strip()[:20], request.form.get("student_no", "").strip()[:30]

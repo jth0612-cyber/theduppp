@@ -991,6 +991,8 @@ def init_db(path):
     _add_column(conn, "questions", "rating", "INTEGER")
     _add_column(conn, "users", "ta_intro", "TEXT NOT NULL DEFAULT ''")
     _add_column(conn, "users", "delete_at", "TEXT")                           # 학생이 계정 삭제를 누른 뒤 실제로 지울 시각 (7일 유예, security.purge_deleted)
+    _add_column(conn, "users", "totp_enc", "TEXT")                            # 2단계 인증의 비밀 값(암호화). 있으면 로그인 때 6자리 번호를 묻는다
+    _add_column(conn, "users", "totp_last", "INTEGER NOT NULL DEFAULT 0")     # 마지막으로 받은 번호의 시간 칸 (같은 번호를 다시 받지 않는다)
     _add_column(conn, "users", "need_diag", "INTEGER NOT NULL DEFAULT 0")      # 2 = 기본 설문부터(basic.py), 1 = 시험지 유형 진단만 남음(diag.py), 0 = 끝. 새 학생 계정만 2 로 만든다
     _add_column(conn, "students", "parent_token", "TEXT")                     # 학부모 리포트 비밀 링크  # 조교가 직접 쓴 피드백 (학부모 문자에 들어감)
     _add_column(conn, "exam_results", "ta_by", "INTEGER")

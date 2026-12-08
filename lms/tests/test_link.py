@@ -38,6 +38,22 @@ class LinkTest(unittest.TestCase):
         self.token = m.group(1) if m else None
         self.assertTrue(self.token and self.token.startswith("thl_"))
 
+    def test_only_teacher_issues_sync_token(self):
+        """조교는 연동 화면은 열지만 키를 새로 만들지 못한다. 쓰던 키도 그대로 살아 있다."""
+        with self.app.app_context():
+            execute("INSERT INTO users (role, username, password_hash) VALUES ('assistant', 'ta', ?)", (hash_password(PW),))
+        ta = self.app.test_client()
+        ta.post("/login", data={"username": "ta", "password": PW})
+        page = ta.get("/t/link")
+        self.assertEqual(page.status_code, 200)
+        self.assertNotIn("/t/link/token", page.data.decode())
+        r = ta.post("/t/link/token")                                          # 막힌 요청은 조교 홈으로 돌려보낸다
+        self.assertNotIn("thl_", r.data.decode())
+        with self.app.app_context():
+            self.assertEqual(query("SELECT COUNT(*) n FROM audit_log WHERE action = 'sys_token_new'", one=True)["n"], 1)
+        r = self.app.test_client().get("/api/sync/redo", headers={"Authorization": f"Bearer {self.token}"})
+        self.assertEqual(r.status_code, 200)
+
     def tearDown(self):
         with self.app.app_context():
             from db import close_db

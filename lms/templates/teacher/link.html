@@ -39,8 +39,9 @@
     <li>시트의 Apps Script에 아래 코드를 새 파일로 붙여 넣고, <code>pushToWeb</code>를 한 번 실행해 권한을 허용해요.</li>
     <li>성적 반영이나 문자 생성 뒤에 <code>pushToWeb</code>가 돌게 하거나, 트리거로 1시간마다 실행되게 해요.</li>
   </ol>
-  <form method="post" action="{{ url_for('link.t_link_token') }}">{{ csrf() }}
+  {% if g.user.role == 'teacher' %}<form method="post" action="{{ url_for('link.t_link_token') }}">{{ csrf() }}
     <button class="btn" data-confirm="새 키를 발급하면 기존 키는 사용할 수 없어요. 발급할까요?">연동 키 발급</button></form>
+  {% else %}<p class="small muted">연동 키는 선생님만 발급해요.</p>{% endif %}
   <details class="mt"><summary>시트에 붙일 코드 (WebSync.gs)</summary>
 <pre class="code-block">// THedu 통합과학 lab 웹으로 앱용 표 보내기
 var WEB_URL = '{{ base }}';

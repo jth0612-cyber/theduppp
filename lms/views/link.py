@@ -12,7 +12,7 @@ from flask import Blueprint, abort, flash, g, jsonify, redirect, render_template
 
 import sysdata
 from db import execute, normalize_student_code, query
-from security import IMAGE_EXTS, audit, delete_file, save_upload, staff_required, student_required
+from security import IMAGE_EXTS, audit, delete_file, save_upload, staff_required, student_required, teacher_required
 
 api = Blueprint("link_api", __name__)
 bp = Blueprint("link", __name__)
@@ -64,7 +64,7 @@ def t_link():
 
 
 @bp.route("/t/link/token", methods=["POST"])
-@staff_required
+@teacher_required      # 새 키를 만들면 시트 연동이 끊기고, 키를 쥔 사람은 성적과 출결을 덮어쓸 수 있다 (운영자 결정 2026-12-08)
 def t_link_token():
     token = sysdata.new_token()
     audit("sys_token_new")
