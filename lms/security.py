@@ -305,10 +305,11 @@ def login_required(role=None):
                 return redirect(url_for("auth.login", next=request.path))
             if g.user["must_change_pw"] and request.endpoint != "auth.change_password":
                 return redirect(url_for("auth.change_password"))
+            # 비밀번호 바꾸기 화면은 아래 문에서 뺀다. 선생님이 발급한 계정은 임시 비밀번호와 설문이 함께 걸려 있어, 빼지 않으면 두 문이 서로 넘긴다
             # 새로 가입한 학생은 기본 설문(basic.py)과 시험지 유형 진단(diag.py)을 한 번 마쳐야 다른 화면을 연다. 탈퇴는 막지 않는다
             # (가입부터 거치는 옛 테스트들은 이 문을 끈 채로 돈다. tests/test_diag.py 만 DIAG_GATE 로 켠다)
             if (g.user["need_diag"] and g.user["role"] == "student" and current_app.config.get("DIAG_GATE", not current_app.testing)
-                    and request.endpoint not in ("study.diag", "study.basic") and request.path != "/account-delete"):
+                    and request.endpoint not in ("study.diag", "study.basic", "auth.change_password") and request.path != "/account-delete"):
                 return redirect(url_for("study.diag"))
             if roles and g.user["role"] not in roles:
                 abort(403)

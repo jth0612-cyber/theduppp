@@ -95,6 +95,19 @@ class Diag(unittest.TestCase):
         self.assertIn("가나고", self.login("teacher").get(f"/t/students/{sid}").data.decode())
         self.assertEqual(self.login("teacher").get(f"/t/students/{sid + 2}").data.decode().count("현장 강의에서 제출했다고 답함"), 2)
 
+    def test_issued_account_changes_password_before_survey(self):
+        """선생님이 발급한 계정(임시 비밀번호 + 설문)은 비밀번호 화면이 열려야 한다. 두 문이 서로 넘기면 안 된다."""
+        with self.app.app_context():
+            execute("UPDATE users SET must_change_pw = 1, need_diag = 2 WHERE username = '270001'")
+        c = self.app.test_client()
+        r = c.post("/login", data={"username": "270001", "password": PW})
+        self.assertTrue(r.headers["Location"].endswith("/password"))
+        self.assertEqual(c.get("/password").status_code, 200)
+        self.assertTrue(c.get("/s/").headers["Location"].endswith("/password"))
+        r = c.post("/password", data={"current": PW, "new": "New-pass-5678!", "confirm": "New-pass-5678!"})
+        self.assertEqual(r.status_code, 302)
+        self.assertTrue(c.get("/s/").headers["Location"].endswith("/s/diag"))
+
     def test_old_account_is_not_held(self):
         c = self.login("270002")
         self.assertEqual(c.get("/s/").status_code, 200)
