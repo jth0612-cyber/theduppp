@@ -183,7 +183,7 @@ class Care(unittest.TestCase):
         self.assertIn("멀쩡한 글", self.c1.get("/s/questions").data.decode())
 
     def test_account_delete_keeps_school_records(self):
-        """계정 삭제: 비밀번호 확인 뒤 로그인 계정과 앱 활동만 지운다. 성적과 질문은 남고 가입 코드는 다시 쓸 수 있다."""
+        """계정 삭제: 비밀번호 확인 뒤 7일 유예. 그 안에 로그인하면 취소되고, 지나면 로그인 계정과 앱 활동만 지운다. 성적과 질문은 남고 가입 코드는 다시 쓸 수 있다."""
         mid = self._exam()
         with self.app.app_context():
             uid = query("SELECT id FROM users WHERE username = '270001'", one=True)["id"]
@@ -195,9 +195,22 @@ class Care(unittest.TestCase):
         self.c1.post("/s/account-delete", data={"password": "틀린비밀번호"})
         with self.app.app_context():
             self.assertIsNotNone(query("SELECT 1 FROM users WHERE id = ?", (uid,), one=True))   # 비밀번호가 다르면 그대로
+        import security
         r = self.c1.post("/s/account-delete", data={"password": PW})
         self.assertIn("/login", r.headers["Location"])
+        self.assertNotEqual(self.c1.get("/s/").status_code, 200)                                # 바로 로그아웃된다
+        with self.app.test_request_context():
+            security.purge_deleted()
+            self.assertIsNotNone(query("SELECT delete_at FROM users WHERE id = ?", (uid,), one=True)["delete_at"])   # 7일 동안은 남아 있다
+            self.assertIsNotNone(query("SELECT 1 FROM game_rounds WHERE user_id = ?", (uid,), one=True))
+        self.c1.post("/login", data={"username": "270001", "password": PW})                    # 다시 로그인하면 취소
+        self.assertEqual(self.c1.get("/s/").status_code, 200)
         with self.app.app_context():
+            self.assertIsNone(query("SELECT delete_at FROM users WHERE id = ?", (uid,), one=True)["delete_at"])
+        self.c1.post("/s/account-delete", data={"password": PW})
+        with self.app.test_request_context():
+            execute("UPDATE users SET delete_at = '2000-01-01T00:00:00' WHERE id = ?", (uid,))   # 7일이 지났다
+            security.purge_deleted()
             self.assertIsNone(query("SELECT 1 FROM users WHERE id = ?", (uid,), one=True))
             self.assertIsNone(query("SELECT 1 FROM game_rounds WHERE user_id = ?", (uid,), one=True))
             self.assertIsNotNone(query("SELECT 1 FROM exam_results WHERE mock_id = ? AND student_id = ?", (mid, self.s1), one=True))

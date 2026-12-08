@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerifyMismatchError
 from cryptography.fernet import Fernet, InvalidToken
-from flask import abort, current_app, g, redirect, request, session, url_for
+from flask import abort, current_app, flash, g, redirect, request, session, url_for
 from PIL import Image, ImageOps
 
 from db import execute, query
@@ -124,6 +124,9 @@ def login_user(user):
     session["entered"] = 1  # 로그인 직후 첫 화면에서 한 번만 '입장' 연출
     session["login_at"] = session["last_seen"]
     session["sv"] = user["session_version"] or 0
+    if user["delete_at"]:                                # 삭제 유예 중에 다시 로그인하면 삭제를 취소한다
+        execute("UPDATE users SET delete_at = NULL WHERE id = ?", (user["id"],))
+        flash("계정 삭제를 취소했어요.", "ok")
     # 학생 계정은 기기 종류마다 한 대만(폰 1, 태블릿 1, PC 1): 같은 종류로 새로 로그인하면 먼저 로그인한 기기가 끊긴다.
     # 선생님과 조교는 여러 기기를 같이 쓰므로 묶지 않는다
     if user["role"] == "student":
@@ -160,8 +163,27 @@ def end_sessions(uid):
     return query("SELECT session_version FROM users WHERE id = ?", (uid,), one=True)["session_version"]
 
 
+DELETE_GRACE_DAYS = 7
+_purged = [None]
+
+
+def purge_deleted():
+    """계정 삭제를 누르고 유예 기간이 지난 학생 계정을 지운다. 로그인 계정과 앱 활동만 지워지고(ON DELETE CASCADE)
+    성적, 출결, 올린 질문은 학원 기록으로 남는다. 가입 코드는 다시 쓸 수 있게 풀어 준다."""
+    now = datetime.now().isoformat(timespec="seconds")
+    for u in query("SELECT id, username, student_id FROM users WHERE delete_at IS NOT NULL AND delete_at <= ?", (now,)):
+        execute("UPDATE student_codes SET student_id = NULL, used_at = NULL WHERE student_id = ?", (u["student_id"],))
+        execute("DELETE FROM question_blocks WHERE student_id = ?", (u["student_id"],))
+        execute("DELETE FROM users WHERE id = ?", (u["id"],))
+        audit("account_purge", f"student:{u['student_id']}", username=u["username"])
+
+
 def load_current_user():
     g.user = None
+    hour = datetime.now().strftime("%Y%m%d%H")
+    if _purged[0] != hour:      # ponytail: 요청이 올 때 한 시간에 한 번 돈다. 접속이 없는 동안은 밀리므로 정각에 지워야 하면 cron 으로 옮긴다
+        _purged[0] = hour
+        purge_deleted()
     uid = session.get("uid")
     if uid is None:
         return

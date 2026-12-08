@@ -3,7 +3,7 @@
 행정문의는 본인과 선생님만 본다."""
 import os
 import re
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from flask import (Blueprint, abort, current_app, flash, g, redirect, render_template, request,
                    send_file, session, url_for)
@@ -492,21 +492,22 @@ def blocks_clear():
 @bp.route("/account-delete", methods=["POST"])
 @student_required
 def account_delete():
-    """계정 삭제 (운영자 결정 2026-11-27): 로그인 계정과 앱 활동(닉네임, 게임과 공부 기록, 알림, 스크랩, 시간표)만 바로 지운다.
+    """계정 삭제 (운영자 결정 2026-11-27, 유예 7일은 2026-12-08): 누르면 로그아웃되고 7일 뒤에 로그인 계정과 앱 활동(닉네임, 게임과 공부 기록,
+    알림, 스크랩, 시간표)만 지운다 (security.purge_deleted). 그 안에 다시 로그인하면 취소된다 (security.login_user).
     성적, 출결, 올린 질문은 학원 기록으로 남고 질문의 작성자는 '탈퇴한 학생'으로 보인다. 가입 코드는 다시 쓸 수 있게 풀어 준다.
     성적까지 모두 지우려면 '개인정보 삭제 요청'(erase_request)을 쓴다."""
     from flask import session
-    from security import verify_password
+    from security import DELETE_GRACE_DAYS, end_sessions, verify_password
     me = _me()
     if not verify_password(g.user["password_hash"], request.form.get("password", "")):
         flash("비밀번호가 달라요. 계정은 그대로예요.", "error")
         return redirect(url_for("auth.change_password") + "#delete")
     audit("account_delete", f"student:{me['id']}")
-    execute("UPDATE student_codes SET student_id = NULL, used_at = NULL WHERE student_id = ?", (me["id"],))
-    execute("DELETE FROM question_blocks WHERE student_id = ?", (me["id"],))
-    execute("DELETE FROM users WHERE id = ?", (g.user["id"],))     # 계정에 딸린 앱 활동은 함께 지워진다 (ON DELETE CASCADE)
+    execute("UPDATE users SET delete_at = ? WHERE id = ?",
+            ((datetime.now() + timedelta(days=DELETE_GRACE_DAYS)).isoformat(timespec="seconds"), g.user["id"]))
+    end_sessions(g.user["id"])                                     # 다른 기기도 함께 로그아웃
     session.clear()
-    flash("계정을 삭제했어요.", "ok")
+    flash(f"{DELETE_GRACE_DAYS}일 뒤에 계정을 삭제해요. 그 안에 다시 로그인하면 취소돼요.", "ok")
     return redirect(url_for("auth.login"))
 
 

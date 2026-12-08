@@ -675,3 +675,7 @@ details.card.fold-mark:not([open]) > summary { margin: 0; }
 .ta-card .ta-nums em { font-style: normal; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
 /* 내 계정의 계정 삭제: 접힌 줄이 본문 글씨 크기로 보이게 */
 .acct-del > summary { font-weight: 600; color: var(--ink); cursor: pointer; }
+
+/* Q&A 게시판 위 바로가기: 왼쪽 메뉴가 없는 좁은 화면에서만 */
+.jump-row { display: none; gap: 8px; margin: 0 0 12px; }
+@media (max-width: 900px) { .jump-row { display: flex; } }

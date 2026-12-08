@@ -9,6 +9,9 @@
   <h1>{{ kind or 'Q&amp;A 게시판'|safe }}</h1>
   <a class="btn primary" href="{{ url_for(here, ask=1) }}#ask">{{ what }} 작성</a>
 </header>
+{% if not kind %}{# 폰에는 왼쪽 메뉴가 없어서 여기서 바로 간다 #}
+<nav class="jump-row" aria-label="다른 문의"><a class="btn small" href="{{ url_for('student.consults') }}">학습상담</a><a class="btn small" href="{{ url_for('student.inquiries') }}">행정문의</a></nav>
+{% endif %}
 
 {% set dq = qtypes[0] %}
 {% set fe = form_err[0] if form_err else None %}
