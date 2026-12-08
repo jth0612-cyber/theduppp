@@ -229,6 +229,10 @@ def create_app(test_config=None):
     def too_large(_e):
         return render_template("error.html", code=413, message="파일이 너무 커요. 20MB까지 올릴 수 있어요."), 413
 
+    @app.errorhandler(500)
+    def server_error(_e):                                   # 처리하지 못한 오류: 빈 화면 대신 안내
+        return render_template("error.html", code=500, message="문제가 생겼어요. 잠시 뒤 다시 해 주세요."), 500
+
     if not app.config.get("TESTING"):
         from views import notices_job
         notices_job.start(app)

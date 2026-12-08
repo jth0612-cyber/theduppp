@@ -762,3 +762,15 @@ document.querySelectorAll(".is-staff main table:not(.sched):not(.sched-cal):not(
     if (!inp.classList.contains("drop-input") && inp.form) { if (inp.form.requestSubmit) inp.form.requestSubmit(); else inp.form.submit(); }
   });
 })();
+
+// 저장 단추를 연달아 눌러도 한 번만 보낸다 (같은 글이 두 번 등록되는 것 방지). 5초 뒤에는 다시 보낼 수 있다
+document.addEventListener("submit", function (e) {
+  var f = e.target;
+  if (!f || (f.method || "").toLowerCase() !== "post") return;
+  if (f._sent) { e.preventDefault(); return; }
+  setTimeout(function () {                                   // 확인 창이나 검사에서 막힌 제출은 세지 않는다
+    if (e.defaultPrevented) return;
+    f._sent = true;
+    setTimeout(function () { f._sent = false; }, 5000);
+  }, 0);
+});
