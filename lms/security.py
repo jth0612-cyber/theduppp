@@ -62,6 +62,26 @@ def generate_temp_password(length=12):
             return pw
 
 
+def confirm_password(password):
+    """로그인한 사람의 비밀번호 다시 확인(비밀번호 변경, 계정 삭제). 맞으면 True, 틀리면 False,
+    LOCK_MINUTES 분 안에 MAX_FAILED_LOGINS 번 틀렸으면 None(그동안은 맞아도 받지 않는다).
+    훔친 세션으로 비밀번호를 끝없이 대입하는 것을 막는다."""
+    # ponytail: 프로세스 안 메모리에 센다(서버는 프로세스 하나). 프로세스를 늘리면 users 표의 칸으로 옮긴다
+    now, book = datetime.now(), current_app.extensions.setdefault("pw_fails", {})
+    fails = [t for t in book.get(g.user["id"], []) if now - t < timedelta(minutes=LOCK_MINUTES)]
+    if len(fails) >= MAX_FAILED_LOGINS:
+        return None
+    if verify_password(g.user["password_hash"], password):
+        book.pop(g.user["id"], None)
+        return True
+    book[g.user["id"]] = fails + [now]
+    audit("password_confirm_failed")
+    return False
+
+
+PW_LOCKED = f"여러 번 틀렸어요. {LOCK_MINUTES}분 뒤에 다시 해 주세요."
+
+
 def authenticate(username, password):
     """(user_row, error_message) 반환. 계정 잠금과 실패 횟수를 관리한다."""
     user = query("SELECT * FROM users WHERE username = ?", (username,), one=True)

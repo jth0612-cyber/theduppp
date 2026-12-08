@@ -497,10 +497,10 @@ def account_delete():
     성적, 출결, 올린 질문은 학원 기록으로 남고 질문의 작성자는 '탈퇴한 학생'으로 보인다. 가입 코드는 다시 쓸 수 있게 풀어 준다.
     성적까지 모두 지우려면 '개인정보 삭제 요청'(erase_request)을 쓴다."""
     from flask import session
-    from security import DELETE_GRACE_DAYS, end_sessions, verify_password
+    from security import DELETE_GRACE_DAYS, PW_LOCKED, confirm_password, end_sessions
     me = _me()
-    if not verify_password(g.user["password_hash"], request.form.get("password", "")):
-        flash("비밀번호가 달라요. 계정은 그대로예요.", "error")
+    if not (ok := confirm_password(request.form.get("password", ""))):
+        flash(PW_LOCKED if ok is None else "비밀번호가 달라요. 계정은 그대로예요.", "error")
         return redirect(url_for("auth.change_password") + "#delete")
     audit("account_delete", f"student:{me['id']}")
     execute("UPDATE users SET delete_at = ? WHERE id = ?",

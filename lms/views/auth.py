@@ -6,7 +6,7 @@ from datetime import datetime
 from flask import Blueprint, flash, g, redirect, render_template, request, session, url_for
 
 from db import TRACKS, execute, nickname_taken, normalize_card, normalize_student_code, query
-from security import (DEVICE_LABEL, audit, authenticate, device_kind, end_device, end_sessions, hash_password, login_required, login_user,
+from security import (DEVICE_LABEL, PW_LOCKED, audit, confirm_password, authenticate, device_kind, end_device, end_sessions, hash_password, login_required, login_user,
                       password_problem, verify_password)
 
 bp = Blueprint("auth", __name__)
@@ -102,8 +102,8 @@ def change_password():
         current = request.form.get("current", "")
         new = request.form.get("new", "")
         confirm = request.form.get("confirm", "")
-        if not verify_password(g.user["password_hash"], current):
-            flash("현재 비밀번호가 달라요.", "error")
+        if not (ok := confirm_password(current)):
+            flash(PW_LOCKED if ok is None else "현재 비밀번호가 달라요.", "error")
         elif new != confirm:
             flash("새 비밀번호가 일치하지 않습니다.", "error")
         elif new == current:

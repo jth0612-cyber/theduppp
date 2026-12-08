@@ -317,6 +317,14 @@ class Upload(unittest.TestCase):
             self.ta.post("/t/sms", data={"body": "내일 수업은 10시에 시작합니다.", "sid": [self.sid["학생00"], self.sid["학생02"]], "do": "send", "expect": "2"})
             self.assertEqual(sent[-1][0]["receiveNos"], "01012345600#01012345602"); self.assertEqual(sent[-1][0]["smsType"], "SMS")
             self.assertIn("내일 수업은", self.ta.get("/t/sms").data.decode())
+            # 유료 발송의 하루 한도를 넘으면 보내지 않는다
+            n = len(sent)
+            with mock.patch("views.teacher.BLAST_PER_DAY", 1):
+                r = self.ta.post("/t/sms", data={"body": "한 번 더", "sid": [self.sid["학생00"]], "do": "send", "expect": "1"}).data.decode()
+            self.assertIn("내일 다시 보내 주세요", r); self.assertEqual(len(sent), n)
+            with mock.patch("views.teacher.BLAST_NUMBERS_PER_DAY", 2):
+                self.ta.post("/t/sms", data={"body": "한 번 더", "sid": [self.sid["학생00"]], "do": "send", "expect": "1"})
+            self.assertEqual(len(sent), n)
             self.assertNotEqual(s.get("/t/sms").status_code, 200)
 
     def test_practice_class_isolated(self):

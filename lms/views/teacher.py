@@ -1150,6 +1150,10 @@ def audit_log():
                            pages=max(1, math.ceil(total / (PAGE_SIZE * 2))))
 
 
+BLAST_PER_DAY = 5
+BLAST_NUMBERS_PER_DAY = 10000
+
+
 @bp.route("/sms", methods=["GET", "POST"])
 @staff_required
 def parent_sms():
@@ -1193,8 +1197,14 @@ def parent_sms():
         elif request.form.get("do") == "send":
             if not sendm.ready():
                 abort(404)
+            # 유료 발송의 하루 한도: 한 사람이 BLAST_PER_DAY 번, 모두 합쳐 번호 BLAST_NUMBERS_PER_DAY 개 (계정이 털려도 여기서 멈춘다)
+            today = query("""SELECT COALESCE(SUM(by_user = ?), 0) AS mine, COALESCE(SUM(n), 0) AS n FROM sms_blast
+                             WHERE created_at >= date('now', 'localtime')""", (g.user["id"],), one=True)
             if request.form.get("expect") != str(len(to)):
                 flash("받는 사람이 바뀌었어요. 다시 확인해 주세요.", "error")
+            elif today["mine"] >= BLAST_PER_DAY or today["n"] + len(to) > BLAST_NUMBERS_PER_DAY:
+                audit("sms_blast_limit", f"n:{len(to)}")
+                flash(f"전체 문자는 하루에 한 사람 {BLAST_PER_DAY}번, 모두 합쳐 {BLAST_NUMBERS_PER_DAY:,}건까지 보내요. 내일 다시 보내 주세요.", "error")
             else:
                 bid = execute("INSERT INTO sms_blast (body, n, by_user) VALUES (?, ?, ?)", (body, len(to), g.user["id"]))
                 jobs = [{"phone": "#".join(d for _, d in to[i:i + 1000]), "text": body, "request_id": f"b{bid}-{i // 1000}", "mock_id": 0,

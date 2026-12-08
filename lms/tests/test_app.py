@@ -1038,6 +1038,42 @@ class FeatureTest(AppTest):
         codes = [self.login(self.app.test_client(), "nobody", "wrong-password").status_code for _ in range(21)]
         self.assertEqual(codes[-1], 429)
 
+    def test_proxy_headers_reach_app_through_waitress(self):
+        """A6: 프록시 뒤에서 접속 IP 와 https 여부가 앱까지 온다. waitress 기본값은 프록시 헤더를 지우므로 시작 스크립트가 꺼야 한다."""
+        import threading
+        import urllib.request
+        from unittest import mock
+        import waitress
+        from waitress.adjustments import Adjustments
+        from flask import request
+        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docker-entrypoint.sh"), encoding="utf-8") as fh:
+            flag = re.search(r'PROXY="(--[a-z-]+)"', fh.read()).group(1)
+        kw, _ = Adjustments.parse_args([flag, "--call", "app:create_app"])
+        d = tempfile.mkdtemp()
+        with mock.patch.dict(os.environ, {"BEHIND_PROXY": "1"}):
+            app = create_app({"TESTING": True, "DATABASE": os.path.join(d, "t.sqlite3"), "UPLOAD_DIR": os.path.join(d, "up")})
+        app.add_url_rule("/__ip", view_func=lambda: f"{request.remote_addr} {request.url_root}")
+        srv = waitress.create_server(app, host="127.0.0.1", port=0, clear_untrusted_proxy_headers=kw["clear_untrusted_proxy_headers"])
+        threading.Thread(target=srv.run, daemon=True).start()
+        try:
+            req = urllib.request.Request(f"http://127.0.0.1:{srv.effective_port}/__ip", headers={
+                "X-Forwarded-For": "203.0.113.9", "X-Forwarded-Proto": "https", "X-Forwarded-Host": "thedulab.com"})
+            with urllib.request.urlopen(req, timeout=10) as r:
+                self.assertEqual(r.read().decode(), "203.0.113.9 https://thedulab.com/")
+        finally:
+            srv.close()
+
+    def test_password_confirm_locks_after_five_wrong(self):
+        """훔친 세션으로 현재 비밀번호를 대입하지 못한다: 다섯 번 틀리면 15분 동안 맞는 비밀번호도 받지 않는다."""
+        c = self.app.test_client()
+        self.login(c, "teacher", TEACHER_PW)
+        new_pw = "Changed!2026pw"
+        for _ in range(5):
+            self.assertIn("현재 비밀번호가 달라요", c.post("/password", data={"current": "wrong-guess-1", "new": new_pw, "confirm": new_pw}).data.decode())
+        r = c.post("/password", data={"current": TEACHER_PW, "new": new_pw, "confirm": new_pw})
+        self.assertIn("15분 뒤에 다시 해 주세요", r.data.decode())
+        self.assertEqual(self.login(self.app.test_client(), "teacher", TEACHER_PW).status_code, 302)   # 비밀번호는 그대로
+
     def test_hidden_question_photo_closed(self):
         """B2: 숨김 처리된 학습질문의 사진은 다른 학생에게 열리지 않는다. 글쓴이에게는 열린다."""
         cid = self.setup_class_with_students()
