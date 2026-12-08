@@ -197,7 +197,7 @@
 {% endif %}
 
 {% else %}
-<section class="quiet-box"><p>{% if absent %}이 회차는 응시 기록이 없어요.{% else %}이 회차의 내 결과는 아직 등록되지 않았어요.{% endif %}</p>{% if absent %}<a class="btn" href="{{ url_for('student.questions', ask=1, qtype='행정문의') }}#ask">시험지 요청</a>{% endif %}</section>
+<section class="quiet-box"><p>{% if absent %}이 회차는 응시 기록이 없어요.{% else %}이 회차의 내 결과는 아직 등록되지 않았어요.{% endif %}</p>{% if absent %}<a class="btn" href="{{ url_for('student.inquiries', ask=1) }}#ask">시험지 요청</a>{% endif %}</section>
 {% endif %}
 {% endif %}
 <script src="{{ url_for('static', filename='analysis.js') }}" defer></script>

@@ -1,12 +1,13 @@
 {% extends "base.html" %}
 {% from "_macros.html" import pagination, status_badge, qtype_badge %}
-{# 학습상담(cons)도 이 틀을 쓴다: 유형, 단원 필터와 자주 묻는 질문이 없다 #}
-{% set here = 'teacher.consults' if cons else 'teacher.questions' %}
-{% block title %}{{ '학습상담' if cons else 'Q&amp;A 게시판'|safe }} | 정태혁 통합과학 lab{% endblock %}
+{# 학습상담과 행정문의(kind)도 이 틀을 쓴다: 단원 필터와 자주 묻는 질문이 없다 #}
+{% set here = {'학습상담': 'teacher.consults', '행정문의': 'teacher.inquiries'}.get(kind, 'teacher.questions') %}
+{% set what = {'학습상담': '상담', '행정문의': '문의'}.get(kind, '질문') %}
+{% block title %}{{ kind or 'Q&amp;A 게시판'|safe }} | 정태혁 통합과학 lab{% endblock %}
 {% from "_macros.html" import help %}
 {% block content %}
-{% set inbox = 'c' if cons else 'q' %}{% include "teacher/_inbox_tabs.html" %}
-<header class="ed-head"><h1>{{ '학습상담' if cons else 'Q&amp;A 게시판'|safe }}</h1></header>
+{% set inbox = {'학습상담': 'c', '행정문의': 'i'}.get(kind, 'q') %}{% include "teacher/_inbox_tabs.html" %}
+<header class="ed-head"><h1>{{ kind or 'Q&amp;A 게시판'|safe }}</h1></header>
 <nav class="chip-links" aria-label="답변 상태">
   {% if mine %}<a href="{{ url_for(here) }}">모든 상담</a>{% else %}
   <a href="{{ url_for(here, status='open', qtype=qtype or None, unit=unit or None, q=word or None) }}" class="{{ 'active' if status == 'open' and not mine }}">답변 대기</a>
@@ -14,7 +15,7 @@
   <a href="{{ url_for(here, status='all', qtype=qtype or None, unit=unit or None, q=word or None) }}" class="{{ 'active' if status == 'all' and not mine and not faq }}">전체</a>
   {% endif %}
   {% if not cons %}<a href="{{ url_for(here, status='all', faq=1) }}" class="{{ 'active' if faq }}">자주 묻는 질문</a>{% endif %}
-  {% if cons and g.user.role == 'assistant' %}<a href="{{ url_for(here, status='all', mine=1) }}" class="{{ 'active' if mine }}">나를 지정한 상담</a>{% endif %}
+  {% if kind == '학습상담' and g.user.role == 'assistant' %}<a href="{{ url_for(here, status='all', mine=1) }}" class="{{ 'active' if mine }}">나를 지정한 상담</a>{% endif %}
 </nav>
 {% if mine %}{# 나를 지정한 상담: 답변 대기, 답변 완료, 전체를 다 고를 수 있게 (2026-11-30 운영자 결정) #}
 <nav class="chip-links" aria-label="나를 지정한 상담의 상태">
@@ -23,22 +24,16 @@
 {% endif %}
 {% if not cons %}
 <details class="filter-fold">
-<summary><b>필터</b><span>{{ qtype or '모든 유형' }}{% if qtype in ('', '학습질문') %}<span class="sep" aria-hidden="true"></span>{{ unit or '모든 단원' }}{% endif %}</span>{% set wait_n = waiting.values()|sum %}{% if wait_n and not qtype %}<em>대기 {{ wait_n }}</em>{% endif %}</summary>
-<p class="chip-links" aria-label="질문 유형">
-  <a href="{{ url_for(here, status=status) }}" class="{{ 'is-on' if not qtype }}">모든 유형</a>
-  {% for t in qtypes %}<a href="{{ url_for(here, status=status, qtype=t) }}" class="{{ 'is-on' if qtype == t }}">{{ t }}{% if waiting.get(t) %} <b>{{ waiting[t] }}</b>{% endif %}</a>{% endfor %}
-</p>
-{% if qtype in ('', '학습질문') %}
+<summary><b>필터</b><span>{{ unit or '모든 단원' }}</span></summary>
 <p class="chip-links chip-links-sm" aria-label="단원">
   <a href="{{ url_for(here, status=status, qtype=qtype or None, q=word or None) }}" class="{{ 'is-on' if not unit }}">모든 단원</a>
   {% for u in units %}<a href="{{ url_for(here, status=status, qtype=qtype or None, unit=u, q=word or None) }}" class="{{ 'is-on' if unit == u }}">{{ u }}</a>{% endfor %}
 </p>
-{% endif %}
 </details>
 {% endif %}
 <form method="get" class="find find-wide" role="search">
   <input type="hidden" name="status" value="{{ status }}">{% if mine %}<input type="hidden" name="mine" value="1">{% endif %}{% if qtype %}<input type="hidden" name="qtype" value="{{ qtype }}">{% endif %}{% if unit %}<input type="hidden" name="unit" value="{{ unit }}">{% endif %}
-  <input type="search" name="q" value="{{ word }}" placeholder="제목, 내용 검색" aria-label="질문 검색" enterkeyhint="search">
+  <input type="search" name="q" value="{{ word }}" placeholder="제목, 내용 검색" aria-label="{{ what }} 검색" enterkeyhint="search">
 </form>
 {% if g.user.role == 'assistant' %}
 {% endif %}
@@ -48,7 +43,7 @@
     <tr><th>제목</th><th>학생</th><th>반</th><th>상태</th><th class="num">등록</th></tr>
     {% for q in questions %}
     <tr>
-      <td>{% if not cons %}{{ qtype_badge(q.qtype) }} {% endif %}<a href="{{ url_for('teacher.question_detail', qid=q.id) }}">{{ q.title }}</a>{% if q.n_reports %} <span class="badge danger">신고 {{ q.n_reports }}</span>{% endif %}{% if q.hidden %} <span class="badge gray">숨김</span>{% endif %}
+      <td><a href="{{ url_for('teacher.question_detail', qid=q.id) }}">{{ q.title }}</a>{% if q.n_reports %} <span class="badge danger">신고 {{ q.n_reports }}</span>{% endif %}{% if q.hidden %} <span class="badge gray">숨김</span>{% endif %}
         {% if q.unit %} <span class="badge gray">{{ q.unit }}</span>{% endif %}{% if q.image_id %} <span class="badge gray">사진</span>{% endif %}
         {% if q.followup_count %} <span class="badge open">추가 질문 {{ q.followup_count }}</span>{% endif %}
         {% if q.qtype == '학습상담' %} <span class="badge {{ '' if q.assignee_id == g.user.id else 'gray' }}">{{ (q.assignee_name ~ ' 지정') if q.assignee_name else '지정 안 함' }}</span>{% if q.rating %} <span class="small muted">{{ q.rating }}점</span>{% endif %}{% endif %}</td>
@@ -60,6 +55,6 @@
     {% endfor %}
   </table></div>
   {{ pagination(page, pages, here, status=status, qtype=qtype or None, unit=unit or None, q=word or None, faq=1 if faq else None, mine=1 if mine else None) }}
-  {% else %}<p class="muted">{{ '상담' if cons else '질문' }}이 없어요.</p>{% endif %}
+  {% else %}<p class="muted">{{ what }}{{ '가' if kind == '행정문의' else '이' }} 없어요.</p>{% endif %}
 </div>
 {% endblock %}

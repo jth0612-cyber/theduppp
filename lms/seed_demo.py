@@ -687,7 +687,7 @@ def ask(cl, title, body, qtype, when, image=None, assignee=None, unit=""):
         data["image"] = image
     if assignee:
         data["assignee"] = str(assignee)
-    ok(f"질문 {title}", cl.post("/s/consult" if qtype == "학습상담" else "/s/questions", data=data, content_type="multipart/form-data"))
+    ok(f"질문 {title}", cl.post({"학습상담": "/s/consult", "행정문의": "/s/inquiry"}.get(qtype, "/s/questions"), data=data, content_type="multipart/form-data"))
     qid = last_id("questions")
     at("questions", qid, created_at=ts(when, rng.randint(19, 23), rng.randint(0, 59)))
     return qid

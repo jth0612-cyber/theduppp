@@ -64,7 +64,7 @@ class LegalTest(unittest.TestCase):
         with self.app.app_context():
             rows = query("SELECT qtype, status FROM questions WHERE title = '개인정보 삭제 요청'")
         self.assertEqual([(x["qtype"], x["status"]) for x in rows], [("행정문의", "open")])
-        self.assertIn("개인정보 삭제 요청", self.t.get("/t/questions?status=open").data.decode())
+        self.assertIn("개인정보 삭제 요청", self.t.get("/t/inquiries?status=open").data.decode())
         self.assertEqual(self.app.test_client().post("/s/erase-request").status_code, 302)   # 로그인 안 하면 로그인 화면으로
 
 

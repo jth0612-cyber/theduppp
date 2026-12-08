@@ -2,15 +2,15 @@
 {% from "_macros.html" import csrf, status_badge, qtype_badge %}
 {% block title %}{{ q.title }} | 정태혁 통합과학 lab{% endblock %}
 {% block content %}
-{% if request.args.get('posted') %}<i hidden data-draft-clear="q-draft-{{ g.user.id }} c-draft-{{ g.user.id }} fu-draft-{{ q.id }}"></i>{% endif %}
+{% if request.args.get('posted') %}<i hidden data-draft-clear="q-draft-{{ g.user.id }} c-draft-{{ g.user.id }} i-draft-{{ g.user.id }} fu-draft-{{ q.id }}"></i>{% endif %}
 <div class="page-head ed-head-split">
   <div>
-    <p class="crumb">{% if q.qtype == '학습상담' %}<a href="{{ url_for('student.consults') }}">← 학습상담</a>{% else %}<a href="{{ url_for('student.questions') }}">← Q&amp;A 게시판</a>{% endif %}</p>
+    <p class="crumb">{% if q.qtype != '학습질문' %}<a href="{{ url_for({'학습상담': 'student.consults', '행정문의': 'student.inquiries'}[q.qtype]) }}">← {{ q.qtype }}</a>{% else %}<a href="{{ url_for('student.questions') }}">← Q&amp;A 게시판</a>{% endif %}</p>
     <h1>{{ q.title }}</h1>
     <p class="ed-lede">{% if q.status == 'open' and q.answer_count %}<span class="badge open">추가 답변 대기</span>{% else %}{{ status_badge(q.status) }}{% endif %} {{ q.qtype }}<span class="sep" aria-hidden="true"></span>{{ '나' if q.is_mine else q.nickname }}<span class="sep" aria-hidden="true"></span>{{ q.created_at|d }}{% if q.qtype == '학습상담' %}<span class="sep" aria-hidden="true"></span>{{ (q.assignee_name ~ ' 조교') if q.assignee_name else '지정 안 함' }}{% endif %}{% if q.answer_count and q.qtype != '학습상담' %}<span class="sep" aria-hidden="true"></span><a href="#thread">답변 보기</a>{% endif %}</p>
   </div>
   <div class="row">
-  {% if q.qtype != '학습상담' %}<form method="post" action="{{ url_for('student.question_scrap', qid=q.id) }}">{{ csrf() }}<button class="btn small{{ ' is-on' if scrapped }}" aria-pressed="{{ 'true' if scrapped else 'false' }}">{{ '스크랩 해제' if scrapped else '스크랩' }}</button></form>{% endif %}
+  {% if q.qtype == '학습질문' %}<form method="post" action="{{ url_for('student.question_scrap', qid=q.id) }}">{{ csrf() }}<button class="btn small{{ ' is-on' if scrapped }}" aria-pressed="{{ 'true' if scrapped else 'false' }}">{{ '스크랩 해제' if scrapped else '스크랩' }}</button></form>{% endif %}
   {% if not q.is_mine %}
   <details class="q-flag"><summary class="btn small">신고</summary>
     <form method="post" action="{{ url_for('student.question_report', qid=q.id) }}" class="q-flag-box">{{ csrf() }}

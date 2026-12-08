@@ -52,11 +52,13 @@ def home():
         (SELECT COUNT(*) FROM feedback_threads WHERE user_id = ? AND unread = 1) AS feedback,
         (SELECT COUNT(*) FROM exam_papers WHERE student_id = ? AND status = 'done' AND reviewed_at >= {week}) AS papers,
         (SELECT COUNT(DISTINCT a.question_id) FROM answers a JOIN questions q ON q.id = a.question_id
-           WHERE q.student_id = ? AND q.qtype != '학습상담' AND a.created_at >= {week}) AS answers,
+           WHERE q.student_id = ? AND q.qtype = '학습질문' AND a.created_at >= {week}) AS answers,
         (SELECT COUNT(DISTINCT a.question_id) FROM answers a JOIN questions q ON q.id = a.question_id
            WHERE q.student_id = ? AND q.qtype = '학습상담' AND a.created_at >= {week}) AS consults,
+        (SELECT COUNT(DISTINCT a.question_id) FROM answers a JOIN questions q ON q.id = a.question_id
+           WHERE q.student_id = ? AND q.qtype = '행정문의' AND a.created_at >= {week}) AS inquiries,
         (SELECT COUNT(*) FROM lessons WHERE class_id = ? AND created_at >= {week}) AS lessons""",
-                 (g.user["id"], me["id"], me["id"], me["id"], me["class_id"]), one=True)
+                 (g.user["id"], me["id"], me["id"], me["id"], me["id"], me["class_id"]), one=True)
     # 앱과 휴대폰 브라우저는 같은 홈을 본다 (운영자 결정 2026-11-29). PC 는 넓은 화면용 홈
     if re.search(r"THeduApp/|Mobi|Android|iPhone", request.user_agent.string or "") or request.args.get("view") == "app":
         return render_template("student/app_home.html", me=me, a=app_home(me), news=news)
@@ -307,21 +309,26 @@ def _upload_images(required):
     return saved
 
 
+_BOARD = {"학습상담": "student.consults", "행정문의": "student.inquiries"}     # 게시판 밖에 따로 둔 두 메뉴
+
+
 @bp.route("/consult", endpoint="consults", methods=["GET", "POST"])
+@bp.route("/inquiry", endpoint="inquiries", methods=["GET", "POST"])
 @bp.route("/questions", methods=["GET", "POST"])
 @student_required
 def questions():
-    """Q&A 게시판(/questions)과 학습상담(/consult). 같은 표와 같은 화면 틀을 쓰고, 학습상담은 본인 글만 따로 보인다."""
+    """Q&A 게시판(/questions, 학습질문만), 학습상담(/consult), 행정문의(/inquiry). 같은 표와 화면 틀을 쓰고, 뒤의 둘은 본인 글만 보인다."""
     me = _me()
-    cons = request.endpoint == "student.consults"
-    types = ["학습상담"] if cons else [t for t in QUESTION_TYPES if t != "학습상담"]
-    if not cons and request.args.get("qtype") == "학습상담":            # 옛 주소
-        return redirect(url_for("student.consults"))
+    kind = {v: k for k, v in _BOARD.items()}.get(request.endpoint, "")
+    cons = bool(kind)                                                 # 본인 글만 보는 메뉴
+    types = [kind or "학습질문"]
+    if not cons and request.args.get("qtype") in _BOARD:              # 옛 주소
+        return redirect(url_for(_BOARD[request.args["qtype"]], ask=request.args.get("ask")))
     draft, form_err = None, None
     if request.method == "POST":
         title = request.form.get("title", "").strip()
         body = request.form.get("body", "").strip()
-        qtype = "학습상담" if cons else request.form.get("qtype", "")
+        qtype = kind or request.form.get("qtype", "")
         unit = request.form.get("unit", "")
         unit = unit if qtype == "학습질문" and unit in UNITS else ""
         draft = {"title": title, "body": body, "qtype": qtype, "unit": unit}
@@ -348,7 +355,7 @@ def questions():
                 for pos, fid in enumerate(photos[1:], start=2):
                     execute("INSERT INTO question_images (question_id, file_id, pos) VALUES (?, ?, ?)", (qid, fid, pos))
                 audit("question_create", f"question:{qid}")
-                flash("상담을 등록했어요." if cons else "질문을 등록했어요.", "ok")
+                flash({"학습상담": "상담을 등록했어요.", "행정문의": "문의를 등록했어요."}.get(kind, "질문을 등록했어요."), "ok")
                 return redirect(url_for("student.question_detail", qid=qid, posted=1))
     view = "mine" if cons else request.args.get("view") if request.args.get("view") in ("mine", "scrap") else "all"
     qtype = request.args.get("qtype", "")
@@ -357,7 +364,7 @@ def questions():
         page = max(1, int(request.args.get("page", 1)))
     except ValueError:
         page = 1
-    where, args = [_visible(me["id"]), "q.qtype = '학습상담'" if cons else "q.qtype != '학습상담'"], []
+    where, args = [_visible(me["id"]), f"q.qtype = '{types[0]}'"], []
     if view == "mine":
         where.append("q.student_id = ?")
         args.append(me["id"])
@@ -396,7 +403,7 @@ def questions():
         if not draft:
             draft = {"title": f"[{sel['label']} {pn}번] ", "body": "", "qtype": "학습질문", "unit": ""}
     return render_template("student/questions.html", me=me, questions=rows, view=view, q=q, page=page, faqs=faqs, pick=pick, item=item,
-                           qtype=qtype, qtypes=types, cons=cons, units=UNITS, draft=draft, form_err=form_err, best=best, tas=consult.ta_cards(),
+                           qtype=qtype, qtypes=types, cons=cons, kind=kind, units=UNITS, draft=draft, form_err=form_err, best=best, tas=consult.ta_cards(),
                            pages=max(1, -(-total // QUESTIONS_PER_PAGE)), total=total), 400 if form_err else 200
 
 
@@ -433,7 +440,7 @@ def question_thread(qid):
 def question_detail(qid):
     me = _me()
     q = _get_visible_question(qid, me)
-    g.is_consult = q["qtype"] == "학습상담"                 # 메뉴 표시 (_nav.html)
+    g.q_kind = q["qtype"]                                   # 메뉴 표시 (_nav.html)
     if not q["is_mine"]:   # 내가 쓴 질문을 내가 여는 건 세지 않는다
         execute("INSERT OR IGNORE INTO question_views (question_id, user_id, day) VALUES (?, ?, date('now', 'localtime'))",
                 (qid, g.user["id"]))
@@ -583,7 +590,7 @@ def question_delete(qid):
     for fid in ([q["image_id"]] if q["image_id"] else []) + extra:
         delete_file(fid)
     flash("질문을 삭제했어요.", "ok")
-    return redirect(url_for("student.consults" if q["qtype"] == "학습상담" else "student.questions"))
+    return redirect(url_for(_BOARD.get(q["qtype"], "student.questions")))
 
 
 # ---------- 파일 다운로드 (강사/학생 공용, 권한 확인 후 전송) ----------

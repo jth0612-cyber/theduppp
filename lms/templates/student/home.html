@@ -30,6 +30,7 @@
     {% if news.feedback %}<li><a href="{{ url_for('books.analysis_home') }}"><span class="lr-main"><b class="lr-title">Full 모의고사 피드백 답변이 왔어요</b></span><span class="lr-end"><b>{{ news.feedback }}건</b></span></a></li>{% endif %}
     {% if news.papers %}<li><a href="{{ url_for('books.analysis_home') }}"><span class="lr-main"><b class="lr-title">복습 테스트 첨삭이 끝났어요</b></span><span class="lr-end"><b>{{ news.papers }}건</b></span></a></li>{% endif %}
     {% if news.answers %}<li><a href="{{ url_for('student.questions', view='mine', status='answered') }}"><span class="lr-main"><b class="lr-title">내 질문에 답변이 달렸어요</b></span><span class="lr-end"><b>{{ news.answers }}건</b></span></a></li>{% endif %}
+    {% if news.inquiries %}<li><a href="{{ url_for('student.inquiries', status='answered') }}"><span class="lr-main"><b class="lr-title">행정문의에 답변이 달렸어요</b></span><span class="lr-end"><b>{{ news.inquiries }}건</b></span></a></li>{% endif %}
     {% if news.consults %}<li><a href="{{ url_for('student.consults', status='answered') }}"><span class="lr-main"><b class="lr-title">학습상담에 답변이 달렸어요</b></span><span class="lr-end"><b>{{ news.consults }}건</b></span></a></li>{% endif %}
     {% if news.lessons %}<li><a href="{{ url_for('care.s_lessons') }}"><span class="lr-main"><b class="lr-title">수업 기록이 올라왔어요</b></span><span class="lr-end"><b>{{ news.lessons }}건</b></span></a></li>{% endif %}
   </ul>

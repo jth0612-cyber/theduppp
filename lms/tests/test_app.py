@@ -102,7 +102,7 @@ class AppTest(unittest.TestCase):
         data = {"title": title, "body": body, "qtype": qtype}
         if image:
             data["image"] = (io.BytesIO(PNG), "q.png")
-        r = client.post("/s/questions", data=data, content_type="multipart/form-data")
+        r = client.post("/s/inquiry" if qtype == "행정문의" else "/s/questions", data=data, content_type="multipart/form-data")
         return int(r.headers["Location"].split("?")[0].rsplit("/", 1)[-1])
 
     # ---------- 기능 ----------
@@ -369,7 +369,12 @@ class FeatureTest(AppTest):
         self.assertEqual(s1.get(f"/s/questions/{qid}").status_code, 200)
         self.assertEqual(s2.get(f"/s/questions/{qid}").status_code, 404)
         self.assertNotIn("등록 확인 부탁", s2.get("/s/questions").data.decode())
-        self.assertIn("등록 확인 부탁", self.c.get("/t/questions?qtype=행정문의").data.decode())
+        self.assertIn("등록 확인 부탁", self.c.get("/t/inquiries").data.decode())
+        self.assertNotIn("등록 확인 부탁", self.c.get("/t/questions?status=all").data.decode())      # 질문 탭에는 없다
+        self.assertIn("등록 확인 부탁", s1.get("/s/inquiry").data.decode())
+        self.assertNotIn("등록 확인 부탁", s1.get("/s/questions?view=mine").data.decode())
+        self.assertTrue(s1.get("/s/questions?ask=1&qtype=행정문의").headers["Location"].endswith("/s/inquiry?ask=1"))   # 옛 주소
+        self.assertEqual(s1.post("/s/questions", data={"title": "t", "body": "b", "qtype": "행정문의"}).status_code, 400)
 
     def test_followups_limited_and_reopen(self):
         _, s1, s2 = self._students()
@@ -734,7 +739,7 @@ class FeatureTest(AppTest):
         nav = self.c.get("/t/classes").data.decode()
         self.assertIn("복습 테스트<br>평균 정답 수", nav)
         q_page = self.c.get("/t/questions").data.decode()
-        self.assertIn("학습질문 <b>1</b>", q_page)                           # 유형 탭 옆 대기 수
+        self.assertIn("질문 <b>1</b></a>", q_page)                           # 위쪽 탭 옆 대기 수
         self.assertIn("42p 3번", self.c.get("/t/questions?status=all&q=42p").data.decode())   # 제목 검색
         self.assertNotIn("42p 3번", self.c.get("/t/questions?status=all&q=없는문항").data.decode())
         self.assertNotIn("42p 3번", self.c.get("/t/questions?status=all&faq=1").data.decode())

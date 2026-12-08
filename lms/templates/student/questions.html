@@ -1,22 +1,22 @@
 {% extends "base.html" %}
 {% from "_macros.html" import csrf, status_badge, pagination %}
-{# 학습상담(cons)도 이 틀을 쓴다: 유형 고르기와 탭이 없고 내 글만 보인다 #}
-{% set here = 'student.consults' if cons else 'student.questions' %}
-{% set what = '상담' if cons else '질문' %}
-{% block title %}{{ '학습상담' if cons else 'Q&amp;A 게시판'|safe }} | 정태혁 통합과학 lab{% endblock %}
+{# 학습상담과 행정문의(kind)도 이 틀을 쓴다: 내 글만 보이고 범위 칩이 없다. 게시판은 학습질문만 #}
+{% set here = {'학습상담': 'student.consults', '행정문의': 'student.inquiries'}.get(kind, 'student.questions') %}
+{% set what = {'학습상담': '상담', '행정문의': '문의'}.get(kind, '질문') %}
+{% block title %}{{ kind or 'Q&amp;A 게시판'|safe }} | 정태혁 통합과학 lab{% endblock %}
 {% block content %}
 <header class="ed-head ed-head-split">
-  <h1>{{ '학습상담' if cons else 'Q&amp;A 게시판'|safe }}</h1>
+  <h1>{{ kind or 'Q&amp;A 게시판'|safe }}</h1>
   <a class="btn primary" href="{{ url_for(here, ask=1) }}#ask">{{ what }} 작성</a>
 </header>
 
-{% set dq = '학습상담' if cons else (draft.qtype if draft else qtype) %}
+{% set dq = qtypes[0] %}
 {% set fe = form_err[0] if form_err else None %}
 <details class="card ask-card" id="ask" {{ 'open' if request.args.get('ask') or draft }}>
   <summary class="sr-only">{{ what }} 작성</summary>
   <div class="sec-head"><h2 class="ask-title">{{ what }} 작성</h2><a class="btn small" href="{{ url_for(here) }}">닫기</a></div>
   {% if form_err %}<p class="form-err" role="alert">{{ form_err[1] }}</p>{% endif %}
-  <form method="post" enctype="multipart/form-data" data-qform data-draft-key="{{ 'c' if cons else 'q' }}-draft-{{ g.user.id }}"{% if draft %} data-has-draft{% endif %}>
+  <form method="post" enctype="multipart/form-data" data-qform data-draft-key="{{ {'학습상담': 'c', '행정문의': 'i'}.get(kind, 'q') }}-draft-{{ g.user.id }}"{% if draft %} data-has-draft{% endif %}>
     {{ csrf() }}
     {# 안내는 칸 밖에 따로 두지 않고 칸 안(흐린 글씨)에 넣는다 (2026-11-25). 유형마다 내용 칸·사진 칸 글이 바뀐다 (app.js) #}
     {% set body_ph = {'': '막힌 부분을 입력해 주세요. 이름과 연락처는 쓰지 마세요.',
@@ -24,7 +24,7 @@
                       '학습상담': '막힌 점을 적어 주세요. 나와 선생님, 상담 조교만 봐요',
                       '행정문의': '문의할 내용을 적어 주세요. 비공개로 접수돼요'} %}
     {% set photo_ph = {'학습질문': '문제 사진 필수 (해설 질문이면 해설 사진도), PNG, JPG 3장까지'} %}
-    <fieldset class="field qtype-pick{{ ' has-err' if fe == 'qtype' }}"{{ ' hidden' if cons }}>
+    <fieldset class="field qtype-pick{{ ' has-err' if fe == 'qtype' }}" hidden>{# 유형은 메뉴가 정한다. app.js 가 읽는 칸이라 남겨 둔다 #}
       <legend>질문 유형</legend>
       <div class="chip-row">
         {% for t in qtypes %}<label class="chip-opt"><input type="radio" name="qtype" value="{{ t }}" required data-qtype {{ 'checked' if t == dq }}><span>{{ t }}</span></label>{% endfor %}
@@ -33,7 +33,7 @@
     <div data-q-rest>
     <div class="row">
       <div class="field wide{{ ' has-err' if fe == 'title' }}"><label for="q-title">제목</label>
-        <input type="text" id="q-title" name="title" maxlength="120" required value="{{ draft.title if draft else '' }}" placeholder="{{ '예) 6월 모의고사 뒤 공부 계획' if cons else '[교재-페이지-번호] 예) FRAMING 42p 3번' }}"></div>
+        <input type="text" id="q-title" name="title" maxlength="120" required value="{{ draft.title if draft else '' }}" placeholder="{{ {'학습상담': '예) 6월 모의고사 뒤 공부 계획', '행정문의': '예) 교재 배송 문의'}.get(kind, '[교재-페이지-번호] 예) FRAMING 42p 3번') }}"></div>
       <div class="field shrink" data-unit-field><label for="q-unit">단원</label>
         <select id="q-unit" name="unit">
           <option value="">모름</option>
@@ -101,19 +101,12 @@
 {% endif %}
 
 {% if not cons %}
-<nav class="tabs" aria-label="질문 유형">
-  <a href="{{ url_for('student.questions') }}" class="{{ 'active' if not qtype }}">전체</a>
-  {% for t in qtypes %}
-  <a href="{{ url_for('student.questions', qtype=t) }}" class="{{ 'active' if qtype == t }}">{{ t }}</a>
-  {% endfor %}
-</nav>
 <nav class="chip-links" aria-label="범위">{% for v, label in (('all', '모든 질문'), ('mine', '내 질문'), ('scrap', '스크랩')) %}<a href="{{ url_for('student.questions', view=v if v != 'all' else None) }}" class="{{ 'is-on' if view == v }}"{% if view == v %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
 {% endif %}
 
 {% if total or q %}
 <form method="get" class="find find-wide" role="search">
   {% if view != 'all' and not cons %}<input type="hidden" name="view" value="{{ view }}">{% endif %}
-  {% if qtype %}<input type="hidden" name="qtype" value="{{ qtype }}">{% endif %}
   <label for="qq" class="sr-only">{{ what }} 검색</label>
   <input type="search" id="qq" name="q" value="{{ q }}" placeholder="{{ what }} 검색" enterkeyhint="search">
 </form>
@@ -127,14 +120,14 @@
     {% for item in questions %}
     <li><a href="{{ url_for('student.question_detail', qid=item.id) }}">
       <span class="lr-main"><b class="lr-title">{{ item.title }}</b>
-        <span class="lr-sub">{% if not cons %}{{ item.qtype }}<span class="sep" aria-hidden="true"></span>{{ '나' if item.is_mine else item.nickname }}<span class="sep" aria-hidden="true"></span>{% endif %}{{ item.created_at|d }}{% if item.answer_count > 1 %}<span class="sep" aria-hidden="true"></span>답변 {{ item.answer_count }}{% endif %}</span></span>
+        <span class="lr-sub">{% if not cons %}{{ '나' if item.is_mine else item.nickname }}<span class="sep" aria-hidden="true"></span>{% endif %}{{ item.created_at|d }}{% if item.answer_count > 1 %}<span class="sep" aria-hidden="true"></span>답변 {{ item.answer_count }}{% endif %}</span></span>
       <span class="lr-end">{{ status_badge(item.status) }}</span>
     </a></li>
     {% endfor %}
   </ul>
-  {{ pagination(page, pages, here, view=view if view != 'all' and not cons else None, status=request.args.get('status') or None, qtype=qtype or None, q=q or None) }}
+  {{ pagination(page, pages, here, view=view if view != 'all' and not cons else None, status=request.args.get('status') or None, q=q or None) }}
   {% else %}
-  <div class="list-empty">{{ '검색 결과가 없어요.' if q else ('스크랩한 질문이 없어요.' if view == 'scrap' else '아직 ' ~ what ~ '이 없어요.') }}</div>
+  <div class="list-empty">{{ '검색 결과가 없어요.' if q else ('스크랩한 질문이 없어요.' if view == 'scrap' else '아직 ' ~ what ~ ('가' if kind == '행정문의' else '이') ~ ' 없어요.') }}</div>
   {% endif %}
 </section>
 <script src="{{ url_for('static', filename='ink.js') }}" defer></script>

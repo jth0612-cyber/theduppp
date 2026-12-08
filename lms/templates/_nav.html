@@ -30,6 +30,7 @@
   'abc': '<path d="M3 18 7 6l4 12M4.3 14h5.4"/><path d="M14 6v12h3.5a3 3 0 0 0 0-6H14m0 0h3a3 3 0 0 0 0-6h-3"/>',
   'torii': '<path d="M3 5c4 1 14 1 18 0M5 9h14M7 6v15M17 6v15"/>',
   'link': '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  'help': '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.5-1.2 1-1.2 1.9M12 16.8h.01"/>',
   'talk': '<path d="M3 5h12v8H8l-4 3v-3H3z"/><path d="M18 9h3v8h-1v3l-4-3h-5v-1"/>',
   'pen': '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
   'check': '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/>',
@@ -44,7 +45,7 @@
 {%- set groups = [
   (None, [
     ('teacher.dashboard', '대시보드', 'dash', ep == 'teacher.dashboard', 0),
-    ('teacher.questions', 'Q&A 및 관리', 'chat', ep.startswith('teacher.question') or ep == 'teacher.consults' or ep in ('care.t_papers', 'care.t_paper', 'link.t_task_photos') or ep.startswith('feedback.'), (question_wait or 0) + (consult_wait or 0) + (paper_wait or 0) + (feedback_wait or 0) + (task_wait or 0)),
+    ('teacher.questions', 'Q&A 및 관리', 'chat', ep.startswith('teacher.question') or ep in ('teacher.consults', 'teacher.inquiries') or ep in ('care.t_papers', 'care.t_paper', 'link.t_task_photos') or ep.startswith('feedback.'), (question_wait or 0) + (consult_wait or 0) + (inquiry_wait or 0) + (paper_wait or 0) + (feedback_wait or 0) + (task_wait or 0)),
     ('care.t_lessons', '수업 기록', 'folder', ep in ('care.t_lessons', 'care.t_lesson'), 0),
     ('books.teacher_books', '시험 관리', 'book', ep in ('books.teacher_books', 'books.teacher_book', 'books.teacher_mock', 'books.mock_sms'), 0),
     ('teacher.classes', '반', 'users', ep.startswith('teacher.class'), 0),
@@ -68,8 +69,9 @@
     ('student.home', '홈', 'home', ep == 'student.home', 0),
     ('study.s_my', '나의 공부', 'clock', ep == 'study.s_my', 0),
     ('student.notices', '공지', 'notice', ep in ('student.notices', 'student.notice_detail'), 0),
-    ('student.questions', 'Q&A 게시판', 'chat', ep.startswith('student.question') and not g.get('is_consult'), 0),
-    ('student.consults', '학습상담', 'talk', ep == 'student.consults' or g.get('is_consult'), 0)] + ([
+    ('student.questions', 'Q&A 게시판', 'chat', ep.startswith('student.question') and g.get('q_kind', '학습질문') == '학습질문', 0),
+    ('student.consults', '학습상담', 'talk', ep == 'student.consults' or g.get('q_kind') == '학습상담', 0),
+    ('student.inquiries', '행정문의', 'help', ep == 'student.inquiries' or g.get('q_kind') == '행정문의', 0)] + ([
     ('books.shop', '교재 구매', 'book', ep == 'books.shop', 0)] if shop_ready else []) + [
     ('rooms.rooms', '소도시 명상', 'torii', ep in ('rooms.rooms', 'rooms.room', 'rooms.rank'), 0),
     ('books.analysis_home', '시험', 'chart', ep.startswith('books.analysis') or (ep.startswith('feedback.') and ep != 'feedback.s_list') or ep in ('study.wrong_notes', 'student.scores', 'study.s_report'), 0)]),
@@ -93,14 +95,14 @@
 {% macro tab_items(ep) %}
 {%- if g.user.role in ('teacher', 'assistant') -%}
 {%- set items = [('teacher.dashboard', '홈', 'dash', ep == 'teacher.dashboard'),
-                 ('teacher.questions', '질문', 'chat', ep.startswith('teacher.question') or ep == 'teacher.consults' or ep in ('care.t_papers', 'care.t_paper', 'link.t_task_photos') or ep.startswith('feedback.')),
+                 ('teacher.questions', '질문', 'chat', ep.startswith('teacher.question') or ep in ('teacher.consults', 'teacher.inquiries') or ep in ('care.t_papers', 'care.t_paper', 'link.t_task_photos') or ep.startswith('feedback.')),
                  ('books.teacher_books', '시험 관리', 'book', ep in ('books.teacher_books', 'books.teacher_book', 'books.teacher_mock', 'books.mock_sms')),
                  ('teacher.students', '학생', 'search', ep.startswith('teacher.student'))] -%}
 {%- else -%}
 {%- set items = [('student.home', '홈', 'home', ep == 'student.home'),
                  ('study.s_my', '나의 공부', 'clock', ep == 'study.s_my'),
                  ('study.timetable', '시간표', 'timetable', ep == 'study.timetable'),
-                 ('student.questions', 'Q&A', 'chat', ep.startswith('student.question') and not g.get('is_consult'))] -%}
+                 ('student.questions', 'Q&A', 'chat', ep.startswith('student.question') and g.get('q_kind', '학습질문') == '학습질문')] -%}
 {%- endif -%}
 {{ caller(items) }}
 {% endmacro %}

@@ -2,6 +2,7 @@
 <nav class="tabs inbox-tabs" aria-label="Q&amp;A 및 관리">
   <a href="{{ url_for('teacher.questions') }}" class="{{ 'is-on' if inbox == 'q' }}">질문{% if question_wait %} <b>{{ question_wait }}</b>{% endif %}</a>
   <a href="{{ url_for('teacher.consults') }}" class="{{ 'is-on' if inbox == 'c' }}">학습상담{% if consult_wait %} <b>{{ consult_wait }}</b>{% endif %}</a>
+  <a href="{{ url_for('teacher.inquiries') }}" class="{{ 'is-on' if inbox == 'i' }}">행정문의{% if inquiry_wait %} <b>{{ inquiry_wait }}</b>{% endif %}</a>
   <a href="{{ url_for('care.t_papers') }}" class="{{ 'is-on' if inbox == 'paper' }}">복습 테스트 첨삭{% if paper_wait %} <b>{{ paper_wait }}</b>{% endif %}</a>
   <a href="{{ url_for('feedback.t_list') }}" class="{{ 'is-on' if inbox == 'fb' }}">모의고사 피드백{% if feedback_wait %} <b>{{ feedback_wait }}</b>{% endif %}</a>
   <a href="{{ url_for('link.t_task_photos') }}" class="{{ 'is-on' if inbox == 'task' }}">과제 OMR{% if task_wait %} <b>{{ task_wait }}</b>{% endif %}</a>
