@@ -119,6 +119,10 @@ After login: Home shows notices, assignments and test results. "Q&A" lets studen
 
 Native features: push notifications (Firebase Cloud Messaging) for answers and notices, Do Not Disturb control during focus sessions (Android), offline screen.
 
+App Store에는 마지막 문단을 아래로 바꿔 넣는다(다른 플랫폼 이름을 적으면 2.3.10으로 반려될 수 있다). 첫 문단의 "below"는 "provided above"로 바꾼다.
+
+Native features: push notifications for answers and notices, swipe-back navigation, and an offline screen shown when the connection is lost.
+
 아이디와 비밀번호는 이 문서에 적지 않는다. 등록 화면에 직접 입력한다.
 
 ## 5. 등록 전에 맞춰야 할 것
@@ -189,4 +193,4 @@ Native features: push notifications (Firebase Cloud Messaging) for answers and n
 
 ### 6-5. 스크린샷
 
-`_deploy/store/ios` 6장(1290 x 2796, 6.9형 칸), `_deploy/store/ipad` 6장(2064 x 2752, 13형 칸, `d26/store_ipad.js`), `_deploy/store/play` 6장(1080 x 1920, 2026-12-06에 지금 화면으로 다시 찍음, `d26/store_play.js`)과 `아이콘-512.png`, `대표그림-1024x500.png`(`d26/fg.html`, `d26/fg.js`). 데모 데이터 화면이다. 다시 만들기: 임시 사이트를 띄우고 스크래치패드의 `d26/store.js`. ios와 ipad 6장은 11-30 화면이라 App Store에 올리기 전에 다시 찍는다.
+`_deploy/store/ios` 6장(1206 x 2622, 중형 디스플레이 칸. 2026-12-09 App Store Connect가 1290 x 2796을 받지 않음), `_deploy/store/ipad` 6장(2064 x 2752, 13형 칸, `d26/store_ipad.js`), `_deploy/store/play` 6장(1080 x 1920, 2026-12-06에 지금 화면으로 다시 찍음, `d26/store_play.js`)과 `아이콘-512.png`, `대표그림-1024x500.png`(`d26/fg.html`, `d26/fg.js`). 데모 데이터 화면이다. 다시 만들기: 임시 사이트를 띄우고 스크래치패드의 `d26/store.js`. ios와 ipad 6장은 2026-12-09에 지금 화면으로 다시 찍었다(`_deploy/store/store_ios.js`). iPad 화면 왼쪽 아래에 학원 로고가 보인다.
