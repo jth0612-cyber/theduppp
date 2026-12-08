@@ -20,7 +20,7 @@
 <div class="page-head"><div><h1>시험지 유형 진단</h1></div></div>
 <section class="card bs-ask">
   <h2 class="dg-big">현장 강의에서 시험지 유형 진단을 제출했나요?</h2>
-  <p class="muted small">단과나 재종 수업에서 종이로 낸 설문이에요</p>
+  <p class="muted small">단과나 재종 수업에서 종이로 낸 진단지예요</p>
   <div class="bs-ask-btns">
     <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn big" name="onsite" value="1">제출했어요</button></form>
     <a class="btn primary big" href="{{ url_for('study.diag', form=1) }}">아직 안 냈어요</a>

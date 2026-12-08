@@ -7,10 +7,10 @@
   <div>
     <p class="crumb">{% if q.qtype == '학습상담' %}<a href="{{ url_for('student.consults') }}">← 학습상담</a>{% else %}<a href="{{ url_for('student.questions') }}">← Q&amp;A 게시판</a>{% endif %}</p>
     <h1>{{ q.title }}</h1>
-    <p class="ed-lede">{% if q.status == 'open' and q.answer_count %}<span class="badge open">추가 답변 대기</span>{% else %}{{ status_badge(q.status) }}{% endif %} {{ q.qtype }}<span class="sep" aria-hidden="true"></span>{{ '나' if q.is_mine else q.nickname }}<span class="sep" aria-hidden="true"></span>{{ q.created_at|d }}{% if q.qtype == '학습상담' %}<span class="sep" aria-hidden="true"></span>{{ (q.assignee_name ~ ' 조교') if q.assignee_name else '지정 안 함' }}{% endif %}{% if q.answer_count %}<span class="sep" aria-hidden="true"></span><a href="#thread">답변 보기</a>{% endif %}</p>
+    <p class="ed-lede">{% if q.status == 'open' and q.answer_count %}<span class="badge open">추가 답변 대기</span>{% else %}{{ status_badge(q.status) }}{% endif %} {{ q.qtype }}<span class="sep" aria-hidden="true"></span>{{ '나' if q.is_mine else q.nickname }}<span class="sep" aria-hidden="true"></span>{{ q.created_at|d }}{% if q.qtype == '학습상담' %}<span class="sep" aria-hidden="true"></span>{{ (q.assignee_name ~ ' 조교') if q.assignee_name else '지정 안 함' }}{% endif %}{% if q.answer_count and q.qtype != '학습상담' %}<span class="sep" aria-hidden="true"></span><a href="#thread">답변 보기</a>{% endif %}</p>
   </div>
   <div class="row">
-  <form method="post" action="{{ url_for('student.question_scrap', qid=q.id) }}">{{ csrf() }}<button class="btn small{{ ' is-on' if scrapped }}" aria-pressed="{{ 'true' if scrapped else 'false' }}">{{ '스크랩 해제' if scrapped else '스크랩' }}</button></form>
+  {% if q.qtype != '학습상담' %}<form method="post" action="{{ url_for('student.question_scrap', qid=q.id) }}">{{ csrf() }}<button class="btn small{{ ' is-on' if scrapped }}" aria-pressed="{{ 'true' if scrapped else 'false' }}">{{ '스크랩 해제' if scrapped else '스크랩' }}</button></form>{% endif %}
   {% if not q.is_mine %}
   <details class="q-flag"><summary class="btn small">신고</summary>
     <form method="post" action="{{ url_for('student.question_report', qid=q.id) }}" class="q-flag-box">{{ csrf() }}

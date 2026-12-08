@@ -8,9 +8,11 @@
 {% set inbox = 'c' if cons else 'q' %}{% include "teacher/_inbox_tabs.html" %}
 <header class="ed-head"><h1>{{ '학습상담' if cons else 'Q&amp;A 게시판'|safe }}</h1></header>
 <nav class="chip-links" aria-label="답변 상태">
+  {% if mine %}<a href="{{ url_for(here) }}">모든 상담</a>{% else %}
   <a href="{{ url_for(here, status='open', qtype=qtype or None, unit=unit or None, q=word or None) }}" class="{{ 'active' if status == 'open' and not mine }}">답변 대기</a>
   <a href="{{ url_for(here, status='answered', qtype=qtype or None, unit=unit or None, q=word or None) }}" class="{{ 'active' if status == 'answered' and not mine }}">답변 완료</a>
   <a href="{{ url_for(here, status='all', qtype=qtype or None, unit=unit or None, q=word or None) }}" class="{{ 'active' if status == 'all' and not mine and not faq }}">전체</a>
+  {% endif %}
   {% if not cons %}<a href="{{ url_for(here, status='all', faq=1) }}" class="{{ 'active' if faq }}">자주 묻는 질문</a>{% endif %}
   {% if cons and g.user.role == 'assistant' %}<a href="{{ url_for(here, status='all', mine=1) }}" class="{{ 'active' if mine }}">나를 지정한 상담</a>{% endif %}
 </nav>
@@ -46,7 +48,7 @@
     <tr><th>제목</th><th>학생</th><th>반</th><th>상태</th><th class="num">등록</th></tr>
     {% for q in questions %}
     <tr>
-      <td>{{ qtype_badge(q.qtype) }} <a href="{{ url_for('teacher.question_detail', qid=q.id) }}">{{ q.title }}</a>{% if q.n_reports %} <span class="badge danger">신고 {{ q.n_reports }}</span>{% endif %}{% if q.hidden %} <span class="badge gray">숨김</span>{% endif %}
+      <td>{% if not cons %}{{ qtype_badge(q.qtype) }} {% endif %}<a href="{{ url_for('teacher.question_detail', qid=q.id) }}">{{ q.title }}</a>{% if q.n_reports %} <span class="badge danger">신고 {{ q.n_reports }}</span>{% endif %}{% if q.hidden %} <span class="badge gray">숨김</span>{% endif %}
         {% if q.unit %} <span class="badge gray">{{ q.unit }}</span>{% endif %}{% if q.image_id %} <span class="badge gray">사진</span>{% endif %}
         {% if q.followup_count %} <span class="badge open">추가 질문 {{ q.followup_count }}</span>{% endif %}
         {% if q.qtype == '학습상담' %} <span class="badge {{ '' if q.assignee_id == g.user.id else 'gray' }}">{{ (q.assignee_name ~ ' 지정') if q.assignee_name else '지정 안 함' }}</span>{% if q.rating %} <span class="small muted">{{ q.rating }}점</span>{% endif %}{% endif %}</td>

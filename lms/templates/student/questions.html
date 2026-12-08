@@ -21,8 +21,8 @@
     {# 안내는 칸 밖에 따로 두지 않고 칸 안(흐린 글씨)에 넣는다 (2026-11-25). 유형마다 내용 칸·사진 칸 글이 바뀐다 (app.js) #}
     {% set body_ph = {'': '막힌 부분을 입력해 주세요. 이름과 연락처는 쓰지 마세요.',
                       '학습질문': '막힌 부분을 입력해 주세요. 닉네임(' ~ g.user.nickname ~ ')으로 공개돼요. 이름과 연락처는 쓰지 마세요.',
-                      '학습상담': '공부 방법과 계획 상담 내용. 나와 고른 조교만 봐요',
-                      '행정문의': '문의 내용. 비공개로 접수돼요'} %}
+                      '학습상담': '막힌 점을 적어 주세요. 나와 선생님, 상담 조교만 봐요',
+                      '행정문의': '문의할 내용을 적어 주세요. 비공개로 접수돼요'} %}
     {% set photo_ph = {'학습질문': '문제 사진 필수 (해설 질문이면 해설 사진도), PNG, JPG 3장까지'} %}
     <fieldset class="field qtype-pick{{ ' has-err' if fe == 'qtype' }}"{{ ' hidden' if cons }}>
       <legend>질문 유형</legend>
@@ -46,7 +46,7 @@
       {% for t in tas %}
       <label class="ta-card"><input type="radio" name="assignee" value="{{ t.id }}"><span><b>{{ t.name }} 조교</b>
         {% if t.intro %}<small>{{ t.intro }}</small>{% endif %}
-        <small class="ta-stat">이번 달 {{ t.month }}건<span class="sep" aria-hidden="true"></span>누적 {{ t.total }}건{% if t.rating %}<span class="sep" aria-hidden="true"></span>평점 {{ t.rating }} ({{ t.n_rating }}){% endif %}{% if t.hours is not none %}<span class="sep" aria-hidden="true"></span>첫 답변 평균 {{ t.hours }}시간{% endif %}</small></span></label>
+        <span class="ta-nums"><span><i>이번 달</i><em>{{ t.month }}건</em></span><span><i>누적</i><em>{{ t.total }}건</em></span>{% if t.rating %}<span><i>평점</i><em>{{ t.rating }}</em></span>{% endif %}{% if t.hours is not none %}<span><i>첫 답변까지</i><em>{{ t.hours }}시간</em></span>{% endif %}</span></span></label>
       {% endfor %}
     </fieldset>
     <div class="field{{ ' has-err' if fe == 'body' }}"><label for="q-body">내용</label><textarea id="q-body" name="body" maxlength="5000" required placeholder="{{ body_ph.get(dq, body_ph['']) }}" data-ph='{{ body_ph|tojson }}'>{{ draft.body if draft else '' }}</textarea></div>
