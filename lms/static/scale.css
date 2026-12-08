@@ -341,7 +341,7 @@ td.dist::before { word-spacing: normal; }
 @media (max-width: 560px) { .sys-scores .learn-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* 28차: 처리할 일 카드가 넷 */
-.todo-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.todo-row { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 @media (max-width: 900px) { .todo-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* 28차: 강사 화면. 접어 둔 나머지 줄, 숫자 칸, PC 출석 두 칸 */

@@ -102,7 +102,7 @@ def dashboard():
         (SELECT COUNT(*) FROM classes WHERE archived = 0 AND is_test = 0) AS classes,
         (SELECT COUNT(*) FROM students s JOIN classes c ON c.id = s.class_id
            WHERE s.active = 1 AND c.archived = 0 AND c.is_test = 0) AS students,
-        (SELECT COUNT(*) FROM questions WHERE status = 'open') AS open_questions,
+        (SELECT COUNT(*) FROM questions WHERE status = 'open' AND qtype != '학습상담') AS open_questions,
         (SELECT COUNT(DISTINCT r.mock_id) FROM exam_results r JOIN mocks m ON m.id = r.mock_id JOIN books b ON b.id = m.book_id
            WHERE b.is_practice = 0) AS exams""", one=True)
     classes = query("""SELECT c.*, COUNT(s.id) AS student_count FROM classes c
@@ -111,7 +111,7 @@ def dashboard():
     open_questions = query("""SELECT q.id, q.title, q.created_at, s.name, c.name AS class_name
                               FROM questions q JOIN students s ON s.id = q.student_id
                               JOIN classes c ON c.id = s.class_id
-                              WHERE q.status = 'open' ORDER BY q.created_at LIMIT 10""")
+                              WHERE q.status = 'open' AND q.qtype != '학습상담' ORDER BY q.created_at LIMIT 10""")
     recent_exams = query("""SELECT m.id, b.title || ' ' || m.round_no || '회' AS name, m.exam_date, m.full_score AS max_score,
                               COUNT(r.id) AS n, ROUND(AVG(r.score), 1) AS avg
                             FROM mocks m JOIN books b ON b.id = m.book_id JOIN exam_results r ON r.mock_id = m.id
@@ -546,16 +546,23 @@ def class_accounts(cid):
 
 # ---------- 질문답변 ----------
 
+@bp.route("/consults", endpoint="consults")
 @bp.route("/questions")
 @staff_required
 def questions():
-    status = request.args.get("status", "all" if request.args.get("q") else "open")   # 검색은 기본으로 모든 상태에서
+    """질문(/questions)과 학습상담(/consults). 같은 목록 틀을 쓰고 학습상담만 따로 모은다."""
+    cons = request.endpoint == "teacher.consults"
+    types = ["학습상담"] if cons else [t for t in QUESTION_TYPES if t != "학습상담"]
+    if not cons and (request.args.get("qtype") == "학습상담" or request.args.get("mine") == "1"):      # 옛 주소
+        return redirect(url_for("teacher.consults", status=request.args.get("status"), mine=request.args.get("mine")))
+    status = request.args.get("status", "all" if request.args.get("q") or request.args.get("mine") == "1" else "open")   # 검색은 기본으로 모든 상태에서
     if status not in ("open", "answered", "all"):
         status = "open"
     page = _page()
     where, args = ("1 = 1", []) if status == "all" else ("q.status = ?", [status])
+    where += " AND q.qtype = '학습상담'" if cons else " AND q.qtype != '학습상담'"
     qtype = request.args.get("qtype", "")
-    if qtype in QUESTION_TYPES:
+    if qtype in types:
         where += " AND q.qtype = ?"
         args = args + [qtype]
     unit = request.args.get("unit", "")
@@ -593,9 +600,9 @@ def questions():
     me = query("SELECT ta_intro FROM users WHERE id = ?", (g.user["id"],), one=True)
     hide = ("AND NOT (qtype = '학습상담' AND assignee_id IS NOT NULL AND assignee_id != ?)", [g.user["id"]])         if g.user["role"] == "assistant" else ("", [])
     waiting = {r["qtype"]: r["n"] for r in query(              # 유형 탭 옆 숫자: 답변 대기만
-        f"SELECT qtype, COUNT(*) AS n FROM questions WHERE status = 'open' {hide[0]} GROUP BY qtype", hide[1])}
+        f"SELECT qtype, COUNT(*) AS n FROM questions WHERE status = 'open' AND qtype != '학습상담' {hide[0]} GROUP BY qtype", hide[1])}
     return render_template("teacher/questions.html", word=word, faq=faq, waiting=waiting, questions=rows, status=status, page=page, mine=request.args.get("mine") == "1",
-                           qtype=qtype, qtypes=QUESTION_TYPES, unit=unit, units=UNITS, pages=max(1, math.ceil(total / PAGE_SIZE)), my_intro=me["ta_intro"])
+                           qtype=qtype, qtypes=types, cons=cons, unit=unit, units=UNITS, pages=max(1, math.ceil(total / PAGE_SIZE)), my_intro=me["ta_intro"])
 
 
 @bp.route("/me/intro", methods=["POST"])
@@ -651,6 +658,7 @@ def _question_detail(qid):
     reports = query("""SELECT r.reason, r.state, r.created_at, s.name FROM question_reports r JOIN students s ON s.id = r.student_id
                        WHERE r.question_id = ? ORDER BY r.created_at""", (qid,))
     prev_id, next_id = queue_around(_open_ids(), qid)
+    g.is_consult = q["qtype"] == "학습상담"                 # 메뉴와 탭 표시
     return render_template("teacher/question_detail.html", q=q, thread=question_thread(qid), prev_id=prev_id, next_id=next_id, reports=reports)
 
 
@@ -994,7 +1002,8 @@ def _pending_signups():
         return {}
     hide = ("AND NOT (qtype = '학습상담' AND assignee_id IS NOT NULL AND assignee_id != ?)", (user["id"],))         if user["role"] == "assistant" else ("", ())
     return {"pending_signups": query("SELECT COUNT(*) AS n FROM signup_requests", one=True)["n"],
-            "question_wait": query(f"SELECT COUNT(*) AS n FROM questions WHERE status = 'open' {hide[0]}", hide[1], one=True)["n"]}
+            "question_wait": query("SELECT COUNT(*) AS n FROM questions WHERE status = 'open' AND qtype != '학습상담'", one=True)["n"],
+            "consult_wait": query(f"SELECT COUNT(*) AS n FROM questions WHERE status = 'open' AND qtype = '학습상담' {hide[0]}", hide[1], one=True)["n"]}
 
 
 @bp.route("/classes/<int:cid>/codes", methods=["POST"])

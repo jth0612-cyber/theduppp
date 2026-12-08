@@ -78,7 +78,7 @@
   <nav class="m-tabs" aria-label="빠른 메뉴">
     {% call(items) nav.tab_items(ep) %}
     {% for endpoint, label, ic, active in items %}
-      {% set tn = ((question_wait or 0) + (paper_wait or 0) + (feedback_wait or 0) + (task_wait or 0)) if endpoint == 'teacher.questions' else 0 %}<a href="{{ url_for(endpoint) }}" class="{{ 'active' if active }}"{{ ' aria-current="page"'|safe if active }}>{{ nav.icon(ic) }}{% if tn %}<i class="mt-badge" aria-label="{{ tn }}건">{{ tn if tn < 100 else '99+' }}</i>{% endif %}<span>{{ label }}</span></a>
+      {% set tn = ((question_wait or 0) + (consult_wait or 0) + (paper_wait or 0) + (feedback_wait or 0) + (task_wait or 0)) if endpoint == 'teacher.questions' else 0 %}<a href="{{ url_for(endpoint) }}" class="{{ 'active' if active }}"{{ ' aria-current="page"'|safe if active }}>{{ nav.icon(ic) }}{% if tn %}<i class="mt-badge" aria-label="{{ tn }}건">{{ tn if tn < 100 else '99+' }}</i>{% endif %}<span>{{ label }}</span></a>
     {% endfor %}
     {% endcall %}
     <button type="button" data-menu-open aria-controls="m-menu" aria-expanded="false">{{ nav.icon('grid') }}<span>전체</span></button>

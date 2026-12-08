@@ -238,13 +238,17 @@ class Update1114(unittest.TestCase):
         ta_a = self.app.test_client(); ta_a.post("/login", data={"username": "ta_a", "password": PW})
         ta_b = self.app.test_client(); ta_b.post("/login", data={"username": "ta_b", "password": PW})
         ta_a.post("/t/me/intro", data={"intro": "6월 이후 공부 계획 상담"})
-        form = self.s.get("/s/questions").data.decode()
+        form = self.s.get("/s/consult").data.decode()
         self.assertIn("김조교 조교", form); self.assertIn("6월 이후 공부 계획 상담", form)
-        r = self.s.post("/s/questions", data={"qtype": "학습상담", "title": "상담QX7", "body": "하루 계획", "assignee": str(a_id)})
+        self.assertEqual(self.s.post("/s/questions", data={"qtype": "학습상담", "title": "상담QX7", "body": "하루 계획"}).status_code, 400)   # 게시판에서는 못 쓴다
+        r = self.s.post("/s/consult", data={"title": "상담QX7", "body": "하루 계획", "assignee": str(a_id)})
         self.assertEqual(r.status_code, 302)                                   # 사진 없어도 된다
+        self.assertIn("상담QX7", self.s.get("/s/consult").data.decode())       # 학습상담 메뉴에만 보인다
+        self.assertNotIn("상담QX7", self.s.get("/s/questions?view=mine").data.decode())
+        self.assertTrue(self.s.get("/s/questions?qtype=학습상담").headers["Location"].endswith("/s/consult"))
         with self.app.app_context():
             qid = query("SELECT id FROM questions WHERE qtype = '학습상담'", one=True)["id"]
-        self.assertNotIn("상담QX7", ta_b.get("/t/questions?status=all").data.decode())   # 다른 조교에게는 안 보임
+        self.assertNotIn("상담QX7", ta_b.get("/t/consults?status=all").data.decode())   # 다른 조교에게는 안 보임
         self.assertEqual(ta_b.get(f"/t/questions/{qid}").status_code, 403)
         self.s.post("/s/questions", data={"qtype": "학습질문", "title": "사진QX8", "body": "본문", "image": (io.BytesIO(PNG), "plan.png")},
                     content_type="multipart/form-data")
@@ -256,7 +260,9 @@ class Update1114(unittest.TestCase):
         self.assertEqual(ta_b.get(f"/s/file/{fid}?inline=1").status_code, 404)   # B3: 사진도 지정된 조교와 강사만
         self.assertEqual(ta_a.get(f"/s/file/{fid}?inline=1").status_code, 200)
         self.assertEqual(self.t.get(f"/s/file/{fid}?inline=1").status_code, 200)
-        self.assertIn("상담QX7", ta_a.get("/t/questions?mine=1").data.decode())
+        self.assertIn("상담QX7", ta_a.get("/t/consults?mine=1").data.decode())
+        self.assertNotIn("상담QX7", ta_a.get("/t/questions?status=all").data.decode())            # 질문 탭에는 없다
+        self.assertIn("/t/consults", ta_a.get("/t/questions?mine=1").headers["Location"])
         ta_a.post(f"/t/questions/{qid}", data={"body": "아침 1시간은 개념서"})
         self.s.post(f"/s/questions/{qid}/followup", data={"body": "주말은요?"})
         ta_a.post(f"/t/questions/{qid}", data={"body": "주말은 복습"})
