@@ -4,6 +4,6 @@
         <inset android:drawable="@mipmap/ic_launcher_background" android:inset="16.7%" />
     </background>
     <foreground>
-        <inset android:drawable="@mipmap/ic_launcher_foreground" android:inset="16.7%" />
+        <bitmap android:src="@drawable/ic_launcher_fg" />
     </foreground>
 </adaptive-icon>

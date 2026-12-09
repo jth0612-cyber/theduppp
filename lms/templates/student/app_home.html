@@ -61,7 +61,8 @@
       {% set avg = a.exam.avg %}
       <polyline class="ah-avg" points="{% for v in avg %}{% if v is not none %}{{ (loop.index0 * W / (n - 1))|round(1) }},{{ (H - 4 - v * (H - 8) / 100)|round(1) }} {% endif %}{% endfor %}"/>
       <polyline class="ah-me" points="{% for v in pts %}{{ (loop.index0 * W / (n - 1))|round(1) }},{{ (H - 4 - (v or 0) * (H - 8) / 100)|round(1) }} {% endfor %}"/>
-      {% for v in pts %}<circle cx="{{ (loop.index0 * W / (n - 1))|round(1) }}" cy="{{ (H - 4 - (v or 0) * (H - 8) / 100)|round(1) }}" r="2.6"/>{% endfor %}
+      {# 점: 길이 0인 둥근 끝 선. 원은 가로로 늘어나면 찌그러진다 #}
+      {% for v in pts %}{% set x, y = (loop.index0 * W / (n - 1))|round(1), (H - 4 - (v or 0) * (H - 8) / 100)|round(1) %}<line class="ah-dot-o" x1="{{ x }}" y1="{{ y }}" x2="{{ x }}" y2="{{ y }}"/><line class="ah-dot-i" x1="{{ x }}" y1="{{ y }}" x2="{{ x }}" y2="{{ y }}"/>{% endfor %}
     </svg>{% endif %}
   </a>{% endif %}
   {% if a.reply %}

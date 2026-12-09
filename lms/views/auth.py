@@ -288,9 +288,7 @@ def signup():
         elif password != request.form.get("confirm", ""):
             error, field = "비밀번호가 일치하지 않습니다.", "confirm"
         elif request.form.get("consent") != "1":
-            error, field = "개인정보 수집 및 이용에 동의해야 가입할 수 있습니다.", "consent"
-        elif request.form.get("consent_parent") != "1":
-            error, field = "학부모 안내에 동의해야 가입할 수 있습니다.", "consent_parent"
+            error, field = "개인정보 수집 및 이용과 학부모 안내에 동의해야 가입할 수 있습니다.", "consent"   # 동의 칸은 하나 (운영자 결정 2026-12-09)
         elif query("SELECT 1 FROM users WHERE username = ?", (form["student_no"],), one=True):
             error, field = ("이미 등록된 카드예요. 카드를 잘못 받았다면 조교 선생님에게 알려 주세요." if track == "단과"
                             else "이미 사용 중인 아이디예요. 다른 아이디를 입력해 주세요."), "student_no"
