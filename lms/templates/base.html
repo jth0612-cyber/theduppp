@@ -7,8 +7,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1{{ '' if 'THeduApp/' in ua and 'Android' in ua else ', viewport-fit=cover' }}">
   {# 검색에는 실사이트의 로그인 전 첫 화면만 나온다. 데모와 나머지 화면은 계속 숨긴다 #}
   {% if request.endpoint == 'auth.index' and not g.user and request.host == 'thedulab.com' %}
-  <meta name="description" content="정태혁 통합과학 수강생이 공지, Q&amp;A, 시험 분석, 교재를 보는 곳">
+  {% set seo_desc = "정태혁 통합과학 수강생용 학습 관리 사이트. 공지, Q&A, 시험 분석, 교재 FRAMING, Release Point" %}
+  <meta name="description" content="{{ seo_desc }}">
   <link rel="canonical" href="https://thedulab.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="정태혁 통합과학 lab">
+  <meta property="og:title" content="정태혁 통합과학 lab | THedu">
+  <meta property="og:description" content="{{ seo_desc }}">
+  <meta property="og:url" content="https://thedulab.com/">
+  <meta property="og:image" content="https://thedulab.com/static/icons/icon-512.png">
   {% else %}
   <meta name="robots" content="noindex, nofollow">
   {% endif %}
