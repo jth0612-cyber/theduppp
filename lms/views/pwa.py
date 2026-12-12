@@ -87,6 +87,27 @@ def service_worker():
     return resp
 
 
+# ---------- 검색 등록 (네이버 서치어드바이저) ----------
+# 실사이트의 로그인 전 첫 화면만 검색에 내놓는다. 데모와 나머지 주소는 막는다.
+
+@bp.route("/robots.txt")
+def robots():
+    if request.host != "thedulab.com":
+        return Response("User-agent: *\nDisallow: /\n", mimetype="text/plain")
+    return Response("User-agent: *\nAllow: /$\nAllow: /static/\nDisallow: /\nSitemap: https://thedulab.com/sitemap.xml\n", mimetype="text/plain")
+
+
+@bp.route("/sitemap.xml")
+def sitemap():
+    return Response('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                    '<url><loc>https://thedulab.com/</loc></url></urlset>\n', mimetype="application/xml")
+
+
+@bp.route("/naverf54f86c459262916828b075863812f9f.html")
+def naver_verify():
+    return Response("naver-site-verification: naverf54f86c459262916828b075863812f9f.html", mimetype="text/html")
+
+
 # ---------- 알림 구독 ----------
 
 @bp.route("/push/key")
